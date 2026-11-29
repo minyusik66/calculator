@@ -5440,6 +5440,7 @@ header .badge-row + div, header &gt; div[style*=&quot;margin-top&quot;]{ margin-
     try{ if(window.parent &amp;&amp; window.parent!==window){ window.parent.postMessage({type:&#x27;wdXlsx&#x27;, blob:blob, name:&#x27;settings.json&#x27;},&#x27;*&#x27;); }
          else { var u=URL.createObjectURL(blob), a=document.createElement(&#x27;a&#x27;); a.href=u; a.download=&#x27;settings.json&#x27;; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){URL.revokeObjectURL(u);},10000); } }catch(e){ alert(&#x27;저장 실패: &#x27;+e); return; }
     var b=document.getElementById(&#x27;wSetExport&#x27;); if(b){ b.textContent=&#x27;✓ settings.json 저장됨&#x27;; setTimeout(function(){ b.textContent=&#x27;⚙ 내 설정 내보내기&#x27;; },3000); }
+    try{ showExportGuide(); }catch(e){}
   };
   function apply(s){
     var n=0;
@@ -5596,6 +5597,49 @@ header .badge-row + div, header &gt; div[style*=&quot;margin-top&quot;]{ margin-
   var _lk=&#x27;&#x27;; setInterval(function(){ var ov=document.getElementById(&#x27;hlr-modal&#x27;); if(!ov||!ov.classList.contains(&#x27;show&#x27;)){ _lk=&#x27;&#x27;; return; } var v=vis(), bx=ov.querySelector(&#x27;.hlr-box&#x27;), k=v.top+&#x27;|&#x27;+v.bot+&#x27;|&#x27;+(bx?bx.querySelectorAll(&#x27;.show&#x27;).length+&#x27;|&#x27;+(document.getElementById(&#x27;hlr-error&#x27;)||{}).textContent.length+&#x27;|&#x27;+(document.getElementById(&#x27;hlr-applied-note&#x27;)||{}).textContent.length:&#x27;&#x27;); if(k!==_lk){ _lk=k; fit(); } },400); window.addEventListener(&#x27;resize&#x27;,fit);
   try{ window.parent.addEventListener(&#x27;scroll&#x27;,fit,{passive:true}); }catch(e){}
 })();
+&lt;/script&gt;
+&lt;script&gt;
+/* 26.11.29: 「내 설정 내보내기」 후 사용방법 안내 팝업 */
+function showExportGuide(){
+  var ov=document.getElementById(&#x27;wSetGuide&#x27;);
+  if(!ov){
+    ov=document.createElement(&#x27;div&#x27;); ov.id=&#x27;wSetGuide&#x27;;
+    ov.style.cssText=&#x27;position:fixed;inset:0;z-index:100000;background:rgba(10,20,35,.5);display:flex;justify-content:center;align-items:flex-start;padding:16px 12px 0;&#x27;;
+    ov.innerHTML=&#x27;&lt;div id=&quot;wSetGuideBox&quot; style=&quot;background:#fff;border-radius:14px;width:100%;max-width:400px;box-shadow:0 12px 40px rgba(0,0,0,.3);overflow:auto;-webkit-overflow-scrolling:touch;letter-spacing:-.4px;&quot;&gt;&#x27;+
+      &#x27;&lt;div style=&quot;background:linear-gradient(135deg,#4A2A7A,#6A1B9A);color:#fff;padding:9px 12px;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:14px;&quot;&gt;⚙ 내 설정 내보내기 완료&lt;button type=&quot;button&quot; onclick=&quot;document.getElementById(\&#x27;wSetGuide\&#x27;).style.display=\&#x27;none\&#x27;&quot; style=&quot;background:rgba(255,255,255,.2);border:none;color:#fff;width:24px;height:24px;border-radius:50%;font-size:13px;cursor:pointer;&quot;&gt;✕&lt;/button&gt;&lt;/div&gt;&#x27;+
+      &#x27;&lt;div style=&quot;padding:10px 12px;font-size:12.5px;line-height:1.5;color:#26364A;&quot;&gt;&#x27;+
+        &#x27;&lt;div style=&quot;background:#EDE7F6;border-left:4px solid #6A1B9A;padding:6px 8px;border-radius:0 8px 8px 0;margin-bottom:8px;&quot;&gt;&lt;b&gt;settings.json&lt;/b&gt; 파일이 &lt;b&gt;다운로드(Download) 폴더&lt;/b&gt;에 저장됐습니다.&lt;/div&gt;&#x27;+
+        &#x27;&lt;div style=&quot;font-weight:800;margin:4px 0 2px;&quot;&gt;📤 공유 화면에 반영하는 방법&lt;/div&gt;&#x27;+
+        &#x27;&lt;ol style=&quot;margin:0 0 6px;padding-left:18px;&quot;&gt;&#x27;+
+          &#x27;&lt;li&gt;아래 「GitHub 올리기 열기」를 누릅니다.&lt;/li&gt;&#x27;+
+          &#x27;&lt;li&gt;「파일을 선택하세요」 → Download 폴더의 &lt;b&gt;settings.json&lt;/b&gt; 선택&lt;/li&gt;&#x27;+
+          &#x27;&lt;li&gt;맨 아래 초록 &lt;b&gt;Commit changes&lt;/b&gt; 누르기&lt;/li&gt;&#x27;+
+          &#x27;&lt;li&gt;1~2분 뒤 웹 주소를 여는 사람에게 &lt;b&gt;자동 적용&lt;/b&gt;(새 파일마다 1회)&lt;/li&gt;&#x27;+
+        &#x27;&lt;/ol&gt;&#x27;+
+        &#x27;&lt;div style=&quot;font-weight:800;margin:4px 0 2px;&quot;&gt;📌 알아둘 점&lt;/div&gt;&#x27;+
+        &#x27;&lt;ul style=&quot;margin:0 0 6px;padding-left:18px;&quot;&gt;&#x27;+
+          &#x27;&lt;li&gt;함께 가는 값: 가산·우대·본부금리, 유동성, 추가우대 체크, 숨긴 행, 기타 요율&lt;/li&gt;&#x27;+
+          &#x27;&lt;li&gt;&lt;b&gt;기준금리(COFIX·금융채 등)·채권할인율·기타부채금리는 각자 자동조회&lt;/b&gt; → 기준금리만 바뀐 날은 다시 올릴 필요 없음&lt;/li&gt;&#x27;+
+          &#x27;&lt;li&gt;가산금리 등을 &lt;b&gt;다시 바꾸면&lt;/b&gt; 내보내기·올리기를 다시 해야 합니다.&lt;/li&gt;&#x27;+
+          &#x27;&lt;li&gt;파일 이름이 &lt;b&gt;settings (1).json&lt;/b&gt;처럼 번호가 붙으면 &lt;b&gt;settings.json&lt;/b&gt;으로 바꿔서 올리세요.&lt;/li&gt;&#x27;+
+          &#x27;&lt;li&gt;내 휴대폰 파일 화면은 바뀌지 않습니다.&lt;/li&gt;&#x27;+
+        &#x27;&lt;/ul&gt;&#x27;+
+        &#x27;&lt;a href=&quot;https://github.com/minyusik66/calculator/upload/main&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot; style=&quot;display:block;text-align:center;background:#24292F;color:#fff;font-weight:800;border-radius:8px;padding:8px 0;text-decoration:none;margin-bottom:6px;&quot;&gt;GitHub 올리기 열기&lt;/a&gt;&#x27;+
+        &#x27;&lt;button type=&quot;button&quot; onclick=&quot;document.getElementById(\&#x27;wSetGuide\&#x27;).style.display=\&#x27;none\&#x27;&quot; style=&quot;width:100%;background:#F1F3F8;border:1px solid #C9D2E0;border-radius:8px;padding:7px 0;font-weight:800;color:#33415C;cursor:pointer;&quot;&gt;닫기&lt;/button&gt;&#x27;+
+      &#x27;&lt;/div&gt;&lt;/div&gt;&#x27;;
+    ov.addEventListener(&#x27;click&#x27;,function(e){ if(e.target===ov) ov.style.display=&#x27;none&#x27;; });
+    document.body.appendChild(ov);
+  }
+  ov.style.display=&#x27;flex&#x27;;
+  /* 휴대폰에서 실제로 보이는 영역(상단 고정 메뉴 아래) 안에 맞춤 */
+  try{ var top=0, bot=innerHeight, P=window.parent, fe=window.frameElement;
+    if(P &amp;&amp; P!==window &amp;&amp; fe){ var r=fe.getBoundingClientRect(), hb=0, el=P.document.elementFromPoint(P.innerWidth/2,3);
+      while(el &amp;&amp; el!==P.document.body){ var cs=P.getComputedStyle(el); if(cs.position===&#x27;sticky&#x27;||cs.position===&#x27;fixed&#x27;){ hb=el.getBoundingClientRect().bottom; break; } el=el.parentElement; }
+      top=Math.max(0,hb-r.top); bot=Math.min(innerHeight,P.innerHeight-r.top); }
+    if(bot-top&lt;200){ top=0; bot=innerHeight; }
+    ov.style.paddingTop=(top+10)+&#x27;px&#x27;; var bx=document.getElementById(&#x27;wSetGuideBox&#x27;); bx.style.maxHeight=Math.max(220,bot-top-20)+&#x27;px&#x27;;
+  }catch(e){}
+}
 &lt;/script&gt;
 &lt;/body&gt;
 &lt;/html&gt;
