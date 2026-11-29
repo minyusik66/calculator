@@ -711,6 +711,44 @@
 }
 </style>
 
+<style>/* 26.11.29: 화면 모드 — 자동(폭 900px 이상이면 PC 모양) · PC(항상 PC 모양) · 휴대폰(항상 휴대폰 폭 480px) */
+@media (min-width:900px){
+  html:not(.vm-mobile){ background:#E9EDF3; }
+  html:not(.vm-mobile) body{ max-width:1180px; margin:0 auto !important; box-shadow:0 0 0 1px #D5DCE6, 0 10px 40px rgba(20,40,80,.10); min-height:100vh; }
+  html:not(.vm-mobile) #tabBar{ max-width:1180px; margin-left:auto; margin-right:auto; }
+  html:not(.vm-mobile) body #tabBar.nb .nb-tabs > button[id^="tabBtn"]:is(#tabBtnJeonseCalc, html:not(.vm-mobile) #tabBtnMortgageCalc, html:not(.vm-mobile) #tabBtnPolicyCalc, html:not(.vm-mobile) #tabBtnPrepayFee, html:not(.vm-mobile) #tabBtnWooriDetail, html:not(.vm-mobile) #tabBtnWoori, html:not(.vm-mobile) #tabBtnOtherBank, html:not(.vm-mobile) #tabBtnBond, html:not(.vm-mobile) #tabBtnLoan){ font-size:16px !important; letter-spacing:-.3px !important; min-height:40px; }
+  html:not(.vm-mobile) body #tabBar.nb .nb-box.nb-c > b, html:not(.vm-mobile) body #tabBar.nb .nb-box.nb-w > b, html:not(.vm-mobile) body #tabBar.nb .nb-box.nb-o > b, html:not(.vm-mobile) body #tabBar.nb div.nb-rl{ font-size:13.5px !important; }
+  html:not(.vm-mobile) iframe{ max-width:100%; }
+}
+  html.vm-pc{ background:#E9EDF3; }
+  html.vm-pc body{ max-width:1180px; margin:0 auto !important; box-shadow:0 0 0 1px #D5DCE6, 0 10px 40px rgba(20,40,80,.10); min-height:100vh; }
+  html.vm-pc #tabBar{ max-width:1180px; margin-left:auto; margin-right:auto; }
+  html.vm-pc body #tabBar.nb .nb-tabs > button[id^="tabBtn"]:is(#tabBtnJeonseCalc, html.vm-pc #tabBtnMortgageCalc, html.vm-pc #tabBtnPolicyCalc, html.vm-pc #tabBtnPrepayFee, html.vm-pc #tabBtnWooriDetail, html.vm-pc #tabBtnWoori, html.vm-pc #tabBtnOtherBank, html.vm-pc #tabBtnBond, html.vm-pc #tabBtnLoan){ font-size:16px !important; letter-spacing:-.3px !important; min-height:40px; }
+  html.vm-pc body #tabBar.nb .nb-box.nb-c > b, html.vm-pc body #tabBar.nb .nb-box.nb-w > b, html.vm-pc body #tabBar.nb .nb-box.nb-o > b, html.vm-pc body #tabBar.nb div.nb-rl{ font-size:13.5px !important; }
+  html.vm-pc iframe{ max-width:100%; }
+html.vm-mobile{ background:#E9EDF3; }
+html.vm-mobile body{ max-width:480px; margin:0 auto !important; box-shadow:0 0 0 1px #D5DCE6, 0 10px 40px rgba(20,40,80,.10); min-height:100vh; }
+html.vm-mobile #tabBar{ max-width:480px; margin-left:auto; margin-right:auto; }
+/* 화면 모드 버튼 */
+html body #tabBar.nb div.nb-rl{ position:relative; }
+html body #tabBar.nb button#vmBtn{ position:absolute; right:0; top:50%; transform:translateY(-50%); grid-column:auto !important; grid-row:auto !important;
+  font-size:11px !important; letter-spacing:-.3px !important; font-weight:800; line-height:1; padding:4px 9px !important; min-height:0 !important; height:auto !important;
+  border:1px solid #9AA8BE !important; border-radius:999px !important; background:#fff !important; color:#33415C !important; box-shadow:none !important; cursor:pointer; white-space:nowrap; width:auto !important; }
+html.vm-pc body #tabBar.nb button#vmBtn{ background:#1E3A6E !important; color:#fff !important; border-color:#1E3A6E !important; }
+html.vm-mobile body #tabBar.nb button#vmBtn{ background:#2E7D32 !important; color:#fff !important; border-color:#2E7D32 !important; }
+@media (min-width:900px){ html:not(.vm-mobile) body #tabBar.nb button#vmBtn{ font-size:12.5px !important; padding:5px 12px !important; } }
+</style>
+<script>/* 화면 모드: 기기마다 따로 기억 */
+(function(){ try{ var m=localStorage.getItem('wdViewMode')||'auto'; if(m==='pc'||m==='mobile') document.documentElement.classList.add('vm-'+m); }catch(e){} })();
+window.wdViewModeCycle=function(){
+  var order=['auto','pc','mobile'], cur='auto'; try{ cur=localStorage.getItem('wdViewMode')||'auto'; }catch(e){}
+  var nx=order[(order.indexOf(cur)+1)%3]; try{ localStorage.setItem('wdViewMode',nx); }catch(e){}
+  var h=document.documentElement; h.classList.remove('vm-pc','vm-mobile'); if(nx!=='auto') h.classList.add('vm-'+nx);
+  window.wdViewModeLabel(); try{ window.dispatchEvent(new Event('resize')); }catch(e){}
+};
+window.wdViewModeLabel=function(){ var b=document.getElementById('vmBtn'); if(!b) return; var m='auto'; try{ m=localStorage.getItem('wdViewMode')||'auto'; }catch(e){}
+  b.textContent= m==='pc'?'🖥 PC화면':(m==='mobile'?'📱 휴대폰화면':'🔄 자동화면'); b.title='눌러서 바꾸기: 자동 → PC → 휴대폰'; };
+</script>
 </head>
 <body>
 
@@ -724,7 +762,8 @@ function sameDay(t){ if(!t) return false; var a=new Date(Number(t)), b=new Date(
     <button id="tabBtnPolicyCalc" onclick="switchTab('policyCalc')">정책자금</button>
     <button id="tabBtnPrepayFee" onclick="switchTab('prepayFee')">중도상환수수료</button>
   </div></div>
-  <div class="nb-rl"><span>📊</span><span>금리표</span></div>
+  <div class="nb-rl"><span>📊</span><span>금리표</span><button type="button" id="vmBtn" onclick="wdViewModeCycle()">🔄 자동화면</button></div>
+  <script>try{ wdViewModeLabel(); }catch(e){}</script>
   <div class="nb-two">
     <div class="nb-box nb-w"><b>🏦 우리은행</b><div class="nb-tabs">
       <button id="tabBtnWooriDetail" onclick="switchTab('wooriDetail')">상품별금리</button>
