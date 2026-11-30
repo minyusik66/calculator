@@ -17874,7 +17874,14 @@ renderHistory(0);
         &lt;div class=&quot;field full&quot; id=&quot;r27Row2&quot;&gt;&lt;div class=&quot;subrow&quot;&gt;
         &lt;div class=&quot;field&quot;&gt;
           &lt;div class=&quot;field-label-row&quot;&gt;&lt;label&gt;투기적 목적의 비거주 1주택자&lt;/label&gt;&lt;span class=&quot;help-ico&quot; onclick=&quot;toggleHelp(&#x27;help-specul27&#x27;)&quot;&gt;기준&lt;/span&gt;&lt;/div&gt;
-          &lt;select id=&quot;specul27&quot;&gt;&lt;option value=&quot;해당없음&quot;&gt;해당없음&lt;/option&gt;&lt;option value=&quot;해당&quot;&gt;해당&lt;/option&gt;&lt;/select&gt;
+          &lt;select id=&quot;specul27&quot; style=&quot;display:none&quot;&gt;&lt;option value=&quot;해당없음&quot;&gt;해당없음&lt;/option&gt;&lt;option value=&quot;해당&quot;&gt;해당&lt;/option&gt;&lt;/select&gt;
+          &lt;div id=&quot;sp27Checks&quot; style=&quot;border:1px solid #E8A33D;background:#FFF8EC;border-radius:7px;padding:6px 8px;font-size:11px;line-height:1.45;letter-spacing:-.4px;color:#4A3A1C;&quot;&gt;
+            &lt;div style=&quot;font-weight:800;color:#7A4A0C;margin-bottom:3px;&quot;&gt;(1)~(3) 모두 해당하면 「해당」&lt;/div&gt;
+            &lt;label style=&quot;display:flex;gap:6px;align-items:flex-start;margin:2px 0;cursor:pointer;font-weight:600;&quot;&gt;&lt;input type=&quot;checkbox&quot; class=&quot;sp27c&quot; style=&quot;width:16px;height:16px;min-width:16px;margin:1px 0 0;accent-color:#C62828;&quot;&gt;&lt;span&gt;(1) &lt;b&gt;수도권·규제지역 내 APT&lt;/b&gt;를 보유한 &lt;b&gt;1주택자&lt;/b&gt; &lt;small&gt;(부부합산)&lt;/small&gt;&lt;/span&gt;&lt;/label&gt;
+            &lt;label style=&quot;display:flex;gap:6px;align-items:flex-start;margin:2px 0;cursor:pointer;font-weight:600;&quot;&gt;&lt;input type=&quot;checkbox&quot; class=&quot;sp27c&quot; style=&quot;width:16px;height:16px;min-width:16px;margin:1px 0 0;accent-color:#C62828;&quot;&gt;&lt;span style=&quot;white-space:nowrap;letter-spacing:-.6px;&quot;&gt;(2) &lt;b&gt;해당 주택을 임대차 중&lt;/b&gt; &lt;small style=&quot;font-size:9px;letter-spacing:-.7px;&quot;&gt;(본인·배우자의 직계존비속에게 임대 제외)&lt;/small&gt;&lt;/span&gt;&lt;/label&gt;
+            &lt;label style=&quot;display:flex;gap:6px;align-items:flex-start;margin:2px 0;cursor:pointer;font-weight:600;&quot;&gt;&lt;input type=&quot;checkbox&quot; class=&quot;sp27c&quot; style=&quot;width:16px;height:16px;min-width:16px;margin:1px 0 0;accent-color:#C62828;&quot;&gt;&lt;span&gt;(3) &lt;b&gt;본인·배우자 모두&lt;/b&gt; 해당 주택에 &lt;b&gt;실거주한 적 없음&lt;/b&gt;&lt;/span&gt;&lt;/label&gt;
+            &lt;div id=&quot;sp27Result&quot; style=&quot;margin-top:4px;font-weight:800;&quot;&gt;&lt;/div&gt;
+          &lt;/div&gt;
           &lt;div class=&quot;help-pop&quot; id=&quot;help-specul27&quot; style=&quot;font-size:10.5px; line-height:1.55;&quot;&gt;&lt;div style=&quot;overflow-x:auto; margin-bottom:6px;&quot;&gt;&lt;table style=&quot;width:100%; min-width:520px; border-collapse:collapse; font-size:10px; text-align:center;&quot;&gt;&lt;tr style=&quot;background:#DDF0F7; font-weight:800;&quot;&gt;&lt;td style=&quot;border:1px solid #9BB;padding:4px;white-space:nowrap;&quot;&gt;구분&lt;/td&gt;&lt;td style=&quot;border:1px solid #9BB;padding:4px;white-space:nowrap;&quot;&gt;현행&lt;/td&gt;&lt;td style=&quot;border:1px solid #9BB;padding:4px;white-space:nowrap;&quot;&gt;개선 방안&lt;/td&gt;&lt;td style=&quot;border:1px solid #9BB;padding:4px;white-space:nowrap;&quot;&gt;조치사항&lt;/td&gt;&lt;td style=&quot;border:1px solid #9BB;padding:4px;white-space:nowrap;&quot;&gt;시행시기&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border:1px solid #9BB;padding:4px;font-weight:800;white-space:nowrap;&quot;&gt;전세대출&lt;br&gt;보증&lt;br&gt;제한대상&lt;/td&gt;&lt;td style=&quot;border:1px solid #9BB;padding:4px;text-align:left;white-space:nowrap;&quot;&gt;&lt;b&gt;· 다주택자&lt;/b&gt;&lt;br&gt;&lt;b&gt;· 투기·투과지역 APT&lt;/b&gt; &lt;span style=&quot;font-size:9px;&quot;&gt;(3억원 초과)&lt;/span&gt;&lt;b&gt;취득자&lt;/b&gt;&lt;/td&gt;&lt;td style=&quot;border:1px solid #9BB;padding:4px;text-align:left;white-space:nowrap;&quot;&gt;&lt;b&gt;· 다주택자&lt;/b&gt;&lt;br&gt;&lt;b&gt;· 투기·투과지역 APT&lt;/b&gt; &lt;span style=&quot;font-size:9px;&quot;&gt;(3억원 초과)&lt;/span&gt;&lt;b&gt;취득자&lt;/b&gt;&lt;br&gt;&lt;b style=&quot;color:#C62828;&quot;&gt;· 투기적 목적의 비거주 1주택자&lt;/b&gt;&lt;/td&gt;&lt;td style=&quot;border:1px solid #9BB;padding:4px;white-space:nowrap;&quot;&gt;행정지도·&lt;br&gt;보증기관&lt;br&gt;내규개정&lt;/td&gt;&lt;td style=&quot;border:1px solid #9BB;padding:4px;font-weight:800;white-space:nowrap;&quot;&gt;&#x27;27.1.1일&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/div&gt;&lt;b&gt;□ (개 선) &lt;u&gt;&quot;투기적 목적의 비거주 1주택자&quot;&lt;/u&gt; 등으로 확대&lt;/b&gt;&lt;br&gt;&lt;b&gt;❶ (규제 대상) (1)~(3) 모두에 해당하는 자&lt;/b&gt;&lt;br&gt;&amp;nbsp;(1) &lt;b&gt;&lt;u&gt;수도권·규제지역내 APT&lt;/u&gt;를 보유한 1주택자&lt;/b&gt; (부부합산기준)&lt;br&gt;&amp;nbsp;(2) &lt;b&gt;&lt;u&gt;해당 주택을 임대차 중&lt;/u&gt;&lt;/b&gt;인 경우 (단, 가족&lt;sup&gt;*&lt;/sup&gt;에게 임대차하는 경우 제외)&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&lt;span style=&quot;font-size:9.5px;&quot;&gt;* 본인 또는 배우자의 직계존비속&lt;/span&gt;&lt;br&gt;&amp;nbsp;(3) &lt;b&gt;&lt;u&gt;본인&lt;/u&gt;&lt;/b&gt;이 &lt;b&gt;&lt;u&gt;해당 주택&lt;/u&gt;&lt;/b&gt;에 &lt;b&gt;&lt;u&gt;실거주&lt;/u&gt;&lt;/b&gt;한 적이 없고,&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&lt;b&gt;&lt;u&gt;배우자&lt;/u&gt;&lt;/b&gt;도 &lt;b&gt;&lt;u&gt;해당 주택&lt;/u&gt;&lt;/b&gt;에 &lt;b&gt;&lt;u&gt;실거주&lt;/u&gt;&lt;/b&gt;한 적이 없을 경우&lt;div style=&quot;margin-top:6px; border:1px dotted #888; background:#F2F2F2; padding:5px 7px;&quot;&gt;➡ 실거주 목적 없이 &lt;b&gt;수도권·규제지역&lt;/b&gt;내 &lt;b&gt;APT&lt;/b&gt;를 &lt;b&gt;매입&lt;/b&gt;한 자로서 &lt;b&gt;타인&lt;/b&gt;의 &lt;b&gt;임차보증금&lt;/b&gt;을 &lt;b&gt;주택 매입자금&lt;/b&gt;으로 &lt;b&gt;활용&lt;/b&gt;한 경우&lt;/div&gt;&lt;/div&gt;
         &lt;/div&gt;
         &lt;/div&gt;&lt;/div&gt;
@@ -27558,6 +27565,25 @@ function openDsrFromJeonse(){
     b.style.display=show?&#x27;&#x27;:&#x27;none&#x27;; }
   function init(){ [&#x27;ownHouse&#x27;,&#x27;memberOwn&#x27;].forEach(function(id){ var e=document.getElementById(id); if(e){ e.addEventListener(&#x27;change&#x27;,upd); e.addEventListener(&#x27;input&#x27;,upd); } }); upd(); setTimeout(upd,800); setTimeout(upd,2500); setInterval(upd,3000); }
   if(document.readyState===&#x27;loading&#x27;) document.addEventListener(&#x27;DOMContentLoaded&#x27;,init); else init();
+})();
+&lt;/script&gt;
+&lt;script&gt;
+/* 26.11.30: 투기적 목적의 비거주 1주택자 — 선택창 대신 (1)~(3) 체크(27년이후 기준·주택보유·27년 이후 계약·수도권 소재일 때만 보임) → 모두 체크 시 「해당」 */
+(function(){
+  function els(){ return Array.prototype.slice.call(document.querySelectorAll(&#x27;#sp27Checks .sp27c&#x27;)); }
+  function show(){ var sel=document.getElementById(&#x27;specul27&#x27;), r=document.getElementById(&#x27;sp27Result&#x27;); if(!sel||!r) return;
+    var n=els().filter(function(c){return c.checked;}).length;
+    r.innerHTML = sel.value===&#x27;해당&#x27; ? &#x27;&lt;span style=&quot;color:#C62828;&quot;&gt;→ 해당 (보증제한 대상: 신규·연장 원칙 금지)&lt;/span&gt;&#x27; : &#x27;&lt;span style=&quot;color:#2E7D32;&quot;&gt;→ 해당없음&lt;/span&gt; &lt;small style=&quot;font-weight:600;color:#6B5A3A;&quot;&gt;(&#x27;+n+&#x27;/3 체크)&lt;/small&gt;&#x27;; }
+  function apply(){ var sel=document.getElementById(&#x27;specul27&#x27;); if(!sel) return;
+    var all=els().length===3 &amp;&amp; els().every(function(c){return c.checked;}), v=all?&#x27;해당&#x27;:&#x27;해당없음&#x27;;
+    if(sel.value!==v){ sel.value=v; try{ sel.dispatchEvent(new Event(&#x27;input&#x27;,{bubbles:true})); sel.dispatchEvent(new Event(&#x27;change&#x27;,{bubbles:true})); }catch(e){} }
+    show(); }
+  document.addEventListener(&#x27;change&#x27;,function(e){ if(e.target &amp;&amp; e.target.classList &amp;&amp; e.target.classList.contains(&#x27;sp27c&#x27;)) apply(); });
+  /* 선택창이 비활성(조건 해제)되면 체크도 해제 · 저장된 값이 「해당」이면 모두 체크로 복원 */
+  setInterval(function(){ var sel=document.getElementById(&#x27;specul27&#x27;); if(!sel) return; var cs=els();
+    if(sel.disabled){ cs.forEach(function(c){ c.checked=false; c.disabled=true; }); }
+    else { cs.forEach(function(c){ c.disabled=false; }); if(sel.value===&#x27;해당&#x27; &amp;&amp; !cs.every(function(c){return c.checked;})) cs.forEach(function(c){ c.checked=true; }); }
+    show(); },500);
 })();
 &lt;/script&gt;
 &lt;/body&gt;
