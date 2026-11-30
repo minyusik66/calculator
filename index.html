@@ -753,8 +753,11 @@ window.wdViewModeLabel=function(){ var b=document.getElementById('vmBtn'); if(!b
    · 전세: 상단 「현행기준(27년이전) | 27년이후 기준」 탭 · 담보: DSR 소득산정 기준 「27년이후 기준(최근3개년)」 */
 (function(){
   function todayKST(){ var k=new Date(Date.now()+9*3600000); return k.toISOString().slice(0,10); }
-  /* 26.11.30: 기본 기준일 = 오늘 · 단, 금융채금리를 오늘 18:00 이후에 조회했으면 오늘 + 1일 */
-  function defDate(){ var t=todayKST(); try{ var at=+localStorage.getItem('bankBondAAA_at')||0; if(at){ var k=new Date(at+9*3600000); if(k.toISOString().slice(0,10)===t && k.getUTCHours()>=18){ var n=new Date(Date.parse(t+'T00:00:00Z')+86400000); t=n.toISOString().slice(0,10); } } }catch(e){} return t; }
+  /* 26.11.30: 기본 기준일 = 금융채금리 기준일(데이터 일자)의 익영업일 (주말·공휴일 건너뜀)
+     · 금융채 값이 없거나 오래돼 익영업일이 오늘보다 이전이면 오늘 */
+  function isBiz(iso){ try{ if(typeof wIsBizDay==='function'){ var p=iso.split('-'); return wIsBizDay(new Date(+p[0],+p[1]-1,+p[2])); } }catch(e){} var w=new Date(iso+'T00:00:00Z').getUTCDay(); return w!==0 && w!==6; }
+  function nextBiz(iso){ var t=Date.parse(iso+'T00:00:00Z'); for(var i=0;i<15;i++){ t+=86400000; var x=new Date(t).toISOString().slice(0,10); if(isBiz(x)) return x; } return new Date(t).toISOString().slice(0,10); }
+  function defDate(){ var t=todayKST(); try{ var c=JSON.parse(localStorage.getItem('bankBondAAA')||'null'); var dd=c&&c.date?String(c.date).replace(/[./]/g,'-').slice(0,10):''; if(/^\d{4}-\d{2}-\d{2}$/.test(dd)){ var nb=nextBiz(dd); if(nb>t) t=nb; else if(nb===t) t=nb; } }catch(e){} return t; }
   var userSet=false;
   function base(){ var e=document.getElementById('wdBaseDate'); if(e && (!e.value || (!userSet && e.value!==defDate()))){ var nv=defDate(); if(e.value && e.value!==nv){ e.value=nv; setTimeout(function(){ apply(true); },0); } else e.value=nv; } return (e&&e.value)||defDate(); }
   function on(){ return base()>='2027-01-01'; }
@@ -780,6 +783,15 @@ html body #tabBar.nb label#wdBaseWrap input{ font-size:9px !important; font-weig
 html body #tabBar.nb label#wdBaseWrap input::-webkit-datetime-edit{ padding:0 !important; }
 html body #tabBar.nb label#wdBaseWrap input::-webkit-calendar-picker-indicator{ width:10px; height:10px; padding:0; margin:0 0 0 1px; }
 @media (min-width:900px){ html:not(.vm-mobile) body #tabBar.nb label#wdBaseWrap{ font-size:12.5px !important; } html:not(.vm-mobile) body #tabBar.nb label#wdBaseWrap input{ font-size:13px !important; height:26px !important; } }
+</style>
+<style>/* 26.12.01: 기타부채금리 결과칸 — 높이 축소 · 5.65% 칸 진한 바탕으로 강조 */
+#loanApp .result{ padding:8px 10px !important; margin-top:10px !important; }
+#loanApp .month{ font-size:13px !important; }
+#loanApp .rate{ font-size:30px !important; margin:2px 0 !important; }
+#loanApp .unit{ font-size:10px !important; line-height:1.35 !important; }
+#loanApp .extra-rate{ margin-top:6px !important; padding:5px 10px 7px !important; background:#FFE8A3 !important; border:2px solid #E0A800 !important; border-radius:9px !important; }
+#loanApp .extra-rate b{ font-size:11px !important; color:#6B4E00 !important; margin-bottom:0 !important; }
+#loanApp .extra-rate span{ font-size:32px !important; line-height:1.15 !important; color:#8A5A00 !important; }
 </style>
 </head>
 <body>
@@ -2414,11 +2426,7 @@ setTimeout(() =&gt; loadBankBondAAA(false), 1500);
 &lt;/tbody&gt;
 &lt;/table&gt;
 &lt;/div&gt;
-&lt;div class=&quot;note&quot;&gt;
-      ▶ &lt;strong&gt;생활안정자금- 전자계약 및 3자녀 추가우대 불가&lt;/strong&gt;&lt;br/&gt;
-      ▶ 구입자금 - 추가우대(중복 가능)· 최종금리 = 선택한 추가우대 합&lt;br/&gt;
-      ▶ MCI 가입 시 0.1% 가산  |  만기 15년 미만은 본부조정금리 미적용
-    &lt;/div&gt;
+&lt;div class=&quot;note&quot;&gt;&lt;span class=&quot;one-line&quot; style=&quot;display:block;white-space:nowrap;overflow:hidden;letter-spacing:-.4px;&quot;&gt;▶ &lt;strong&gt;생활안정자금- 전자계약 및 3자녀 추가우대 불가&lt;/strong&gt;&lt;/span&gt;&lt;span class=&quot;one-line&quot; style=&quot;display:block;white-space:nowrap;overflow:hidden;letter-spacing:-.4px;&quot;&gt;▶ 구입자금 - 추가우대(중복 가능)· 최종금리 = 선택한 추가우대 합&lt;/span&gt;&lt;span class=&quot;one-line&quot; style=&quot;display:block;white-space:nowrap;overflow:hidden;letter-spacing:-.4px;&quot;&gt;▶ MCI 가입 시 0.1% 가산  |  만기 15년 미만은 본부조정금리 미적용&lt;/span&gt;&lt;/div&gt;
 &lt;/section&gt;
 &lt;/div&gt;
 &lt;!-- ==================== 우리부동산론 ==================== --&gt;
@@ -5236,12 +5244,15 @@ window.addEventListener(&#x27;pageshow&#x27;, () =&gt; adoptNewerStored(false));
       if(Math.abs(mine-h[k])&lt;0.005) td.classList.add(&#x27;home-same&#x27;);
       else { td.classList.add(&#x27;home-diff&#x27;); td.setAttribute(&#x27;data-home&#x27;,&#x27;홈 &#x27;+h[k].toFixed(2)); diffs.push(nm+&#x27; &#x27;+mine.toFixed(2)+&#x27;/&#x27;+h[k].toFixed(2)); } });
     if(!n){ el.style.display=&#x27;none&#x27;; return; }
-    const src=&#x27; · 홈페이지 COFIX &#x27;+(h._cofixDate||&#x27;-&#x27;)+(h._okc?&#x27;&#x27;:&#x27; 내장값&#x27;)+&#x27; / 기준금리 &#x27;+(h._varDate||&#x27;-&#x27;)+(h._okv?&#x27;&#x27;:&#x27; 내장값&#x27;);
+    const src=&#x27; · 홈페이지 COFIX &#x27;+(h._cofixDate||&#x27;-&#x27;)+(h._okc?&#x27;&#x27;:&#x27; 내장값&#x27;)+&#x27; / 기준금리현황 &#x27;+(h._varDate||&#x27;-&#x27;)+(h._okv?&#x27;&#x27;:&#x27; 내장값&#x27;);
     el.style.display=&#x27;block&#x27;;
     if(!diffs.length){ el.style.background=&#x27;#E8F5E9&#x27;; el.style.color=&#x27;#1B5E20&#x27;; el.style.border=&#x27;1.5px solid #2E7D32&#x27;;
       el.innerHTML=&#x27;✓ 홈페이지 기준금리와 동일 &lt;span style=&quot;font-weight:600;&quot;&gt;(&#x27;+n+&#x27;개 항목&#x27;+src+&#x27;)&lt;/span&gt;&#x27;; }
     else { el.style.background=&#x27;#FFEBEE&#x27;; el.style.color=&#x27;#B71C1C&#x27;; el.style.border=&#x27;1.5px solid #C62828&#x27;;
-      el.innerHTML=&#x27;⚠ 홈페이지 기준금리와 상이 &lt;span style=&quot;font-weight:600;&quot;&gt;(표/홈: &#x27;+diffs.join(&#x27;, &#x27;)+src+&#x27;)&lt;/span&gt;&#x27;+baseDiffReason(h); }
+      /* 26.12.01: 줄 나눔 — 제목(+사유) / (표/홈 비교) / · 홈페이지 COFIX·기준금리현황 날짜 / · 금융채 설명 */
+      const rs=baseDiffReason(h), src2=&#x27; · 홈페이지 COFIX &#x27;+(h._cofixDate||&#x27;-&#x27;)+(h._okc?&#x27;&#x27;:&#x27; 내장값&#x27;)+&#x27; / 기준금리현황 &#x27;+(h._varDate||&#x27;-&#x27;)+(h._okv?&#x27;&#x27;:&#x27; 내장값&#x27;);
+      el.innerHTML=&#x27;⚠ 홈페이지 기준금리와 상이&#x27;+(window.__fbDiff?&#x27; — 산출 기준·반영일 차이&#x27;:&#x27;&#x27;)+
+        &#x27;&lt;div style=&quot;font-weight:600;line-height:1.55;margin-top:2px;&quot;&gt;(표/홈: &#x27;+diffs.join(&#x27;, &#x27;)+&#x27;)&lt;br&gt;&#x27;+src2+(rs?&#x27;&lt;br&gt;&#x27;+rs:&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;; }
   }
   /* 26.11.16: 상이 사유 — COFIX 변경 기준일(공시일)·각 값이 어느 기준월 공시값인지, 금융채 산출 방식 차이 */
   function baseDiffReason(h){
@@ -5259,8 +5270,9 @@ window.addEventListener(&#x27;pageshow&#x27;, () =&gt; adoptNewerStored(false));
       out.push(&#x27;· &lt;b&gt;COFIX 변경 기준일&lt;/b&gt;: &#x27;+ann+&#x27;&lt;br&gt;&amp;nbsp;&amp;nbsp;&#x27;+det+&#x27;&lt;br&gt;&amp;nbsp;&amp;nbsp;→ 사유: &#x27;+why);
     }
     const fb=[[&#x27;2년&#x27;,&#x27;rate-2y&#x27;,&#x27;y2&#x27;],[&#x27;5년&#x27;,&#x27;rate-5y&#x27;,&#x27;y5&#x27;],[&#x27;6개월&#x27;,&#x27;rate-6m&#x27;,&#x27;m6&#x27;],[&#x27;1년&#x27;,&#x27;rate-12m&#x27;,&#x27;m12&#x27;]].filter(x=&gt;{ const tr=(document.getElementById(x[1])||{}).closest?document.getElementById(x[1]).closest(&#x27;tr&#x27;):null; return isFinite(h[x[2]]) &amp;&amp; isFinite(v(x[1])) &amp;&amp; Math.abs(v(x[1])-h[x[2]])&gt;=0.005 &amp;&amp; !(tr&amp;&amp;tr.classList.contains(&#x27;row-hidden&#x27;)); });
-    if(fb.length) out.push(&#x27;· &lt;b&gt;금융채&lt;/b&gt;(&#x27;+fb.map(x=&gt;x[0]).join(&#x27;·&#x27;)+&#x27;): 표는 민평 4사 최근 3영업일 평균, 홈페이지는 우리은행 공시 기준금리(조회기준일 &#x27;+(h._varDate||&#x27;-&#x27;)+&#x27;) — 산출 기준·반영일 차이&#x27;);
-    return out.length?&#x27;&lt;div style=&quot;margin-top:5px;padding-top:5px;border-top:1px dashed #E5A3A3;font-weight:600;line-height:1.55;&quot;&gt;&#x27;+out.join(&#x27;&lt;br&gt;&#x27;)+&#x27;&lt;/div&gt;&#x27;:&#x27;&#x27;;
+    window.__fbDiff=!!fb.length;
+    if(fb.length) out.push(&#x27;· &lt;b&gt;금융채&lt;/b&gt;(&#x27;+fb.map(x=&gt;x[0]).join(&#x27;·&#x27;)+&#x27;): 표는 민평 4사 최근 3영업일 평균,&lt;br&gt;&lt;span style=&quot;display:inline-block;padding-left:1em;&quot;&gt;홈페이지는 우리은행 공시 기준금리(조회기준일 &#x27;+(h._varDate||&#x27;-&#x27;)+&#x27;)&lt;/span&gt;&#x27;);
+    return out.length?out.join(&#x27;&lt;br&gt;&#x27;):&#x27;&#x27;;
   }
   window.updateBaseHomeCmp=upd;
   if(typeof recalculate===&#x27;function&#x27;){ const _rc=recalculate; recalculate=function(){ const r=_rc.apply(this,arguments); try{ upd(); }catch(e){} return r; }; }
@@ -5725,6 +5737,9 @@ function openSocialRule(){
     ov.style.paddingTop=(top+10)+&#x27;px&#x27;; document.getElementById(&#x27;socialRuleBox&#x27;).style.maxHeight=Math.max(220,bot-top-20)+&#x27;px&#x27;;
   }catch(e){}
 }
+&lt;/script&gt;
+&lt;script&gt;/* 26.12.01: .one-line — 칸을 넘으면 글자를 줄여 한 줄 유지 */
+(function(){ function fit(){ document.querySelectorAll(&#x27;.one-line&#x27;).forEach(function(el){ if(!el.offsetWidth) return; var k=String(el.clientWidth); if(el.dataset.fw===k) return; el.style.fontSize=&#x27;&#x27;; var fs=parseFloat(getComputedStyle(el).fontSize)||12,n=0; while(el.scrollWidth&gt;el.clientWidth+1&amp;&amp;n&lt;40){ fs-=0.25; el.style.fontSize=fs+&#x27;px&#x27;; n++; } el.dataset.fw=k; }); } setInterval(fit,700); window.addEventListener(&#x27;resize&#x27;,function(){ document.querySelectorAll(&#x27;.one-line&#x27;).forEach(function(e){e.dataset.fw=&#x27;&#x27;;}); fit(); }); })();
 &lt;/script&gt;
 &lt;/body&gt;
 &lt;/html&gt;
@@ -6558,7 +6573,9 @@ const WOORI_HOLIDAYS=[
  '2026-09-24','2026-09-25','2026-09-26',
  '2026-10-03','2026-10-05',
  '2026-10-09',
- '2026-12-25'
+ '2026-12-25',
+ /* 26.11.30: 2027 공휴일(대체공휴일 포함) */
+ '2027-01-01','2027-02-08','2027-02-09','2027-03-01','2027-05-05','2027-05-13','2027-08-16','2027-09-14','2027-09-15','2027-09-16','2027-10-04','2027-10-11','2027-12-27'
 ];
 function wPad2(n){return String(n).padStart(2,'0');}
 function wLocalISO(d){return d.getFullYear()+'-'+wPad2(d.getMonth()+1)+'-'+wPad2(d.getDate());}
@@ -9942,6 +9959,16 @@ sup{font-size:6.5px;}
         &lt;/div&gt;
         &lt;div class=&quot;field&quot; id=&quot;dsrAptProdField&quot; style=&quot;margin-bottom:6px;&quot;&gt;&lt;label&gt;담보 상품 (상품별금리표)&lt;/label&gt;&lt;div class=&quot;apt-prod-seg&quot; id=&quot;dsrAptProdSeg&quot;&gt;&lt;button type=&quot;button&quot; data-v=&quot;apt&quot;&gt;아파트론&lt;/button&gt;&lt;button type=&quot;button&quot; data-v=&quot;real&quot;&gt;부동산론&lt;/button&gt;&lt;button type=&quot;button&quot; data-v=&quot;offi&quot;&gt;오피스텔(30년)&lt;/button&gt;&lt;/div&gt;&lt;input type=&quot;hidden&quot; id=&quot;dsrAptProd&quot; value=&quot;apt&quot;&gt;&lt;/div&gt;
         &lt;div class=&quot;grid2 dsr-loan-grid&quot;&gt;&lt;div class=&quot;field&quot;&gt;&lt;label id=&quot;dsrLoanLabel&quot;&gt;대출신청액 (원)&lt;/label&gt;&lt;input type=&quot;text&quot; inputmode=&quot;numeric&quot; class=&quot;won-input&quot; id=&quot;dsrLoan&quot; value=&quot;0&quot;&gt;&lt;/div&gt;&lt;div class=&quot;field&quot;&gt;&lt;label id=&quot;dsrRateProdLabel&quot;&gt;금리 상품 (상품별금리표)&lt;/label&gt;&lt;select id=&quot;dsrRateProd&quot;&gt;&lt;/select&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;!-- 26.12.01: 담보대출 — KB/감정가·투기지역·생초·담보인정비율·소액임대차 → MCG(MCI) 가입금액·보증료 --&gt;
+&lt;div id=&quot;mcBox&quot; style=&quot;border:1px solid #D5DEEA;border-radius:8px;background:#F3F7FD;padding:6px 8px 4px;margin:2px 0 8px;&quot;&gt;
+ &lt;div class=&quot;grid2&quot;&gt;&lt;div class=&quot;field&quot;&gt;&lt;label&gt;KB/감정가 (원)&lt;/label&gt;&lt;input type=&quot;text&quot; inputmode=&quot;numeric&quot; class=&quot;won-input&quot; id=&quot;mcKb&quot; value=&quot;0&quot;&gt;&lt;/div&gt;
+  &lt;div class=&quot;field&quot;&gt;&lt;label&gt;소액임대차 금액 (원)&lt;/label&gt;&lt;input type=&quot;text&quot; inputmode=&quot;numeric&quot; class=&quot;won-input&quot; id=&quot;mcMinLease&quot; value=&quot;0&quot;&gt;&lt;/div&gt;&lt;/div&gt;
+ &lt;div class=&quot;grid2&quot;&gt;&lt;div class=&quot;field&quot;&gt;&lt;label&gt;투기지역 여부&lt;/label&gt;&lt;select id=&quot;mcReg&quot;&gt;&lt;option value=&quot;N&quot;&gt;비규제지역&lt;/option&gt;&lt;option value=&quot;Y&quot;&gt;투기·규제지역&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;
+  &lt;div class=&quot;field&quot;&gt;&lt;label&gt;생초 여부&lt;/label&gt;&lt;select id=&quot;mcFirst&quot;&gt;&lt;option value=&quot;N&quot;&gt;해당없음&lt;/option&gt;&lt;option value=&quot;Y&quot;&gt;생애최초&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;&lt;/div&gt;
+ &lt;div class=&quot;grid2&quot;&gt;&lt;div class=&quot;field&quot;&gt;&lt;label&gt;담보인정비율 (%)&lt;/label&gt;&lt;input type=&quot;number&quot; step=&quot;0.1&quot; id=&quot;mcLtv&quot; value=&quot;70&quot;&gt;&lt;/div&gt;
+  &lt;div class=&quot;field&quot;&gt;&lt;label&gt;담보 종류 (보증료율)&lt;/label&gt;&lt;select id=&quot;mcKind&quot;&gt;&lt;option value=&quot;apt&quot;&gt;아파트 (0.15%)&lt;/option&gt;&lt;option value=&quot;house&quot;&gt;주택 (0.2%)&lt;/option&gt;&lt;option value=&quot;none&quot; hidden&gt;MCG불가 (KB 9억 초과·MCI)&lt;/option&gt;&lt;/select&gt;&lt;div id=&quot;mcKindWarn&quot; style=&quot;display:none;font-size:9px;font-weight:800;color:#C62828;line-height:1.3;margin-top:2px;letter-spacing:-.4px;&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+
+&lt;/div&gt;
         &lt;div class=&quot;grid2&quot;&gt;
           &lt;div class=&quot;field&quot;&gt;&lt;label&gt;상환방법&lt;/label&gt;
             &lt;select id=&quot;dsrRepay&quot;&gt;
@@ -10074,9 +10101,11 @@ sup{font-size:6.5px;}
       &lt;table class=&quot;fee bond-fee&quot;&gt;
         &lt;tr&gt;&lt;th style=&quot;white-space:nowrap;&quot;&gt;채권할인율 &lt;span id=&quot;bondRateFetchStatus&quot; style=&quot;font-size:9.5px; font-weight:600; padding:1px 6px; border-radius:3px; margin-left:2px; vertical-align:middle; white-space:nowrap; display:inline-block;&quot;&gt;&lt;/span&gt;&lt;/th&gt;&lt;td class=&quot;num&quot; id=&quot;bondDiscountRate&quot;&gt;-&lt;/td&gt;&lt;/tr&gt;
         &lt;tr&gt;&lt;th&gt;인지대&lt;/th&gt;&lt;td class=&quot;num&quot; id=&quot;bondStamp&quot;&gt;-&lt;/td&gt;&lt;/tr&gt;
+        &lt;tr id=&quot;mcFeeRow&quot;&gt;&lt;th id=&quot;mcFeeLbl&quot; style=&quot;white-space:normal;line-height:1.3;&quot;&gt;MCG 보증료&lt;/th&gt;&lt;td class=&quot;num&quot; id=&quot;mcFee&quot;&gt;-&lt;/td&gt;&lt;/tr&gt;
         &lt;tr&gt;&lt;th&gt;채권할인료&lt;/th&gt;&lt;td class=&quot;num&quot; id=&quot;bondFee&quot;&gt;-&lt;/td&gt;&lt;/tr&gt;
         &lt;tr class=&quot;total&quot;&gt;&lt;th&gt;합계&lt;/th&gt;&lt;td class=&quot;num&quot; id=&quot;bondTotal&quot;&gt;-&lt;/td&gt;&lt;/tr&gt;
       &lt;/table&gt;
+      &lt;div id=&quot;mcNote&quot; style=&quot;padding:4px 10px 2px;font-size:8.5px;line-height:1.4;color:var(--ink-soft);letter-spacing:-.45px;word-break:keep-all;&quot;&gt;&lt;/div&gt;
       &lt;div class=&quot;ref-note&quot; style=&quot;padding:0 10px 10px !important; font-size:8.5px !important; color:var(--ink-soft); line-height:1.35 !important; letter-spacing:-.45px; word-break:keep-all;&quot;&gt;
         &lt;b&gt;[채권할인료 및 인지대]&lt;/b&gt; &lt;span style=&quot;font-weight:400;&quot;&gt;(대출신청액 기준 자동계산)&lt;/span&gt;&lt;br&gt; · 설정최고액 = 대출신청액 × 1.1배&lt;br&gt; · 채권할인료 = (설정최고액 × 1%) × 채권할인율(%)&lt;br&gt; · 인지대 5천만원 이하 0원, 1억원 이하 35,000원, 1억원 초과 75,000원&lt;br&gt;
         채권할인율은 파일을 여는 날짜(YYYY-MM-DD) 기준으로 자동 조회합니다. 조회 가능한 날짜별 확인값이 있으면 우선 적용하고, 외부 조회가 차단되면 임의의 할인율로 변경하지 않습니다.
@@ -10800,7 +10829,7 @@ calc();
       &lt;table class=&quot;fee&quot;&gt;
         &lt;tr class=&quot;result-highlight total&quot;&gt;&lt;th&gt;MCG 보증서금액&lt;/th&gt;&lt;td class=&quot;num&quot; id=&quot;mcgResult&quot;&gt;-&lt;/td&gt;&lt;/tr&gt;
       &lt;/table&gt;
-      &lt;div class=&quot;ref-note&quot; style=&quot;padding:0 16px 14px;&quot;&gt;담보유효가액 &amp;gt; 대출신청액 → 가입불필요 · 0≤담보유효가액≤대출신청액 → 대출신청액−담보유효가액 · 담보유효가액&amp;lt;0 → 담보유효가액 초과(대출 불가)&lt;/div&gt;
+      &lt;div class=&quot;ref-note&quot; style=&quot;padding:0 16px 14px;&quot;&gt;조건 : 대출신청액 ≤ 감정가 × 인정비율 (초과 시 한도 초과 · 대출 불가)&lt;br&gt;담보유효가액 &amp;gt; 대출신청액 → 가입불필요 · 0≤담보유효가액≤대출신청액 → 대출신청액−담보유효가액 · 담보유효가액&amp;lt;0 → 담보유효가액 초과(대출 불가)&lt;/div&gt;
     &lt;/div&gt;
   &lt;/div&gt;
 
@@ -12087,10 +12116,10 @@ function renderNeedIncome(c){
     if(!(budget&gt;0)) return 0;
     const st=stressOf(p.cofix); let amt=c.loan, best=0;
     for(let it=0; it&lt;6; it++){
-      const rt=window.dsrProdRate? window.dsrProdRate(p.k, amt) : null; if(!rt) return null;
+      const rt=window.dsrProdRateElec? window.dsrProdRateElec(p.k, amt) : null; if(!rt) return null;
       const unit=pay(rep, 100000000, (rt+st)/100)/100000000; if(!(unit&gt;0)) return null;
       let a=Math.floor(budget/unit/100000)*100000;
-      const rt2=window.dsrProdRate(p.k, a); if(!rt2) return null;
+      const rt2=window.dsrProdRateElec(p.k, a); if(!rt2) return null;
       while(a&gt;0 &amp;&amp; pay(rep, a, (rt2+st)/100) &gt; budget) a-=100000;
       if(a===amt){ best=a; break; } best=a; amt=a;
     }
@@ -12104,7 +12133,7 @@ function renderNeedIncome(c){
       if(!(c.income&gt;0)){ mrows+=&#x27;&lt;td&gt;-&lt;/td&gt;&#x27;; return; }
       const a=maxLoan(p, rp.v);
       if(a===null){ mrows+=&#x27;&lt;td&gt;-&lt;/td&gt;&#x27;; return; }
-      const r2=window.dsrProdRate(p.k, a||c.loan), ok=a&gt;=c.loan;
+      const r2=window.dsrProdRateElec(p.k, a||c.loan), ok=a&gt;=c.loan;
       if(p.it) p.it.max[rp.v]={a:a, r2:r2};
       let siteTxt=&#x27;&#x27;; if(SDM){ const aS=maxLoan(p, rp.v, budgetS); if(aS!==null) siteTxt=&#x27;&lt;small class=&quot;ni-site&quot;&gt;📐 &#x27;+(aS&gt;0? (!c.jeonse &amp;&amp; aS&gt;600000000? &#x27;6억원(최대)&#x27; : man(aS)) : &#x27;불가&#x27;)+&#x27;&lt;/small&gt;&#x27;; }
       /* 26.11.25: 주택담보대출은 6억 초과 시 최대 6억으로 표시 (DSR상 가능금액은 아래 작게) */
@@ -12117,7 +12146,7 @@ function renderNeedIncome(c){
   const maxHtml = &#x27;&lt;div style=&quot;font-size:12.5px; font-weight:800; color:#1F4E8C; margin:2px 0 4px;&quot;&gt;💵 대출 최대가능금액 &lt;small style=&quot;font-size:10px; color:#667085; font-weight:600;&quot;&gt;(DSR소득 &#x27;+(c.income&gt;0? man(c.income):&#x27;미입력&#x27;)+&#x27; · DSR 40% 기준)&lt;/small&gt;&lt;/div&gt;&#x27;
     + (c.income&gt;0
        ? &#x27;&lt;table&gt;&lt;thead&gt;&#x27;+HD+&#x27;&lt;/thead&gt;&lt;tbody&gt;&#x27;+mrows+&#x27;&lt;/tbody&gt;&lt;/table&gt;&#x27;
-         +&#x27;&lt;div class=&quot;ni-note&quot;&gt;· 최대가능금액 = (DSR소득×40% − 기타부채 DSR 연원리금 &#x27;+man(c.otherDsr)+&#x27;) 범위 안의 본건 대출금 (10만원 단위)&lt;br&gt;&#x27;+(c.jeonse?&#x27;&#x27;:&#x27;· 주택담보대출은 DSR상 6억 초과여도 &lt;b style=&quot;color:#E65100;&quot;&gt;최대 6억&lt;/b&gt;으로 표시 (DSR상 가능금액은 칸 아래 표시)&lt;br&gt;&#x27;)+&#x27;· 금액구간이 바뀌면 그 구간 금리로 다시 계산 · &lt;b style=&quot;color:#2E7D32;&quot;&gt;초록=신청액 이상 가능&lt;/b&gt; / &lt;b style=&quot;color:#C62828;&quot;&gt;빨강=신청액 미달&lt;/b&gt;&lt;br&gt;· DSR 기준 금액이며 LTV·주택가격 한도는 별도&#x27;+(SDM? &#x27;&lt;br&gt;· &lt;b style=&quot;color:#6A1B9A;&quot;&gt;📐 = 부동산계산기 기준&lt;/b&gt; (기타부채 이자 잔여기간 평균, 연원리금 &#x27;+man(c.otherDsrSite)+&#x27;)&#x27;:&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;
+         +&#x27;&lt;div class=&quot;ni-note&quot;&gt;· 최대가능금액 = (DSR소득×40% − 기타부채 DSR 연원리금 &#x27;+man(c.otherDsr)+&#x27;) 범위 안의 본건 대출금 (10만원 단위)&lt;br&gt;&#x27;+(c.jeonse?&#x27;&#x27;:&#x27;· 주택담보대출은 DSR상 6억 초과여도 &lt;b style=&quot;color:#E65100;&quot;&gt;최대 6억&lt;/b&gt;으로 표시 (DSR상 가능금액은 칸 아래 표시)&lt;br&gt;&#x27;)+(c.jeonse?&#x27;&#x27;:&#x27;· 적용금리 = 금액구간 금리 − &lt;b style=&quot;color:#2E7D32;&quot;&gt;전자계약 우대&lt;/b&gt;(아파트·부동산론 0.20% / 오피스텔 0.10%) 반영 (스트레스 제외)&lt;br&gt;&#x27;)+&#x27;· 금액구간이 바뀌면 그 구간 금리로 다시 계산 · &lt;b style=&quot;color:#2E7D32;&quot;&gt;초록=신청액 이상 가능&lt;/b&gt; / &lt;b style=&quot;color:#C62828;&quot;&gt;빨강=신청액 미달&lt;/b&gt;&lt;br&gt;· DSR 기준 금액이며 LTV·주택가격 한도는 별도&#x27;+(SDM? &#x27;&lt;br&gt;· &lt;b style=&quot;color:#6A1B9A;&quot;&gt;📐 = 부동산계산기 기준&lt;/b&gt; (기타부채 이자 잔여기간 평균, 연원리금 &#x27;+man(c.otherDsrSite)+&#x27;)&#x27;:&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;
        : &#x27;&lt;div class=&quot;ref-note&quot;&gt;소득을 입력하면 최대가능금액이 표시됩니다.&lt;/div&gt;&#x27;);
   if(sub) sub.textContent=&#x27;대출 &#x27;+man(c.loan)+&#x27; · &#x27;+c.term+&#x27;개월&#x27;+(c.grace? &#x27; · 거치 &#x27;+c.grace+&#x27;개월&#x27;:&#x27;&#x27;)+(c.otherDsr? &#x27; · 기타부채 포함&#x27;:&#x27;&#x27;);
   /* 26.11.25: 최대가능금액 먼저, 필요소득 다음 */
@@ -12500,7 +12529,7 @@ function renderBondFee(){
   if(loan&lt;=50000000) stamp = 0;
   else if(loan&lt;=100000000) stamp = 35000;
   else stamp = 75000;
-  const total = fee+stamp;
+  const mcf = (isMortgageMain &amp;&amp; window.mcFeeValue) ? (window.mcFeeValue()||0) : 0; const total = fee+stamp+mcf;
 
   g(&#x27;bondDiscountRate&#x27;).textContent = discountRate.toFixed(5)+&#x27;%&#x27;;
   g(&#x27;bondDiscountRate&#x27;).classList.remove(&#x27;bond-rate-blink-fail&#x27;);
@@ -13344,7 +13373,9 @@ function renderMcg(){
   g(&#x27;mcgFormula&#x27;).textContent = `${won(appraisal)} × ${(ratio*100).toFixed(1)}% − ${won(senior)} − ${won(minDeposit)} = ${won(a6)}`;
 
   let resultTxt;
-  if(a6&gt;loan) resultTxt = &#x27;가입불필요&#x27;;
+  /* 26.12.01: 조건 대출신청액 ≤ 감정가 × 인정비율 (넘으면 한도 초과 · 대출 불가) */
+  if(loan&gt;c2) resultTxt = &#x27;한도 초과 (대출 불가)&#x27;;
+  else if(a6&gt;loan) resultTxt = &#x27;가입불필요&#x27;;
   else if(a6&gt;=0) resultTxt = won(loan-a6);
   else resultTxt = &#x27;담보유효가액 초과 (대출 불가)&#x27;;
   g(&#x27;mcgResult&#x27;).innerHTML = markBul(resultTxt);
@@ -14100,9 +14131,26 @@ saveInputMemory();
     cls = v&lt;20000000?&#x27;amt-under2&#x27;:(v&lt;50000000?&#x27;amt-2to5&#x27;:(v&lt;100000000?&#x27;amt-5to1&#x27;:&#x27;amt-1over&#x27;));
     var td2=tr.querySelector(&#x27;td.&#x27;+cls); r=td2?parseFloat(td2.textContent):NaN; if(!(r&gt;0)) return null;
     var disc=extraDisc(tr);
-    return Math.round((r-disc)*100)/100;
+    var mci=0; try{ if(window.mcMciAdd &amp;&amp; window.mcMciAdd()) mci=0.1; }catch(e){}   /* 26.12.01: KB 9억 초과(MCI) +0.1% */
+    return Math.round((r-disc+mci)*100)/100;
   };
   window.aptY5DefaultRate = function(){ return aptBandRate() || rateOf(aptCell()); };
+  /* 26.12.01: 대출 최대가능금액 = 전자계약 우대 항상 반영 (상품별금리표에서 전자계약 체크를 끈 경우에도 0.20 / 오피스텔 0.10 차감) */
+  window.dsrElecMiss=function(){
+    if(isJeonse()) return 0;
+    var dd=innerDoc(), id={apt:&#x27;extra-elec&#x27;, real:&#x27;extra-elec-real&#x27;, offi:&#x27;extra-elec-offi&#x27;}[aptP()], e=dd&amp;&amp;dd.getElementById(id);
+    if(!e) return 0; if(e.checked) return 0;
+    var v=parseFloat(e.getAttribute(&#x27;data-disc&#x27;)); return isFinite(v)?v:0;
+  };
+  window.dsrProdRateElec=function(key, amt){
+    var r=window.dsrProdRate(key, amt); if(!r) return r;
+    if(isJeonse()) return r;
+    var re={y5:/^5년 변동 \(25년↑\)/, r12:/^신잔액 COFIX 12개월/, y2:/^2년 고정/, r6:/^신잔액 COFIX 6개월/, c12:/^신규 COFIX 12개월/, c6:/^신규 COFIX 6개월/}[key];
+    if(key===&#x27;sel&#x27;) return r;
+    if(!follow &amp;&amp; re &amp;&amp; re.test(curProd())){ var mv=parseFloat((document.getElementById(&#x27;dsrRate&#x27;)||{}).value); if(mv&gt;0) return r; }
+    return Math.round((r-window.dsrElecMiss())*100)/100;
+  };
+
   window.dsrDefaultRate = tableRate;
   window.dsrRateIsManual = function(){ return !follow; };
   function tagManual(){ var t=document.getElementById(&#x27;dsrRateManualTag&#x27;); if(t) t.style.display=follow?&#x27;none&#x27;:&#x27;inline-block&#x27;; }
@@ -14119,6 +14167,8 @@ saveInputMemory();
     if(!follow) return true;
     var nv = tableRate(), el = document.getElementById(&#x27;dsrRate&#x27;);
     if(!nv || !el) return false;
+    /* 26.12.01: KB 9억 초과(MCI 가입) → 대출이율 0.1% 가산 */
+    try{ if(window.mcMciAdd &amp;&amp; window.mcMciAdd()) nv = (Math.round((parseFloat(nv)+0.1)*100)/100).toFixed(2); }catch(e){}
     if(el.value !== nv){
       el.value = nv;
       el.dispatchEvent(new Event(&#x27;input&#x27;,{bubbles:true}));
@@ -14126,6 +14176,7 @@ saveInputMemory();
     }
     return true;
   }
+  window.dsrRateReapply = function(){ try{ return apply(); }catch(e){} };
   window.dsrRateFollowTable = function(){ follow = true; apply(); var el=document.getElementById(&#x27;dsrRate&#x27;); if(el) el.dispatchEvent(new Event(&#x27;input&#x27;,{bubbles:true})); };
   var selP=document.getElementById(&#x27;dsrRateProd&#x27;);
   var selG=document.getElementById(&#x27;dsrJeonseGuar&#x27;);
@@ -14516,6 +14567,7 @@ table.fee.er-fee td small{display:block; font-size:9.5px; color:var(--ink-soft);
   }
   /* 전자계약 우대(상품별금리표 추가우대 값 사용): 아파트론·부동산론 0.20, 오피스텔 0.10 */
   function elec(d, id, def){ var e=d.getElementById(id), v=e?parseFloat(e.getAttribute(&#x27;data-disc&#x27;)):NaN; return isFinite(v)?v:def; }
+  function mciOn(){ try{ return !!(window.mcMciAdd &amp;&amp; window.mcMciAdd()); }catch(e){ return false; } }
   function rowsOf(d, id, cls, opt){
     var tb=d.getElementById(id), out=[]; if(!tb) return out;
     tb.querySelectorAll(&#x27;tr&#x27;).forEach(function(tr){
@@ -14523,6 +14575,7 @@ table.fee.er-fee td small{display:block; font-size:9.5px; color:var(--ink-soft);
       var lab=tr.querySelector(&#x27;td.left&#x27;), td=tr.querySelector(&#x27;td.&#x27;+cls); if(!lab||!td) return;
       var name=lab.textContent.replace(/\s+/g,&#x27; &#x27;).trim(), r=parseFloat(td.textContent);
       if(isFinite(r) &amp;&amp; opt) r=Math.round((r-opt)*100)/100;
+      if(isFinite(r) &amp;&amp; mciOn()) r=Math.round((r+0.1)*100)/100;   /* 26.12.01: KB 9억 초과(MCI) +0.1% */
       out.push({name:name, r:isFinite(r)?r:null, hidden:tr.classList.contains(&#x27;row-hidden&#x27;)||tr.style.display===&#x27;none&#x27;});
     });
     return out;
@@ -14542,7 +14595,7 @@ table.fee.er-fee td small{display:block; font-size:9.5px; color:var(--ink-soft);
   function upd(force){
     var el=document.getElementById(&#x27;dsrLoan&#x27;); if(!el) return;
     var v=+String(el.value).replace(/[^0-9]/g,&#x27;&#x27;)||0, d=prodDoc();
-    var sig=v+&#x27;&#x27;;
+    var sig=v+&#x27;|mci&#x27;+(mciOn()?1:0);
     if(d){ [&#x27;apt-tbody&#x27;,&#x27;real-tbody&#x27;,&#x27;offi-tbody-30y&#x27;].forEach(function(id){ var tb=d.getElementById(id); if(tb) sig+=&#x27;|&#x27;+tb.textContent.length+&#x27;:&#x27;+tb.querySelectorAll(&#x27;tr.row-hidden&#x27;).length+&#x27;:&#x27;+[].map.call(tb.querySelectorAll(&#x27;td.amt-1over&#x27;),function(x){return x.textContent;}).join(&#x27;,&#x27;); }); }
     if(!force &amp;&amp; sig===last) return; last=sig;
     var set=function(id,h){ var e=document.getElementById(id); if(e) e.innerHTML=h; };
@@ -14550,7 +14603,7 @@ table.fee.er-fee td small{display:block; font-size:9.5px; color:var(--ink-soft);
     if(!v){ document.getElementById(&#x27;erBand&#x27;).textContent=&#x27;대출신청액을 입력하세요&#x27;; [&#x27;erAptY5&#x27;,&#x27;erAptCofix&#x27;,&#x27;erRealY5&#x27;,&#x27;erRealCofix&#x27;,&#x27;erOffi&#x27;].forEach(function(i){ set(i,&#x27;-&#x27;); }); return; }
     var b=band(v); document.getElementById(&#x27;erBand&#x27;).textContent=&#x27;대출신청액 &#x27;+v.toLocaleString(&#x27;ko-KR&#x27;)+&#x27;원 · &#x27;+b[1]+&#x27; 구간&#x27;;
     var eA=elec(d,&#x27;extra-elec&#x27;,0.20), eR=elec(d,&#x27;extra-elec-real&#x27;,0.20), eO=elec(d,&#x27;extra-elec-offi&#x27;,0.10);
-    set(&#x27;erElecNote&#x27;,&#x27;※ 전자계약 우대 적용: 아파트론 −&#x27;+eA.toFixed(2)+&#x27;%p · 부동산론 −&#x27;+eR.toFixed(2)+&#x27;%p · 주거용오피스텔 −&#x27;+eO.toFixed(2)+&#x27;%p (구입자금 · 생활안정자금은 전자계약 우대 불가)&#x27;);
+    set(&#x27;erElecNote&#x27;,&#x27;※ 전자계약 우대 적용: 아파트론 −&#x27;+eA.toFixed(2)+&#x27;%p · 부동산론 −&#x27;+eR.toFixed(2)+&#x27;%p · 주거용오피스텔 −&#x27;+eO.toFixed(2)+&#x27;%p (구입자금 · 생활안정자금은 전자계약 우대 불가)&#x27;+(mciOn()?&#x27;&lt;br&gt;※ KB 9억 초과(MCI 가입) → 금리 0.1% 가산 반영&#x27;:&#x27;&#x27;));
     [[&#x27;apt-tbody&#x27;,&#x27;erAptY5&#x27;,&#x27;erAptCofix&#x27;,eA],[&#x27;real-tbody&#x27;,&#x27;erRealY5&#x27;,&#x27;erRealCofix&#x27;,eR]].forEach(function(x){
       var rs=rowsOf(d,x[0],b[0],x[3]);
       var y5=rs.filter(function(r){ return /5년\s*변동\s*\(25년/.test(r.name); })[0];
@@ -15279,6 +15332,69 @@ window.addEventListener(&#x27;message&#x27;,function(e){ var d=e.data; if(!d||d.
   window.addEventListener(&#x27;message&#x27;,function(e){ if(e.data &amp;&amp; e.data.type===&#x27;wdMcTitleReset&#x27;) reset(); });
   if(typeof switchTab===&#x27;function&#x27;){ var _st=switchTab; switchTab=function(n){ var r=_st.apply(this,arguments); if(n!==&#x27;dsr&#x27;) reset(); return r; }; }
   if(typeof setMainLoanType===&#x27;function&#x27;){ var _sm=setMainLoanType; setMainLoanType=function(t){ var r=_sm.apply(this,arguments); if(t!==&#x27;전세대출&#x27;) reset(); return r; }; }
+})();
+&lt;/script&gt;
+&lt;script&gt;
+/* 26.12.01: 담보·MCG 계산
+   MCG 가입금액 = 대출신청액 − (KB/감정가 × 담보인정비율 − 소액임대차금액)  (0 이하면 가입 불필요)
+   KB시세 9억 초과 → MCG 가입불가 · MCI 가입가능
+   MCG 보증료 = 가입금액 × (아파트 0.15%, 주택 0.2%) */
+(function(){
+  const $=id=&gt;document.getElementById(id);
+  const num=id=&gt;{ const e=$(id); return e? (parseFloat(String(e.value).replace(/[^0-9.\-]/g,&#x27;&#x27;))||0) : 0; };
+  const W=x=&gt;Math.round(x).toLocaleString(&#x27;ko-KR&#x27;)+&#x27;원&#x27;;
+  function suggestLtv(){ const reg=$(&#x27;mcReg&#x27;).value===&#x27;Y&#x27;, fst=$(&#x27;mcFirst&#x27;).value===&#x27;Y&#x27;; $(&#x27;mcLtv&#x27;).value = reg? (fst?70:40) : (fst?80:70);   /* 비규제 70 · 비규제·생초 80 · 규제 40 · 규제·생초 70 */ }
+  function kindFromProd(){ const p=($(&#x27;dsrAptProd&#x27;)||{}).value; const k=$(&#x27;mcKind&#x27;); if(k &amp;&amp; !k.dataset.user &amp;&amp; k.value!==&#x27;none&#x27;) k.value = (p===&#x27;apt&#x27;)?&#x27;apt&#x27;:&#x27;house&#x27;; }
+  let FEE=0, MCI_ON=false;
+  window.mcFeeValue=()=&gt;FEE;
+  window.mcMciAdd=()=&gt;{ try{ const isMort=(typeof dsrMainType===&#x27;undefined&#x27;)||dsrMainType!==&#x27;전세대출&#x27;; if(!isMort) return false; const kb=num(&#x27;mcKb&#x27;); if(!(kb&gt;900000000)) return false; const val=Math.floor(kb*num(&#x27;mcLtv&#x27;)/100), eff=val-num(&#x27;mcMinLease&#x27;); if(eff&lt;0 || num(&#x27;dsrLoan&#x27;)&gt;val) return false; const need=num(&#x27;dsrLoan&#x27;)-eff; return need&gt;0; }catch(e){ return false; } };   /* MCI 가입금액 0원이면 가산 없음 */
+  function calc(){
+    const box=$(&#x27;mcBox&#x27;); if(!box) return;
+    const isMort=(typeof dsrMainType===&#x27;undefined&#x27;)||dsrMainType!==&#x27;전세대출&#x27;;
+    box.style.display=isMort?&#x27;&#x27;:&#x27;none&#x27;; const row=$(&#x27;mcFeeRow&#x27;); if(row) row.style.display=isMort?&#x27;&#x27;:&#x27;none&#x27;;
+    const prev=FEE; FEE=0;
+    if(!isMort){ const n=$(&#x27;mcNote&#x27;); if(n) n.innerHTML=&#x27;&#x27;; if(prev &amp;&amp; typeof renderBondFee===&#x27;function&#x27;) renderBondFee(); return; }
+    kindFromProd();
+    const kb=num(&#x27;mcKb&#x27;), ltv=num(&#x27;mcLtv&#x27;), ml=num(&#x27;mcMinLease&#x27;), loan=num(&#x27;dsrLoan&#x27;);
+    const val=Math.floor(kb*ltv/100), eff=val-ml, need=loan-eff;
+    const over9=kb&gt;900000000, ins=over9?&#x27;MCI&#x27;:&#x27;MCG&#x27;;
+    const ks=$(&#x27;mcKind&#x27;); ks.style.fontSize=over9?&#x27;8.5px&#x27;:&#x27;&#x27;; ks.style.letterSpacing=over9?&#x27;-.6px&#x27;:&#x27;&#x27;; ks.style.paddingLeft=over9?&#x27;4px&#x27;:&#x27;&#x27;; ks.style.paddingRight=over9?&#x27;16px&#x27;:&#x27;&#x27;; if(over9){ if(ks.value!==&#x27;none&#x27;){ ks.dataset.prev=ks.value; ks.value=&#x27;none&#x27;; } ks.disabled=true; } else { ks.disabled=false; if(ks.value===&#x27;none&#x27;){ ks.value=ks.dataset.prev||&#x27;apt&#x27;; kindFromProd(); } }
+    const r=ks.value===&#x27;apt&#x27;?0.0015:0.002;
+    const mciNow=window.mcMciAdd(); if(MCI_ON!==mciNow){ MCI_ON=mciNow; try{ window.dsrRateReapply &amp;&amp; window.dsrRateReapply(); }catch(e){} setTimeout(function(){ try{ if(typeof renderDsr===&#x27;function&#x27;) renderDsr(); }catch(e){} },30); }
+    let limitOver=false;
+    let amt=0; const notes=[&#x27;&lt;b&gt;[&#x27;+ins+&#x27; 보증료]&lt;/b&gt; (KB/감정가·담보인정비율·소액임대차 입력 기준)&#x27;];
+    if(!kb||!loan){ notes.push(&#x27; · KB/감정가와 대출신청액을 넣으면 계산됩니다.&#x27;); }
+    else {
+      /* 26.12.01: 담보유효가액 = 주택가격 × 담보인정비율 − 소액임차보증금
+         담보유효가액 &gt; 대출신청액 → 가입불필요 / 0 ≤ 담보유효가액 ≤ 대출신청액 → 대출신청액 − 담보유효가액 / 담보유효가액 &lt; 0 → 대출 불가 */
+      notes.push(&#x27; · 조건 : 대출신청액 ≤ 주택가격 × 담보인정비율 = &#x27;+W(kb)+&#x27; × &#x27;+(+ltv).toFixed(1)+&#x27;% = &#x27;+W(val));
+      notes.push(&#x27; · 담보유효가액 = 주택가격 × 담보인정비율 − 소액임차보증금 = &#x27;+W(kb)+&#x27; × &#x27;+(+ltv).toFixed(1)+&#x27;% − &#x27;+W(ml)+&#x27; = &#x27;+(eff&lt;0?&#x27;−&#x27;+W(-eff):W(eff)));
+      let overMsg=&#x27;&#x27;;
+      if(loan&gt;val){ overMsg=&#x27;한도 초과 (대출 불가)&#x27;; notes.push(&#x27; · &lt;b style=&quot;color:#C62828;&quot;&gt;대출신청액 &#x27;+W(loan)+&#x27; &amp;gt; 주택가격 × 담보인정비율 &#x27;+W(val)+&#x27; → 한도 초과 (대출 불가)&lt;/b&gt;&#x27;); }
+      if(eff&lt;0){ overMsg=&#x27;담보유효가액 초과 (대출 불가)&#x27;; notes.push(&#x27; · &lt;b style=&quot;color:#C62828;&quot;&gt;담보유효가액 &amp;lt; 0 → 담보유효가액 초과 (대출 불가)&lt;/b&gt;&#x27;); }
+      if(overMsg){ limitOver=overMsg; }
+      else if(eff&gt;loan){ notes.push(&#x27; · 담보유효가액 &#x27;+W(eff)+&#x27; &amp;gt; 대출신청액 &#x27;+W(loan)+&#x27; → &#x27;+ins+&#x27; 가입 불필요&#x27;); }
+      else { amt=loan-eff; notes.push(&#x27; · &#x27;+ins+&#x27; 가입금액 = 대출신청액 − 담보유효가액 = &#x27;+W(loan)+&#x27; − &#x27;+W(eff)+&#x27; = &#x27;+W(amt)); }
+      if(!over9 &amp;&amp; amt&gt;0){ FEE=Math.floor(amt*r); notes.push(&#x27; · MCG 보증료 = 가입금액 × &#x27;+(r*100).toFixed(2)+&#x27;%(&#x27;+($(&#x27;mcKind&#x27;).value===&#x27;apt&#x27;?&#x27;아파트&#x27;:&#x27;주택&#x27;)+&#x27;) = &#x27;+W(amt)+&#x27; × &#x27;+(r*100).toFixed(2)+&#x27;% = &#x27;+W(FEE)+&#x27; (원 미만 절사)&#x27;); }
+    }
+    if(over9) notes.splice(1,0,&#x27; · &lt;b style=&quot;color:#C62828;&quot;&gt;KB시세 9억 초과 → MCG 가입불가 · MCI 가입가능&lt;/b&gt; &#x27;+(MCI_ON?&#x27;(MCI 가입 → 금리 0.1% 가산 · 보증료 없음)&#x27;:&#x27;(MCI 가입금액 0원 → 금리 가산 없음)&#x27;)+&#x27;&#x27;);
+    $(&#x27;mcFeeLbl&#x27;).innerHTML=ins+&#x27; 보증료&lt;br&gt;&lt;small style=&quot;font-weight:600;font-size:.8em;&quot;&gt;(가입금액 &#x27;+(kb&amp;&amp;loan?W(amt):&#x27;-&#x27;)+&#x27;)&lt;/small&gt;&#x27;;
+    $(&#x27;mcFee&#x27;).textContent=(!kb||!loan)?&#x27;-&#x27;:(over9?&#x27;-&#x27;:W(FEE));
+    $(&#x27;mcNote&#x27;).innerHTML=notes.join(&#x27;&lt;br&gt;&#x27;);
+    { const w=$(&#x27;mcKindWarn&#x27;); if(w){ const t=[]; if(limitOver) t.push(&#x27;⚠ &#x27;+limitOver); if(over9) t.push(&#x27;&lt;span style=&quot;display:block;white-space:nowrap;font-size:8.5px;&quot;&gt;&#x27;+(MCI_ON?&#x27;MCI 가입 → 대출이율 0.1% 가산 적용&#x27;:&#x27;MCI 가입금액 0원 → 금리 가산 없음&#x27;)+&#x27;&lt;/span&gt;&#x27;); w.innerHTML=t.join(&#x27;&lt;br&gt;&#x27;); w.style.display=t.length?&#x27;&#x27;:&#x27;none&#x27;; } }
+    if(prev!==FEE &amp;&amp; typeof renderBondFee===&#x27;function&#x27;) renderBondFee();
+  }
+  window.mcCalc=calc;
+  function bind(){
+    [&#x27;mcReg&#x27;,&#x27;mcFirst&#x27;].forEach(id=&gt;{ const e=$(id); if(e) e.addEventListener(&#x27;change&#x27;,()=&gt;{ suggestLtv(); calc(); save(); }); });
+    [&#x27;mcKb&#x27;,&#x27;mcMinLease&#x27;,&#x27;mcLtv&#x27;,&#x27;mcKind&#x27;,&#x27;dsrLoan&#x27;].forEach(id=&gt;{ const e=$(id); if(e){ e.addEventListener(&#x27;input&#x27;,()=&gt;{ calc(); save(); }); e.addEventListener(&#x27;change&#x27;,()=&gt;{ if(id===&#x27;mcKind&#x27;) e.dataset.user=&#x27;1&#x27;; calc(); save(); }); } });
+    document.addEventListener(&#x27;click&#x27;,e=&gt;{ if(e.target.closest &amp;&amp; e.target.closest(&#x27;#dsrAptProdSeg&#x27;)){ const k=$(&#x27;mcKind&#x27;); if(k) delete k.dataset.user; setTimeout(calc,50); } });
+    load(); calc(); setInterval(calc,1500);
+  }
+  const KEY=&#x27;mcBox:v1&#x27;;
+  function save(){ try{ const o={}; [&#x27;mcKb&#x27;,&#x27;mcMinLease&#x27;,&#x27;mcReg&#x27;,&#x27;mcFirst&#x27;,&#x27;mcLtv&#x27;,&#x27;mcKind&#x27;].forEach(id=&gt;o[id]=$(id).value); o.kindUser=$(&#x27;mcKind&#x27;).dataset.user||&#x27;&#x27;; localStorage.setItem(KEY,JSON.stringify(o)); }catch(e){} }
+  function load(){ try{ const o=JSON.parse(localStorage.getItem(KEY)||&#x27;null&#x27;); if(!o) return; Object.keys(o).forEach(k=&gt;{ const e=$(k); if(e) e.value=o[k]; }); if(o.kindUser) $(&#x27;mcKind&#x27;).dataset.user=&#x27;1&#x27;; }catch(e){} }
+  if(document.readyState===&#x27;loading&#x27;) document.addEventListener(&#x27;DOMContentLoaded&#x27;,bind); else bind();
 })();
 &lt;/script&gt;
 &lt;/body&gt;
