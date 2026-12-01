@@ -33550,25 +33550,30 @@ var OB_AUTO = {
   function obIso(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
   function obBiz(d){ try{ return wIsBizDay(d); }catch(e){ return d.getDay()%6!==0; } }
   function obPrevBiz(d){ var x=new Date(d); x.setDate(x.getDate()-1); while(!obBiz(x)) x.setDate(x.getDate()-1); return x; }
+  /* 26.12.02: 평일 오전 9시 전 — 원문 기준일이 전영업일(또는 오늘)이 아니면 조회
+               평일 오전 9시 이후 — 원문 기준일이 오늘이 아니면 조회
+               휴일 — 원문 기준일이 전영업일이면 생략 */
   window.obNeed=function(pid){
     var k=obKst();
-    var st=OB_AUTO.state[pid]||{}, di=st.date&&st.date.iso, today=obIso(k.d);
+    var st=OB_AUTO.state[pid]||{}, di=st.date&&st.date.iso, today=obIso(k.d), prev=obIso(obPrevBiz(k.d));
     if(di===today) return false;
-    if(!obBiz(k.d) && di && di>=obIso(obPrevBiz(k.d))) return false;
+    if(!obBiz(k.d)) return !(di && di>=prev);
+    if(k.h<9) return !(di && di>=prev);
     return true;
   };
-  window.obNextAt=function(pid){   /* 다음 자동조회 예정(한국시간 ms) */
-    var k=obKst(), H=3600000, at9=function(d){ return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),0)-9*H; };
-    var st=OB_AUTO.state[pid]||{}, di=st.date&&st.date.iso;
+  window.obPhase=function(){ var k=obKst(); return obIso(k.d)+(obBiz(k.d)&&k.h<9?'<9':''); };
+  window.obNextAt=function(pid){   /* 다음 자동조회 예정: 평일 9시 전이면 오늘 9시, 아니면 다음 영업일 9시 */
+    var k=obKst(), H=3600000, at9=function(d){ return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),9)-9*H; };
+    if(obBiz(k.d) && k.h<9) return at9(k.d);
     var n=new Date(k.d); n.setDate(n.getDate()+1); while(!obBiz(n)) n.setDate(n.getDate()+1); return at9(n);
   };
   /* 파일 열 때: 탭을 열지 않아도 3개 표를 순서대로 확인해 필요한 것만 자동조회 */
-  setTimeout(function(){ ['obApt','obJun','obOp'].reduce(function(p,id){ return p.then(function(){ if(!OB_AUTO.src[id] || !window.obNeed(id) || OB_AUTO.tried[id]) return; try{ return Promise.resolve(window.obAutoLookup(false,id)).catch(function(){}); }catch(e){} }); }, Promise.resolve()); }, 6000);
+  setTimeout(function(){ ['obApt','obJun','obOp'].reduce(function(p,id){ return p.then(function(){ if(!OB_AUTO.src[id] || !window.obNeed(id) || OB_AUTO.tried[id]===window.obPhase()) return; try{ return Promise.resolve(window.obAutoLookup(false,id)).catch(function(){}); }catch(e){} }); }, Promise.resolve()); }, 6000);
   window.obAutoLookup=function(force, onlyPid){
     var pid=onlyPid || activePid();
     if(!pid || !OB_AUTO.src[pid]) return;
     if(OB_AUTO.busy[pid]) return;
-    if(!force){ if(!window.obNeed(pid) || OB_AUTO.tried[pid]) return; OB_AUTO.tried[pid]=Date.now(); }
+    if(!force){ if(!window.obNeed(pid) || OB_AUTO.tried[pid]===window.obPhase()) return; OB_AUTO.tried[pid]=window.obPhase(); }
     var label=OB_AUTO.label[pid], at=nowStr(), t0=Date.now();
     OB_AUTO.busy[pid]=true; syncBtn();
     setStatus('<span class="ob-spin"></span>'+esc(label)+' 금리표 자동조회 중…','busy');
@@ -33648,7 +33653,7 @@ var OB_AUTO = {
   syncBtn();   // 표마다 상태줄과 [다시 조회][붙여넣기] 버튼 만들기(처음엔 비활성)
   setInterval(function(){ renderObQueryDate(); syncBtn(); Object.keys(OB_AUTO.src).forEach(function(p){ if(OB_AUTO.last[p] && !sameDay(OB_AUTO.last[p])) setNote(p,''); });
     /* 날짜가 바뀌면 지금 보고 있는 타기관 금리표를 자동 재조회 */
-    var v=document.getElementById('otherBankApp'), ap=activePid(); if(ap && v && v.offsetParent!==null && document.visibilityState!=='hidden' && window.obNeed(ap) && !OB_AUTO.tried[ap]) window.obAutoLookup(false, ap); }, 60000);   // 5시간 경과 시 [다시 조회] 켜고 안내 지움
+    if(document.visibilityState!=='hidden') ['obApt','obJun','obOp'].reduce(function(pr,ap){ return pr.then(function(){ if(!OB_AUTO.src[ap] || !window.obNeed(ap) || OB_AUTO.tried[ap]===window.obPhase()) return; try{ return Promise.resolve(window.obAutoLookup(false, ap)).catch(function(){}); }catch(e){} }); }, Promise.resolve()); }, 60000);   /* 열어 둔 채 9시·날짜가 바뀌면 3개 표 확인 */   // 5시간 경과 시 [다시 조회] 켜고 안내 지움
   /* ---------- 원문 붙여넣기(자동조회가 막힐 때 확실한 대안) ---------- */
   window.obPasteOpen=function(pid){
     var box=document.getElementById('obPasteBox'); if(!box) return;
@@ -34304,18 +34309,24 @@ var OB_AUTO = {
   window.wVarNeed=function(){
     var k=new Date(Date.now()+9*3600000), t=new Date(k.getUTCFullYear(),k.getUTCMonth(),k.getUTCDate()), qd=window.wVarQd();
     if(!qd) return true;
-    if(wIsBizDay(t)) return qd < wFmtDot(t);                       /* 평일: 조회기준일이 오늘보다 작으면 */
     var p=new Date(t); do{ p.setDate(p.getDate()-1); }while(!wIsBizDay(p));
+    if(wIsBizDay(t)) return k.getUTCHours()<8 ? qd < wFmtDot(p)    /* 평일 오전 8시 전: 조회기준일 < 전영업일 */
+                                               : qd < wFmtDot(t);  /* 평일 오전 8시 이후: 조회기준일 < 오늘 */
     return !(qd===wFmtDot(p) || qd===wFmtDot(t));                   /* 휴일: 전영업일도 오늘도 아니면 */
   };
-  window.wVarNextAt=function(){   /* 다음 자동조회 예정: 다음 영업일 0시(그날 파일 열 때) */
-    var k=new Date(Date.now()+9*3600000), d=new Date(k.getUTCFullYear(),k.getUTCMonth(),k.getUTCDate()+1); while(!wIsBizDay(d)) d.setDate(d.getDate()+1);
-    return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-9*3600000; };
+  /* 같은 구간(평일 8시 전 / 8시 이후·휴일)에서는 파일 열 때 1번 */
+  window.wVarPhase=function(){ var k=new Date(Date.now()+9*3600000), t=new Date(k.getUTCFullYear(),k.getUTCMonth(),k.getUTCDate()); return window.wTodayDot()+(wIsBizDay(t)&&k.getUTCHours()<8?'<8':''); };
+  window.wVarNextAt=function(){   /* 다음 자동조회 예정: 오전 8시 전이면 오늘 8시, 아니면 다음 영업일 8시 */
+    var k=new Date(Date.now()+9*3600000), d=new Date(k.getUTCFullYear(),k.getUTCMonth(),k.getUTCDate());
+    if(k.getUTCHours()>=8){ d.setDate(d.getDate()+1); while(!wIsBizDay(d)) d.setDate(d.getDate()+1); }
+    return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),8)-9*3600000; };
+  /* 파일을 열어 둔 채 오전 8시가 지나면 1번 자동조회 */
+  setInterval(function(){ try{ if(document.visibilityState!=='hidden' && varTriedFor!==window.wVarPhase() && window.wVarNeed() && window.wVarLookup) window.wVarLookup(false); }catch(e){} }, 60000);
   window.wVarLookup=function(force){
     if(busy2) return Promise.resolve();
     /* 26.12.01: 자동조회 조건 — ① 평일: 공시 조회기준일 < 오늘 → 조회  ② 휴일: 공시 조회기준일이 전영업일이 아니면 조회
        (같은 조회 목표일로는 파일 열 때 1번만 · 실패하면 1분·3분 뒤 재시도) */
-    if(!force){ var tg=window.wTodayDot();   /* 같은 날엔 파일 열 때 1번 (오전 8시 경과 재조회 없음) */
+    if(!force){ var tg=window.wVarPhase();   /* 같은 구간엔 파일 열 때 1번 */
       if(!window.wVarNeed() || (varTriedFor===tg && (window.WSTATE||{})[2]!=='fail')){ var s=$('wStat2'); if(s&&s.innerHTML.indexOf('재조회 생략')<0) s.insertAdjacentHTML('beforeend',' <span class="w-sub">(공시 조회기준일 '+esc(window.wVarQd()||'-')+' · 재조회 생략)</span>'); return Promise.resolve(); }
       varTriedFor=tg; }
     busy2=true; st(2,'busy','⏳ 우리은행 대출기준금리표 자동조회 중…');
@@ -36323,7 +36334,7 @@ window.addEventListener('message',function(e){ var d=e.data; if(!d||d.type!=='wd
     if(leftSec()<=0){ hide(); dismissed=true; }   /* 상한 도달 → 팝업 닫음(조회 자체는 계속 진행) */
   }
   function show(ext, name){
-    if(!activeTabOK()) return;
+    if(!activeTabOK() || window.__autoRunOpen) return;   /* 파일 열 때 자동조회 팝업이 떠 있으면 생략 */
     if(ext || end<=Date.now()){ var ne=Date.now()+(CAP[name]||189000); if(ne>end) end=ne; }   /* 새 조회 시작 시 상한 연장(끝난 시간 뒤로는 안 밈) */
     build().style.display='block'; tick();
     if(!timer) timer=setInterval(tick,250);
@@ -36421,24 +36432,37 @@ function openSocialRuleTop(){
     if(/실패|차단|시간 초과|오류/.test(tx)) return ['fail','✕ 실패'];
     return ['wait','대기'];
   }
+  /* 26.12.02: 공시기준일·기준일(저장값 기준) */
+  function dot(x){ var m=String(x||'').match(/(20\d\d)\D+(\d{1,2})\D+(\d{1,2})/); return m? m[1].slice(2)+'.'+('0'+m[2]).slice(-2)+'.'+('0'+m[3]).slice(-2) : ''; }
+  function jo(k){ try{ return JSON.parse(ls(k)||'null')||{}; }catch(e){ return {}; } }
+  function baseOf(k){ try{
+    if(k==='cofix'){ var o=jo('wooriCofix:v1').o||{}; return dot(o.date||o.qd) ? '고시 '+dot(o.date||o.qd) : ''; }
+    if(k==='var') return dot(window.wVarQd&&window.wVarQd());
+    if(k==='prod') return dot(window.wLoanQd&&window.wLoanQd());
+    if(k==='bond') return dot(jo('bankBondAAA').date);
+    if(k==='disc') return dot(ls('bond-discount-auto-date'));
+    if(k==='ecos'){ var ks=Object.keys(jo('loanEcosAuto:v1').data||{}).sort(); if(!ks.length && typeof LOAN_DATA!=='undefined') ks=Object.keys(LOAN_DATA).sort(); var l=ks[ks.length-1]; return l? l.slice(2,4)+'년 '+(+l.slice(5,7))+'월분' : ''; }
+    if(k.indexOf('ob:')===0){ var st=(typeof OB_AUTO!=='undefined'&&OB_AUTO.state&&OB_AUTO.state[k.slice(3)])||{}; return dot(st.date&&(st.date.iso||st.date.label)); }
+  }catch(e){} return ''; }
   function rows(){
     var r=[];
     var c=jt('wooriCofix:v1'); r.push(['COFIX 기준금리','홈페이지 · 매월 15일 오후 3시 고시(휴일이면 익영업일)',c,fresh(1,c),nextCofix(),'wStat1','cofix']);
-    var v=jt('wooriVar:v1'); r.push(['변동금리부대출 기준금리','홈페이지 · 평일: 공시 조회기준일 &lt; 오늘이면 · 휴일: 전영업일 또는 오늘이 아니면',v,(window.wVarNeed?!window.wVarNeed():fresh(2,v)),(window.wVarNextAt?window.wVarNextAt():nextHours([9,18])),'wStat2','var']);
+    var v=jt('wooriVar:v1'); r.push(['변동금리부대출 기준금리','홈페이지 · 평일 8시 전: 공시 조회기준일 &lt; 전영업일이면 · 평일 8시 이후: &lt; 오늘이면 · 휴일: 전영업일 또는 오늘이 아니면',v,(window.wVarNeed?!window.wVarNeed():fresh(2,v)),(window.wVarNextAt?window.wVarNextAt():nextHours([9,18])),'wStat2','var']);
     var a=jt('wooriAuto:v1'); r.push(['우리은행 상품별(담보대출금리)','홈페이지 · 공시기준일이 오늘이 아니면',a,(window.wLoanNeed?!window.wLoanNeed():fresh(3,a)),nextMidnight(),'wStat3','prod']);
     var b=+(ls('bankBondAAA_at')||0), bn=f0('bbNeed'), bx=f0('bbNextAt'); r.push(['금융채금리 (은행채 AAA)','금융투자협회 · 기준일이 전영업일·오늘이 아니면 · 오후 6시 이후 재조회',b,(bn?!bn():bondFresh(b)),(bx?bx():nextHours([9,18])),'bb-status','bond']);
+    var dc=+(ls('bond-discount-auto-t')||0); r.push(['채권할인률','하루 1회(날짜 바뀌면) · 실패 시 30분 간격 재시도',dc,sameDayKst(dc),nextMidnight(),'bondRateFetchStatus','disc']);
     var e=jt('loanEcosAuto:v1'); r.push(['기타부채금리 (ECOS)','한국은행 · 매월 20일 이후 (최신 기준월이 전월이면 다음 달 20일까지 생략)',e,(window.ecosSkipWhy?!!window.ecosSkipWhy():sameDayKst(e)),(window.ecosNextAt?window.ecosNextAt():nextMidnight()),'loanAutoStat','ecos']);
-    [['obApt','타행금리 · 아파트담보'],['obJun','타행금리 · 전세'],['obOp','타행금리 · 오피스텔']].forEach(function(x){ var t=jt('obAuto2:'+x[0]); r.push([x[1],'원문 기준일이 오늘이 아니면 (휴일엔 전영업일이면 생략)',t,(window.obNeed?!window.obNeed(x[0]):sameDayKst(t)),(window.obNextAt?window.obNextAt(x[0]):nextMidnight()),'obStat-'+x[0],'ob:'+x[0]]); });
+    [['obApt','타행금리 · 아파트담보'],['obJun','타행금리 · 전세'],['obOp','타행금리 · 오피스텔']].forEach(function(x){ var t=jt('obAuto2:'+x[0]); r.push([x[1],'평일 9시 전: 원문 기준일이 전영업일이 아니면 · 9시 이후: 오늘이 아니면 (휴일엔 전영업일이면 생략)',t,(window.obNeed?!window.obNeed(x[0]):sameDayKst(t)),(window.obNextAt?window.obNextAt(x[0]):nextMidnight()),'obStat-'+x[0],'ob:'+x[0]]); });
     return r;
   }
   function build(){
     var trs=rows().map(function(x){
       var nx=x[3]? fmt(x[4]) : '<b style="color:#C62828;">지금</b> <span style="font-size:.85em;color:#7A8794;">(파일 열면 바로)</span>';
-      var rs=res(stTxt(x[5]),x[3]), RC={ok:'#2E7D32;background:#E8F5E9',fail:'#C62828;background:#FDECEA',busy:'#1565C0;background:#E3F2FD',wait:'#7A8794;background:#F1F3F6'}[rs[0]];
-      return '<tr><td style="text-align:left;"><b>'+x[0]+'</b><div style="font-size:.78em;color:#7A8794;font-weight:600;line-height:1.25;">'+x[1]+'</div></td><td><span style="display:inline-block;white-space:nowrap;font-weight:800;font-size:.92em;padding:1px 5px;border-radius:6px;color:'+RC+';">'+rs[1]+'</span><button type="button" class="al-re" onclick="autoListRe(\''+x[6]+'\')">재조회</button></td><td>'+(x[2]?fmt(x[2]):'<span style="color:#9AA6B5;">기록 없음</span>')+'</td><td>'+nx+'</td></tr>';
+      var rs=res(stTxt(x[5]),x[3]&&!!x[2]), RC={ok:'#2E7D32;background:#E8F5E9',fail:'#C62828;background:#FDECEA',busy:'#1565C0;background:#E3F2FD',wait:'#7A8794;background:#F1F3F6'}[rs[0]];
+      return '<tr><td style="text-align:left;"><b>'+x[0]+'</b><div style="font-size:.78em;color:#7A8794;font-weight:600;line-height:1.25;">'+x[1]+'</div></td><td><span style="display:inline-block;white-space:nowrap;font-weight:800;font-size:.92em;padding:1px 5px;border-radius:6px;color:'+RC+';">'+rs[1]+'</span><button type="button" class="al-re" onclick="autoListRe(\''+x[6]+'\')">재조회</button></td><td style="white-space:nowrap;font-weight:700;">'+(baseOf(x[6])||'<span style="color:#9AA6B5;">-</span>')+'</td><td>'+(x[2]?fmt(x[2]):'<span style="color:#9AA6B5;">기록 없음</span>')+'</td><td>'+nx+'</td></tr>';
     }).join('');
     return '<table style="width:100%;border-collapse:collapse;font-size:11px;line-height:1.35;letter-spacing:-.3px;">'+
-      '<thead><tr style="background:#EEF2F8;color:#1E3A6E;"><th style="width:36%;">제목</th><th style="width:14%;">결과</th><th>최근 조회일시</th><th>다음 조회예정</th></tr></thead><tbody>'+trs+'</tbody></table>';
+      '<thead><tr style="background:#EEF2F8;color:#1E3A6E;"><th style="width:30%;">제목</th><th style="width:13%;">결과</th><th style="width:13%;">기준일</th><th>최근 조회일시</th><th>다음 조회예정</th></tr></thead><tbody>'+trs+'</tbody></table>';
   }
   /* 재조회 (건별 · 전체) */
   function f0(name){ var fr=document.querySelectorAll('iframe'); for(var i=0;i<fr.length;i++){ try{ var w=fr[i].contentWindow; if(w && typeof w[name]==='function') return w[name].bind(w); }catch(e){} } return null; }
@@ -36447,6 +36471,7 @@ function openSocialRuleTop(){
     'var':function(){ return window.wVarLookup && window.wVarLookup(true); },
     prod:function(){ return (window.wLoanLookup||window.wAutoLookup) && (window.wLoanLookup||window.wAutoLookup)(true); },
     bond:function(){ var f=f0('loadBankBondAAA'); return f && f(true); },
+    disc:function(){ return typeof fetchTodayBondDiscountRate==='function' && fetchTodayBondDiscountRate(true); },
     ecos:function(){ return window.loanAutoLookup && window.loanAutoLookup(true); }
   };
   function runKey(k){ try{ if(k.indexOf('ob:')===0){ return window.obAutoLookup && window.obAutoLookup(true, k.slice(3)); } var f=RUN[k]; return f && f(); }catch(e){} }
@@ -36457,7 +36482,7 @@ function openSocialRuleTop(){
   window.autoListReAll=function(){
     /* 홈페이지 3종은 순서대로(동시 조회 시 중계서버 혼잡 방지), 나머지는 바로 */
     var seq=['cofix','var','prod'].reduce(function(p,k){ return p.then(function(){ return Promise.resolve(runKey(k)).catch(function(){}); }); }, Promise.resolve());
-    ['bond','ecos','ob:obApt','ob:obJun','ob:obOp'].forEach(function(k,i){ setTimeout(function(){ runKey(k); }, i*400); });
+    ['bond','disc','ecos','ob:obApt','ob:obJun','ob:obOp'].forEach(function(k,i){ setTimeout(function(){ runKey(k); }, i*400); });
     setTimeout(watch,200); return seq;
   };
   window.openAutoList=function(){
@@ -36468,7 +36493,7 @@ function openSocialRuleTop(){
       '<div style="background:#fff;border-radius:12px;max-width:520px;width:100%;max-height:88vh;overflow:auto;padding:12px 12px 10px;box-shadow:0 8px 28px rgba(0,0,0,.25);">'+
       '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;"><b style="font-size:14px;color:#1E3A6E;">🕘 자동조회 목록</b><span style="flex:1"></span><button type="button" class="al-re al-all" onclick="autoListReAll()">🔄 전체 재조회</button><button type="button" id="autoListX" style="border:none;background:none;font-size:16px;color:#7B8DA3;cursor:pointer;">✕</button></div>'+
       '<div id="autoListBody">'+build()+'</div>'+
-      '<div style="font-size:9.5px;color:#7A8794;line-height:1.4;margin-top:6px;letter-spacing:-.3px;">· 결과 = ✓ 성공(이번 기준시각 이후 조회 완료) · ✕ 실패(마지막 시도 실패 — 자동 재시도) · ⏳ 조회 중 · 대기(아직 조회 전)<br>· 최근 조회일시 = 이 휴대폰(브라우저)에서 마지막으로 조회에 성공한 시각 (자동·수동 모두)<br>· 다음 조회예정 = 그 시각 이후 파일을 열면(열어 둔 경우 포함) 자동조회 · 「지금」은 조회 기록이 기준시각 이전이라 바로 조회 대상</div>'+
+      '<div style="font-size:9.5px;color:#7A8794;line-height:1.4;margin-top:6px;letter-spacing:-.3px;">· 결과 = ✓ 성공(이번 기준시각 이후 조회 완료) · ✕ 실패(마지막 시도 실패 — 자동 재시도) · ⏳ 조회 중 · 대기(아직 조회 전)<br>· 기준일 = 저장된 값의 공시기준일(원문 조회기준일 · COFIX는 고시일 · 기타부채금리는 기준월)<br>· 최근 조회일시 = 이 휴대폰(브라우저)에서 마지막으로 조회에 성공한 시각 (자동·수동 모두)<br>· 다음 조회예정 = 그 시각 이후 파일을 열면(열어 둔 경우 포함) 자동조회 · 「지금」은 조회 기록이 기준시각 이전이라 바로 조회 대상</div>'+
       '</div>';
     document.body.appendChild(bg);
     bg.addEventListener('click',function(e){ if(e.target===bg) bg.remove(); });
@@ -36501,15 +36526,57 @@ function openSocialRuleTop(){
   window.autoFailRe=function(k){ delete failQ[k]; runKey(k); if(Object.keys(failQ).length) showFail(); else { var bg=document.getElementById('autoFailPop'); if(bg) bg.remove(); } };
   function scanFail(){
     var add=false;
-    rows().forEach(function(x){ var r=res(stTxt(x[5]),x[3])[0], k=x[6];
+    rows().forEach(function(x){ var r=res(stTxt(x[5]),x[3]&&!!x[2])[0], k=x[6];
       if(r==='fail' && prevSt[k]!=='fail'){ var m=failText(x[5]), dg={cofix:window.WDIAG1,'var':window.WDIAG2}[k];
         if(dg){ var p=String(dg).split('경로별 결과:')[1]; if(p) m+=' ('+p.split('받은 내용')[0].split('\n').map(function(t){ return t.replace(/^\s*-\s*/,'').trim(); }).filter(Boolean).join(' / ')+')'; }
         failQ[k]={title:x[0], msg:m, at:fmt(Date.now())+' 실패'}; add=true; }
       if(r!=='fail' && failQ[k]){ delete failQ[k]; add=true; }
       prevSt[k]=r; });
+    if(window.__autoRunOpen){ failQ={}; return; }   /* 파일 열 때 자동조회 팝업이 실패 항목을 보여줌 */
     if(add){ if(Object.keys(failQ).length) showFail(); else { var bg=document.getElementById('autoFailPop'); if(bg) bg.remove(); } }
   }
   setTimeout(function(){ scanFail(); setInterval(scanFail,3000); },4000);
+  /* 26.12.02: 파일 열 때 자동조회 팝업
+     1줄: 지금 조회 중인 「제목 / 조회 중」  2줄: 다음 조회 대상
+     끝나면: 성공 못한 제목 표시(모두 성공이면 완료) → 10초 뒤 자동 닫힘 · [닫기] 버튼 */
+  (function(){
+    var t0=Date.now(), ran={}, idle=0, closed=false, doneAt=0, tm=null;
+    function box(){ var d=document.getElementById('autoRunBox'); if(d) return d;
+      d=document.createElement('div'); d.id='autoRunBox';
+      d.style.cssText='position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:99998;width:min(92vw,400px);background:linear-gradient(180deg,#F8FBFF 0%,#EAF2FC 100%);border:1px solid #C8D9EE;border-radius:11px;box-shadow:0 4px 18px rgba(35,65,100,.25);padding:9px 12px 8px;font-size:12px;line-height:1.4;color:#26364A;letter-spacing:-.3px;';
+      document.body.appendChild(d); return d; }
+    function close(){ closed=true; clearInterval(tm); var d=document.getElementById('autoRunBox'); if(d) d.remove(); window.__autoRunOpen=false; }
+    window.__autoRunOpen=true;
+    function render(){
+      if(closed) return;
+      var R=rows(), cur=[], nxt=[], bad=[], hold=[];
+      R.forEach(function(x){ var r=res(stTxt(x[5]),x[3]&&!!x[2])[0], k=x[6];
+        if(r==='busy'){ ran[k]=1; cur.push(x[0]); }
+        else if(r==='fail'){ ran[k]=1; bad.push(x[0]); }
+        else if(!x[3] && ran[k]) hold.push(x[0]);          /* 조회는 성공했으나 원문 기준일 미갱신 → 대기 */
+        else if(!x[3]) nxt.push(x[0]); });
+      var lines=(bad.length?'<div style="margin-top:3px;font-size:11px;color:#C62828;"><b>✕ 실패</b> : '+bad.join(' · ')+'</div>':'')+
+                (hold.length?'<div style="margin-top:3px;font-size:11px;color:#B26A00;"><b>⏸ 조회 성공·대기</b> <span style="color:#8A6A2E;">(원문 기준일 미갱신)</span> : '+hold.join(' · ')+'</div>':'');
+      var el=Date.now()-t0; if(cur.length) idle=0; else idle+=1000;
+      var fin = el>15000 && idle>=5000;
+      if(fin && !doneAt) doneAt=Date.now();
+      var d=box(), h;
+      if(!fin){
+        h='<div style="font-size:12.5px;font-weight:800;color:#1762A5;"><span style="white-space:nowrap;">🌐 자동조회 중 :</span> <span style="color:#1565C0;">'+(cur.length? cur.map(function(t){ return '⏳ '+t; }).join(' · ') : (nxt.length? '<span style="color:#5A6B7C;">⏸ '+nxt[0]+' 시작 대기</span>' : '<span style="color:#5A6B7C;">결과 확인 중…</span>'))+'</span></div>'+
+          '<div style="margin-top:3px;color:#5A6B7C;font-size:11px;"><b>다음</b> : '+(nxt.length? nxt.join(' · ') : '없음')+'</div>'+lines;
+      } else {
+        var left=Math.max(0,((bad.length||hold.length)?10:2)-Math.floor((Date.now()-doneAt)/1000));   /* 모두 성공 2초 · 확인 필요 10초 */
+        h=((bad.length||hold.length)? '<div style="font-size:12.5px;font-weight:800;color:#1762A5;">✓ 자동조회 완료 · 확인 필요 '+(bad.length+hold.length)+'건</div>'+lines
+                     : '<div style="font-size:13px;font-weight:800;color:#2E7D32;">✓ 자동조회 완료 (모두 성공·최신)</div>')+
+          '<div style="margin-top:4px;color:#7A8794;font-size:10.5px;">'+left+'초 후 자동으로 닫힙니다</div>';
+        if(left<=0){ close(); return; }
+      }
+      d.innerHTML=h+'<div style="text-align:right;margin-top:6px;"><button type="button" id="autoRunX" style="font-size:11.5px;font-weight:800;padding:4px 14px;border:none;border-radius:8px;background:#1E3A6E;color:#fff;">닫기</button></div>';
+      document.getElementById('autoRunX').onclick=close;
+      if(el>240000) close();   /* 최대 4분 */
+    }
+    setTimeout(function(){ render(); tm=setInterval(render,1000); },1200);
+  })();
 })();
 </script>
 
