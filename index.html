@@ -1741,10 +1741,8 @@ function sameDay(t){ if(!t) return false; var a=new Date(Number(t)), b=new Date(
 &lt;header&gt;
 &lt;h1&gt;우리은행 상품별 금리표&lt;/h1&gt;
 &lt;div class=&quot;sub&quot;&gt;&lt;input class=&quot;header-date-input&quot; id=&quot;header-date-input&quot; type=&quot;date&quot; style=&quot;display:none&quot; tabindex=&quot;-1&quot; aria-hidden=&quot;true&quot;/&gt;&lt;b id=&quot;header-date-text&quot; style=&quot;font-weight:800;color:#5B3E91;&quot;&gt;-&lt;/b&gt; 기준 · CSS 3등급 · 1억원 이상 기준 · 참고용&lt;/div&gt;
+&lt;div class=&quot;sub&quot; style=&quot;margin-top:1px;font-size:.56rem;letter-spacing:-.3px;white-space:nowrap;&quot;&gt;(신보출연료 2026.07.01 변경 / 본부조정금리 CSS 1~8등급 적용)&lt;/div&gt;
 &lt;div class=&quot;badge-row&quot;&gt;
-&lt;span class=&quot;badge&quot;&gt;기준금리 입력 시 적용금리 자동 산출&lt;/span&gt;
-&lt;span class=&quot;badge&quot;&gt;신보출연료 2026.07.01 변경 반영&lt;/span&gt;
-&lt;span class=&quot;badge&quot;&gt;본부조정금리 CSS 1~8등급 적용&lt;/span&gt;
 &lt;span class=&quot;badge&quot; id=&quot;bond-discount-badge&quot;&gt;채권할인율(&lt;span id=&quot;bond-discount-date&quot;&gt;자동조회 중&lt;/span&gt;) &lt;input class=&quot;header-rate-input&quot; id=&quot;bond-discount-rate&quot; inputmode=&quot;decimal&quot; type=&quot;text&quot; value=&quot;16.4687&quot;/&gt;% &lt;span id=&quot;bond-discount-status&quot; style=&quot;font-size:.58rem;color:#fff;font-weight:700;white-space:nowrap;&quot;&gt;자동조회 중…&lt;/span&gt;&lt;/span&gt;
 &lt;span class=&quot;badge&quot; id=&quot;other-debt-badge&quot;&gt;기타부채금리(&lt;span id=&quot;other-debt-month&quot;&gt;미조회&lt;/span&gt;) &lt;span class=&quot;header-rate-value&quot; id=&quot;other-debt-rate&quot;&gt;5.44&lt;/span&gt;% &lt;span class=&quot;header-rate-source&quot; id=&quot;other-debt-source&quot;&gt;잔액금리 + 1.00%&lt;/span&gt; &lt;span class=&quot;hlr-lookup-icon&quot; onclick=&quot;openHlrModal()&quot; title=&quot;가계대출 잔액금리 조회&quot;&gt;🔍&lt;/span&gt;&lt;/span&gt;
 &lt;/div&gt;
@@ -5391,6 +5389,8 @@ header{ padding:8px 14px 8px !important; }
 header h1{ margin-bottom:2px !important; }
 header .sub{ margin-bottom:4px !important; }
 header .badge-row{ gap:3px !important; }
+/* 26.12.02: 배지 2개 삭제·통합 → 채권할인율 줄은 기존 모양 유지 */
+header .badge-row &gt; .badge{ grid-column:1/-1 !important; font-size:.56rem !important; letter-spacing:normal !important; white-space:normal !important; overflow:visible !important; text-overflow:clip !important; }
 header .badge-row + div, header &gt; div[style*=&quot;margin-top&quot;]{ margin-top:4px !important; }
 &lt;/style&gt;
 &lt;script&gt;
