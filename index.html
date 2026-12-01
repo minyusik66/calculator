@@ -734,9 +734,18 @@ html body #tabBar.nb div.nb-rl{ position:relative; }
 html body #tabBar.nb button#vmBtn{ position:absolute; right:0; top:50%; transform:translateY(-50%); grid-column:auto !important; grid-row:auto !important;
   font-size:11px !important; letter-spacing:-.3px !important; font-weight:800; line-height:1; padding:4px 9px !important; min-height:0 !important; height:auto !important;
   border:1px solid #9AA8BE !important; border-radius:999px !important; background:#fff !important; color:#33415C !important; box-shadow:none !important; cursor:pointer; white-space:nowrap; width:auto !important; }
+html body #tabBar.nb button#autoListBtn{ position:absolute; right:0; top:50%; transform:translateY(-50%); grid-column:auto !important; grid-row:auto !important;
+  font-size:11px !important; letter-spacing:-.3px !important; font-weight:800; line-height:1; padding:4px 9px !important; min-height:0 !important; height:auto !important;
+  border:1px solid #9AA8BE !important; border-radius:999px !important; background:#fff !important; color:#33415C !important; box-shadow:none !important; cursor:pointer; white-space:nowrap; width:auto !important; }
+
 html.vm-pc body #tabBar.nb button#vmBtn{ background:#1E3A6E !important; color:#fff !important; border-color:#1E3A6E !important; }
 html.vm-mobile body #tabBar.nb button#vmBtn{ background:#2E7D32 !important; color:#fff !important; border-color:#2E7D32 !important; }
+/* 26.12.01: 자동화면 버튼 → 최상단 계산기 줄 오른쪽 끝 */
+html body #tabBar.nb div.nb-c{ position:relative; }
+html body #tabBar.nb div.nb-c > button#vmBtn{ top:1px; right:8px; transform:none; font-size:9.5px !important; padding:1px 7px !important; }
+@media (min-width:900px){ html:not(.vm-mobile) body #tabBar.nb div.nb-c > button#vmBtn{ font-size:10.5px !important; padding:2px 9px !important; } }
 @media (min-width:900px){ html:not(.vm-mobile) body #tabBar.nb button#vmBtn{ font-size:12.5px !important; padding:5px 12px !important; } }
+@media (min-width:900px){ html:not(.vm-mobile) body #tabBar.nb button#autoListBtn{ font-size:12.5px !important; padding:5px 12px !important; right:0 !important; } }
 </style>
 <script>/* 화면 모드: 기기마다 따로 기억 */
 (function(){ try{ var m=localStorage.getItem('wdViewMode')||'auto'; if(m==='pc'||m==='mobile') document.documentElement.classList.add('vm-'+m); }catch(e){} })();
@@ -800,13 +809,13 @@ html body #tabBar.nb label#wdBaseWrap input::-webkit-calendar-picker-indicator{ 
 /* 자동조회 공통: 성공한 날짜와 오늘 날짜가 같으면 재조회 생략, 날짜가 바뀌면 재조회 */
 function sameDay(t){ if(!t) return false; var a=new Date(Number(t)), b=new Date(); return a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate(); }</script>
 <div id="tabBar" class="nb">
-  <div class="nb-box nb-c"><b><span>🧮</span><span>계산기</span></b><div class="nb-tabs">
+  <div class="nb-box nb-c"><b><span>🧮</span><span>계산기</span></b><button type="button" id="vmBtn" onclick="wdViewModeCycle()">🔄 자동화면</button><div class="nb-tabs">
     <button id="tabBtnJeonseCalc" class="active" onclick="switchTab('jeonseCalc')">전세대출</button>
     <button id="tabBtnMortgageCalc" onclick="switchTab('mortgageCalc'); try{ var _f=document.querySelector('iframe[title=&quot;담보대출계산기&quot;]'); _f&&_f.contentWindow.postMessage({type:'wdMcTitleReset'},'*'); }catch(e){}">담보대출</button>
     <button id="tabBtnPolicyCalc" onclick="switchTab('policyCalc')">정책자금</button>
     <button id="tabBtnPrepayFee" onclick="switchTab('prepayFee')">중도상환수수료</button>
   </div></div>
-  <div class="nb-rl"><span>📊</span><span>금리표</span><label id="wdBaseWrap" title="기준일자 — 2027.01.01 이후로 고르면 27년이후 기준 버튼이 보입니다"><span>기준일</span><input type="date" id="wdBaseDate" onchange="wdBaseChanged()"></label><button type="button" id="vmBtn" onclick="wdViewModeCycle()">🔄 자동화면</button></div>
+  <div class="nb-rl"><span>📊</span><span>금리표</span><label id="wdBaseWrap" title="기준일자 — 2027.01.01 이후로 고르면 27년이후 기준 버튼이 보입니다"><span>기준일</span><input type="date" id="wdBaseDate" onchange="wdBaseChanged()"></label><button type="button" id="autoListBtn" onclick="openAutoList()" title="자동조회 목록 (제목·조회일시·다음 조회예정)">🕘 자동조회</button></div>
   <script>try{ wdViewModeLabel(); }catch(e){}</script>
   <div class="nb-two">
     <div class="nb-box nb-w"><b>🏦 우리은행</b><div class="nb-tabs">
@@ -1820,6 +1829,31 @@ function showBankBondAAA(d, msg, color) {
   }
   const st = document.getElementById(&#x27;bb-status&#x27;); st.textContent = msg || &#x27;&#x27;; st.style.color = color || &#x27;var(--muted)&#x27;;
 }
+/* 26.12.01: 금융채금리 자동조회 조건
+   ① (휴일도 조회 — 휴일엔 고시가 없으므로 기준일이 전영업일이면 생략)
+   ② 저장된 기준일이 전영업일 또는 오늘이 아니면 재조회
+   ③ 오후 6시 이후: 기준일이 오늘이 아니면 재조회 (열어 둔 경우 10분마다 최대 6번) */
+const BB_HOL=[&#x27;2026-01-01&#x27;,&#x27;2026-02-16&#x27;,&#x27;2026-02-17&#x27;,&#x27;2026-02-18&#x27;,&#x27;2026-03-01&#x27;,&#x27;2026-03-02&#x27;,&#x27;2026-05-05&#x27;,&#x27;2026-05-24&#x27;,&#x27;2026-05-25&#x27;,&#x27;2026-06-03&#x27;,&#x27;2026-06-06&#x27;,&#x27;2026-08-15&#x27;,&#x27;2026-08-17&#x27;,&#x27;2026-09-24&#x27;,&#x27;2026-09-25&#x27;,&#x27;2026-09-26&#x27;,&#x27;2026-10-03&#x27;,&#x27;2026-10-05&#x27;,&#x27;2026-10-09&#x27;,&#x27;2026-12-25&#x27;,&#x27;2027-01-01&#x27;,&#x27;2027-02-08&#x27;,&#x27;2027-02-09&#x27;,&#x27;2027-03-01&#x27;,&#x27;2027-05-05&#x27;,&#x27;2027-05-13&#x27;,&#x27;2027-08-16&#x27;,&#x27;2027-09-14&#x27;,&#x27;2027-09-15&#x27;,&#x27;2027-09-16&#x27;,&#x27;2027-10-04&#x27;,&#x27;2027-10-11&#x27;,&#x27;2027-12-27&#x27;];
+function bbIso(d){ return d.getFullYear()+&#x27;-&#x27;+String(d.getMonth()+1).padStart(2,&#x27;0&#x27;)+&#x27;-&#x27;+String(d.getDate()).padStart(2,&#x27;0&#x27;); }
+function bbBiz(d){ return !(d.getDay()===0||d.getDay()===6||BB_HOL.indexOf(bbIso(d))&gt;=0); }
+function bbPrevBiz(d){ const x=new Date(d); x.setDate(x.getDate()-1); while(!bbBiz(x)) x.setDate(x.getDate()-1); return x; }
+function bbNow(){ const k=new Date(Date.now()+9*3600000); return {d:new Date(k.getUTCFullYear(),k.getUTCMonth(),k.getUTCDate()), h:k.getUTCHours()}; }
+function bbStored(){ let c=null, at=0; try{ c=JSON.parse(localStorage.getItem(&#x27;bankBondAAA&#x27;)||&#x27;null&#x27;); at=+localStorage.getItem(&#x27;bankBondAAA_at&#x27;)||0; }catch(e){} const dd=c&amp;&amp;c.date?String(c.date).replace(/[./]/g,&#x27;-&#x27;).slice(0,10):&#x27;&#x27;; return {c:c, at:at, dd:dd}; }
+window.bbNeed=function(){
+  const k=bbNow();
+  const s=bbStored(), today=bbIso(k.d), prev=bbIso(bbPrevBiz(k.d));
+  if(!s.dd) return true;
+  if(k.h&gt;=18 &amp;&amp; bbBiz(k.d)){
+    if(s.dd===today) return false;
+    return true;
+  }
+  return !(s.dd===today || s.dd===prev);
+};
+window.bbNextAt=function(){   /* 다음 자동조회 예정(ms) — 영업일 오후 6시 */
+  const k=bbNow(), H=3600000; let d=new Date(k.d);
+  if(!(bbBiz(d) &amp;&amp; k.h&lt;18)){ d.setDate(d.getDate()+1); while(!bbBiz(d)) d.setDate(d.getDate()+1); }
+  return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),18)-9*H;
+};
 let __bbBusy = false;
 async function loadBankBondAAA(force) {
   if (__bbBusy) return; __bbBusy = true;
@@ -1829,10 +1863,10 @@ async function loadBankBondAAA(force) {
   if (!force &amp;&amp; c) {
     let at = 0; try { at = +localStorage.getItem(&#x27;bankBondAAA_at&#x27;) || 0; } catch (e) {}
     const now = new Date(), t = new Date(at);
-    if (at &amp;&amp; t.getFullYear() === now.getFullYear() &amp;&amp; t.getMonth() === now.getMonth() &amp;&amp; t.getDate() === now.getDate() &amp;&amp; t.getHours() &gt;= 9) {
+    if (!window.bbNeed()) {
       window.__bbLast = c;
       const hm = String(t.getHours()).padStart(2,&#x27;0&#x27;) + &#x27;:&#x27; + String(t.getMinutes()).padStart(2,&#x27;0&#x27;);
-      showBankBondAAA(c, &#x27;✓ 오늘 &#x27; + hm + &#x27; 조회값 · 재조회\u00a0생략&#x27;, &#x27;#2E7D32&#x27;);
+      showBankBondAAA(c, &#x27;✓ 기준일 &#x27; + (c.date||&#x27;-&#x27;) + &#x27; · &#x27; + (at ? (t.getMonth()+1) + &#x27;/&#x27; + t.getDate() + &#x27; &#x27; + hm + &#x27; 조회값&#x27; : &#x27;저장값&#x27;) + &#x27; · 재조회\u00a0생략&#x27;, &#x27;#2E7D32&#x27;);
       __bbBusy = false; return c;
     }
   }
@@ -5466,8 +5500,7 @@ header .badge-row + div, header &gt; div[style*=&quot;margin-top&quot;]{ margin-
   function lastAt(){ try { return +localStorage.getItem(&#x27;bankBondAAA_at&#x27;) || 0; } catch (e) { return 0; } }
   function tick(){
     const now = new Date(); if (now.getHours() &lt; 18) { tries = 0; nextAt = 0; return; }
-    const a = new Date(lastAt());
-    const done = lastAt() &amp;&amp; a.getFullYear() === now.getFullYear() &amp;&amp; a.getMonth() === now.getMonth() &amp;&amp; a.getDate() === now.getDate() &amp;&amp; a.getHours() &gt;= 18;
+    const done = !window.bbNeed();
     if (done || tries &gt;= 6 || Date.now() &lt; nextAt) return;
     tries++; nextAt = Date.now() + 10 * 60 * 1000;
     try { Promise.resolve(window.loadBankBondAAA &amp;&amp; window.loadBankBondAAA(true)).catch(function(){}); } catch (e) {}
@@ -5925,7 +5958,7 @@ header .header-date-input{background:#123b72 !important;border:1px solid rgba(25
 <div style="font-weight:700; margin-bottom:4px; color:#0757a5;">우리아파트론 · 우리부동산론</div>
 <div style="font-weight:700; margin-bottom:4px;">우대금리 <span style="color:#E8730E;">최대 연 1.2%p</span></div>
 ① 대출 약정 기간 중 급여이체 고객 또는 연금수급권자로서 당행 통장으로 연금수령 고객 : 연 0.20%p<br>
-② 대출 약정 기간 중 매월 "은행"의 본인 명의 원화 입출금계좌(단, 가상계좌는 제외)에서 정상적으로 결제(출금)된 제휴카드 실적이 30만원 이상인 고객 : 연 0.20%p<span style="display:block;font-size:.7em;line-height:1.3;color:#5A6B7C;letter-spacing:-.3px;padding-left:1em;margin:1px 0 2px;">(단, 「확인서(제휴카드 금리우대 거부용)」를 작성한 경우에는 제휴카드 금리우대 대상에서 제외되며, 이 경우 대출 약정 기간 동안 제휴카드 실적에 따른 금리우대 조건을 충족하더라도 금리우대를 적용하지 않습니다)</span>
+② 대출 약정기간중 매월 제휴카드(우리카드) 정상 결제실적 30만원<sup style="font-size:.7em;">(주1)</sup> 이상고객 : 연 0.20%p<span style="display:block;font-size:.8em;line-height:1.3;color:#5A6B7C;letter-spacing:-.3px;padding-left:1em;margin:1px 0 2px;">(주1) 신용카드, 체크카드, 가족카드 실적 합산</span>
 ③ 「적립식예금」월10만원 이상 납입중인 고객 또는 「주택청약종합저축(청약저축 포함)」 매월 납입중인고객 : 연 0.10%p<br>
 ④ 국토교통부 부동산거래 전자계약시스템 체결건의 「부동산 구입자금/전세자금대출 신규(채무인수포함)」 취급시[대상상품 : 우리아파트론, 우리부동산론, 우리전세론)] : 연 0.20%p<br>
 ⑤ 전액 비거치식 주택담보대출 가입 고객 : 연 0.10%p<br>
@@ -5935,14 +5968,14 @@ header .header-date-input{background:#123b72 !important;border:1px solid rgba(25
 [만 나이 기준 / 대출신청시 주민등록등본 또는 가족관계증명서로 증빙 필수]<br>
 <span class="wd-1line" style="display:block;white-space:nowrap;letter-spacing:-.5px;">* 일부 우대금리항목(①~③)은 우대금리 충족여부에 따라 매월 재산정되어 적용됩니다.</span>
 * 일부 우대금리항목(①~⑤)은 최대 연 0.8%p 적용됩니다.<br>
-※ 우대금리는 상품에 따라 급여통장 유무, 신용카드, 수신실적 등에 따른 금리감면 혜택을 드리는 부수거래감면금리와 은행에서 정한 본부조정금리를 합산한 가감조정금리가 적용됩니다.
+※ 우대금리는 상품에 따라 급여통장 유무, 제휴카드(우리카드), 수신실적 등에 따른 금리감면 혜택을 드리는 부수거래감면금리와 은행에서 정한 본부조정금리를 합산한 가감조정금리가 적용됩니다.
 </div>
 <div style="border-top:1px solid #E3E7EC; margin:14px 0 10px;"></div>
 <div style="font-weight:700; margin-bottom:4px; color:#0757a5;">우리전세론</div>
 <div style="font-weight:700; margin-bottom:4px;">우대금리 <span style="color:#E8730E;">최대 연 0.7%p</span></div>
 ① 대출 약정 기간 중 급여이체 고객 또는 연금수급권자로서 당행 통장으로 연금수령 고객 : 연 0.20%p<br>
-② 대출 약정 기간 중 매월 "은행"의 본인 명의 원화 입출금계좌(단, 가상계좌는 제외)에서 정상적으로 결제(출금)된 제휴카드 실적이 30만원 이상인 고객 : 연 0.20%p<span style="display:block;font-size:.7em;line-height:1.3;color:#5A6B7C;letter-spacing:-.3px;padding-left:1em;margin:1px 0 2px;">(단, 「확인서(제휴카드 금리우대 거부용)」를 작성한 경우에는 제휴카드 금리우대 대상에서 제외되며, 이 경우 대출 약정 기간 동안 제휴카드 실적에 따른 금리우대 조건을 충족하더라도 금리우대를 적용하지 않습니다)</span>
-③ 「적립식예금」 월 10만원 이상 납입중인 고객 또는 「주택청약종합저축(청약저축 포함)」 매월 납입중인고객 : 연 0.10%p<br>
+② 대출 약정기간중 매월 제휴카드(우리카드) 정상 결제실적 30만원<sup style="font-size:.7em;">주)</sup> 이상고객 : 연 0.20%p<span style="display:block;font-size:.8em;line-height:1.3;color:#5A6B7C;letter-spacing:-.3px;padding-left:1em;margin:1px 0 2px;">주) 신용카드, 체크카드, 가족카드 실적 합산</span>
+③ 「적립식예금」 월 10만원 이상 납입중인 고객 또는 「주택청약종합저축(청약저축 포함)」 매월 납입중인 고객 : 연 0.10%p<br>
 ④ 국토교통부 부동산거래 전자계약시스템 체결건의 「부동산 구입자금/전세자금대출 신규(채무인수포함)」 취급시[대상상품 : 우리아파트론, 우리부동산론, 우리전세론)] : 연 0.20%p<br>
 ⑤ 사회적 배려대상자 우대 : 연 0.20%p<br>
 <div style="margin-top:6px; font-size:11px; color:#7A8794;">
@@ -6503,11 +6536,35 @@ loanMonthEl.addEventListener("change", searchRate);
   function get(u, ms){ const c=new AbortController(), tm=setTimeout(()=>c.abort(), ms);
     return fetch(u,{cache:'no-store',signal:c.signal}).then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }).finally(()=>clearTimeout(tm)); }
   function errText(e){ const m=String(e&&e.message||e); if(/abort/i.test(m)) return '시간 초과'; if(/Failed to fetch|NetworkError|Load failed|TypeError/i.test(m)) return '접속 차단'; return m; }
+  /* 26.12.01: 예금은행 가계대출 잔액기준 금리 자동조회 조건
+     매월 20일 이후에만 자동조회 · 최신 기준월 값이 전월이면 다음 자동조회일(다음 달 20일)까지 생략
+     (20일 이후인데 전월 값이 아직 없으면 하루 1회 재조회) */
+  const kNow=()=>{ const k=new Date(Date.now()+9*3600000); return {y:k.getUTCFullYear(), m:k.getUTCMonth(), d:k.getUTCDate()}; };
+  const prevKey=()=>{ const k=kNow(), p=new Date(k.y, k.m-1, 1); return `${p.getFullYear()}-${z(p.getMonth()+1)}`; };
+  const kstSameDay=t=>{ if(!t) return false; const a=new Date(Number(t)+9*3600000), k=kNow(); return a.getUTCFullYear()===k.y && a.getUTCMonth()===k.m && a.getUTCDate()===k.d; };
+  window.ecosSkipWhy=function(saved){
+    if(saved===undefined){ try{ saved=JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){ saved=null; } }
+    let lk=latestKey(); if(saved && saved.data){ const ks=Object.keys(saved.data).sort(); if(ks.length && ks[ks.length-1]>lk) lk=ks[ks.length-1]; }
+    if(lk && lk>=prevKey()) return '최신 기준월이 전월 · 다음 달 20일 이후 자동조회';
+    const k=kNow(), pp=new Date(k.y, k.m-2, 1), ppKey=`${pp.getFullYear()}-${z(pp.getMonth()+1)}`;
+    if(k.d<20 && lk && lk>=ppKey) return '매월 20일 이후 자동조회';   /* 전전월 값까지 있으면 20일까지 대기 · 그보다 오래됐으면 바로 조회 */
+    if(saved && saved.t && kstSameDay(saved.t)) return '오늘 조회 완료 · 전월 값 미발표 → 내일 재조회';
+    return '';
+  };
+  window.ecosNextAt=function(){   /* 다음 자동조회 예정(ms) */
+    const k=kNow(), H=3600000, at=(y,m,d)=>Date.UTC(y,m,d)-9*H, why=window.ecosSkipWhy();
+    if(!why) return 0;
+    if(/전월/.test(why) && !/미발표/.test(why)) return at(k.y,k.m+1,20);
+    if(/20일 이후 자동조회/.test(why)) return at(k.y,k.m,20);
+    return at(k.y,k.m,k.d+1);
+  };
   window.loanAutoLookup=async function(force){
     let saved=null; try{ saved=JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){}
-    if(!force && saved && saved.t && sameDay(saved.t)){
-      if(saved.data) applyData(saved.data); const lk=latestKey();
-      stat('ok', `✓ 자동조회 성공(한국은행 ECOS) · 최신 기준월 ${ymLabel(lk)} ${LOAN_DATA[lk].toFixed(2)}% <span class="sub">(${fmtT(saved.t)} · 오늘 조회 완료 · 날짜 바뀌면 재조회)</span>`); return true;
+    if(!force){
+      if(saved && saved.data) applyData(saved.data);
+      const why=window.ecosSkipWhy(saved);
+      if(why){ const lk=latestKey();
+        stat('ok', `✓ 최신 기준월 ${ymLabel(lk)} ${LOAN_DATA[lk].toFixed(2)}% <span class="sub">(${saved&&saved.t?fmtT(saved.t)+' 조회 · ':''}${why})</span>`); return true; }
     }
     if(busy) return false; busy=true; lastTry=Date.now();
     stat('', '⏳ 한국은행 ECOS 자동조회 중…');
@@ -6527,7 +6584,7 @@ loanMonthEl.addEventListener("change", searchRate);
     } finally { busy=false; }
   };
   function staleCheck(){ let saved=null; try{ saved=JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){}
-    const due = !saved || !saved.t || !sameDay(saved.t);
+    const due = !window.ecosSkipWhy(saved);
     if(due && document.visibilityState!=='hidden' && Date.now()-lastTry>=30*60*1000) window.loanAutoLookup(false); }
   window.loanAutoLookup(false);
   setInterval(staleCheck, 5*60*1000);
@@ -33485,11 +33542,33 @@ var OB_AUTO = {
     OB_AUTO.running=Object.keys(OB_AUTO.busy).some(function(k){ return OB_AUTO.busy[k]; });
   }
   window.obSyncBtn=syncBtn;
+  /* 26.12.01: 타행금리 자동조회 조건
+     (26.12.01 수정) 원문 기준일이 오늘이 아닐 때 자동조회 — 파일 열 때 3개 표 모두(표마다 1번, 탭 안 열어도)
+     단, 오늘이 휴일이면 원문 기준일이 전영업일이어도 조회 안 함 */
+  OB_AUTO.tried=OB_AUTO.tried||{};
+  function obKst(){ var k=new Date(Date.now()+9*3600000); return {d:new Date(k.getUTCFullYear(),k.getUTCMonth(),k.getUTCDate()), h:k.getUTCHours()}; }
+  function obIso(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+  function obBiz(d){ try{ return wIsBizDay(d); }catch(e){ return d.getDay()%6!==0; } }
+  function obPrevBiz(d){ var x=new Date(d); x.setDate(x.getDate()-1); while(!obBiz(x)) x.setDate(x.getDate()-1); return x; }
+  window.obNeed=function(pid){
+    var k=obKst();
+    var st=OB_AUTO.state[pid]||{}, di=st.date&&st.date.iso, today=obIso(k.d);
+    if(di===today) return false;
+    if(!obBiz(k.d) && di && di>=obIso(obPrevBiz(k.d))) return false;
+    return true;
+  };
+  window.obNextAt=function(pid){   /* 다음 자동조회 예정(한국시간 ms) */
+    var k=obKst(), H=3600000, at9=function(d){ return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),0)-9*H; };
+    var st=OB_AUTO.state[pid]||{}, di=st.date&&st.date.iso;
+    var n=new Date(k.d); n.setDate(n.getDate()+1); while(!obBiz(n)) n.setDate(n.getDate()+1); return at9(n);
+  };
+  /* 파일 열 때: 탭을 열지 않아도 3개 표를 순서대로 확인해 필요한 것만 자동조회 */
+  setTimeout(function(){ ['obApt','obJun','obOp'].reduce(function(p,id){ return p.then(function(){ if(!OB_AUTO.src[id] || !window.obNeed(id) || OB_AUTO.tried[id]) return; try{ return Promise.resolve(window.obAutoLookup(false,id)).catch(function(){}); }catch(e){} }); }, Promise.resolve()); }, 6000);
   window.obAutoLookup=function(force, onlyPid){
     var pid=onlyPid || activePid();
     if(!pid || !OB_AUTO.src[pid]) return;
     if(OB_AUTO.busy[pid]) return;
-    if(!force && OB_AUTO.last[pid] && sameDay(OB_AUTO.last[pid])) return;   // 오늘 이미 성공 → 생략(날짜 바뀌면 재조회)
+    if(!force){ if(!window.obNeed(pid) || OB_AUTO.tried[pid]) return; OB_AUTO.tried[pid]=Date.now(); }
     var label=OB_AUTO.label[pid], at=nowStr(), t0=Date.now();
     OB_AUTO.busy[pid]=true; syncBtn();
     setStatus('<span class="ob-spin"></span>'+esc(label)+' 금리표 자동조회 중…','busy');
@@ -33537,8 +33616,8 @@ var OB_AUTO = {
     if(OB_AUTO.src[id]){
       if(!OB_AUTO.busy[id]){
         var st=OB_AUTO.state[id]||{};
-        if(OB_AUTO.last[id] && sameDay(OB_AUTO.last[id]) && !(st.manualAt && Date.now()-st.manualAt<3000))
-          setNote(id, '(오늘 조회 완료 · 날짜 바뀌면 재조회)');
+        if(!window.obNeed(id) && !(st.manualAt && Date.now()-st.manualAt<3000))
+          setNote(id, '(원문 기준일 '+((st.date&&st.date.label)||'-')+' · 원문 기준일이 오늘이 아니면 재조회)');
       }
       window.obAutoLookup(false, id);
     }
@@ -33569,7 +33648,7 @@ var OB_AUTO = {
   syncBtn();   // 표마다 상태줄과 [다시 조회][붙여넣기] 버튼 만들기(처음엔 비활성)
   setInterval(function(){ renderObQueryDate(); syncBtn(); Object.keys(OB_AUTO.src).forEach(function(p){ if(OB_AUTO.last[p] && !sameDay(OB_AUTO.last[p])) setNote(p,''); });
     /* 날짜가 바뀌면 지금 보고 있는 타기관 금리표를 자동 재조회 */
-    var v=document.getElementById('otherBankApp'), ap=activePid(); if(ap && v && v.offsetParent!==null && document.visibilityState!=='hidden' && OB_AUTO.last[ap] && !sameDay(OB_AUTO.last[ap])) window.obAutoLookup(false, ap); }, 60000);   // 5시간 경과 시 [다시 조회] 켜고 안내 지움
+    var v=document.getElementById('otherBankApp'), ap=activePid(); if(ap && v && v.offsetParent!==null && document.visibilityState!=='hidden' && window.obNeed(ap) && !OB_AUTO.tried[ap]) window.obAutoLookup(false, ap); }, 60000);   // 5시간 경과 시 [다시 조회] 켜고 안내 지움
   /* ---------- 원문 붙여넣기(자동조회가 막힐 때 확실한 대안) ---------- */
   window.obPasteOpen=function(pid){
     var box=document.getElementById('obPasteBox'); if(!box) return;
@@ -33877,7 +33956,11 @@ var OB_AUTO = {
 (function(){
   var URL='https://ssmt.wooribank.com/mpib/OneTouch?withyou=SCCSC0066';
   var PRODUCTS=['우리아파트론(일반자금)','우리부동산론(일반자금)','우리전세론(주택금융보증)','우리전세론(전세금안심대출)','우리전세론(서울보증)'];
-  var HOLD=5*60*60*1000, KEY='wooriAuto:v1', busy=false, lastOk=0;
+  var HOLD=5*60*60*1000, KEY='wooriAuto:v1', busy=false, lastOk=0, loanTriedFor='';
+  /* 현재 공시기준일 = 저장된 조회 결과 날짜와 화면 표 날짜 중 최근 */
+  function dotOf(x){ var m=String(x||'').match(/(20\d\d)\D+(\d{1,2})\D+(\d{1,2})/); return m? m[1]+'.'+('0'+m[2]).slice(-2)+'.'+('0'+m[3]).slice(-2) : ''; }
+  window.wLoanQd=function(){ var a='', b=''; try{ a=dotOf((JSON.parse(localStorage.getItem(KEY)||'null')||{}).date); }catch(e){} var el=document.getElementById('loanAsOf'); if(el) b=dotOf(el.textContent); return a>b?a:b; };
+  window.wLoanNeed=function(){ var q=window.wLoanQd(); return !q || q!==window.wTodayDot(); };
   function pad(n){ return (n<10?'0':'')+n; }
   function now(){ var d=new Date(); return d.getFullYear()+'.'+pad(d.getMonth()+1)+'.'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds()); }
   function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
@@ -33988,10 +34071,12 @@ var OB_AUTO = {
   }
   window.wAutoLookup=function(force){
     if(busy) return Promise.resolve();
-    if(!force && lastOk && window.wFresh(3,lastOk)){
-      var s=document.getElementById('wStat3'); if(s && s.innerHTML.indexOf('조회 완료 ·')<0) s.insertAdjacentHTML('beforeend',' <span class="w-sub">(오전 8시 기준 오늘 조회 완료 · 재조회 생략)</span>');
-      return Promise.resolve();
-    }
+    /* 26.12.01: 자동조회 조건 — 공시기준일이 오늘이 아니면 재조회 (같은 날엔 파일 열 때 1번 · 실패하면 1분·3분 뒤 재시도) */
+    if(!force){ var td=window.wTodayDot();
+      if(!window.wLoanNeed() || (loanTriedFor===td && (window.WSTATE||{})[3]!=='fail')){
+        var s=document.getElementById('wStat3'); if(s && s.innerHTML.indexOf('재조회 생략')<0) s.insertAdjacentHTML('beforeend',' <span class="w-sub">(공시기준일 '+esc(window.wLoanQd()||'-')+' · 재조회 생략)</span>');
+        return Promise.resolve(); }
+      loanTriedFor=td; }
     busy=true; var btn=document.getElementById('btnLookup'); if(btn){ btn.disabled=true; btn.textContent='조회중…'; }
     setStatus('⏳ 우리은행 공식 금리표 자동조회 중…','busy');
     var list=routes(), i=0, diag=[], snips=[], at=now(), deadline=Date.now()+45000;
@@ -34213,9 +34298,26 @@ var OB_AUTO = {
   };
   /* 2번 자동조회: 우리은행 대출기준금리표(스크립트 표시 → r.jina.ai 우선) */
   var VURLS=['https://ssmt.wooribank.com/mpib/OneTouch?withyou=SCCSC0044','https://spot.wooribank.com/pot/Dream?withyou=POLON0021'];   /* 대출기준금리표: jcc=표 본문만 돌려주는 주소 */
-  var busy2=false, lastOk2=0;
+  var busy2=false, lastOk2=0, varTriedFor='';
+  /* 저장된 공시 조회기준일(원문 조회기준일 → 없으면 조회 목표일) */
+  window.wVarQd=function(){ try{ var o=(JSON.parse(localStorage.getItem(K2)||'null')||{}).o||{}; var m=String(o.qd||o.date||'').match(/(20\d\d)\D+(\d{1,2})\D+(\d{1,2})/); return m? m[1]+'.'+('0'+m[2]).slice(-2)+'.'+('0'+m[3]).slice(-2) : ''; }catch(e){ return ''; } };
+  window.wVarNeed=function(){
+    var k=new Date(Date.now()+9*3600000), t=new Date(k.getUTCFullYear(),k.getUTCMonth(),k.getUTCDate()), qd=window.wVarQd();
+    if(!qd) return true;
+    if(wIsBizDay(t)) return qd < wFmtDot(t);                       /* 평일: 조회기준일이 오늘보다 작으면 */
+    var p=new Date(t); do{ p.setDate(p.getDate()-1); }while(!wIsBizDay(p));
+    return !(qd===wFmtDot(p) || qd===wFmtDot(t));                   /* 휴일: 전영업일도 오늘도 아니면 */
+  };
+  window.wVarNextAt=function(){   /* 다음 자동조회 예정: 다음 영업일 0시(그날 파일 열 때) */
+    var k=new Date(Date.now()+9*3600000), d=new Date(k.getUTCFullYear(),k.getUTCMonth(),k.getUTCDate()+1); while(!wIsBizDay(d)) d.setDate(d.getDate()+1);
+    return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-9*3600000; };
   window.wVarLookup=function(force){
-    if(busy2) return Promise.resolve(); if(!force && lastOk2 && window.wFresh(2,lastOk2)){ var s=$('wStat2'); if(s&&s.innerHTML.indexOf('조회 완료 ·')<0) s.insertAdjacentHTML('beforeend',' <span class="w-sub">(오전 9시·오후 6시 기준 조회 완료 · 재조회 생략)</span>'); return Promise.resolve(); }
+    if(busy2) return Promise.resolve();
+    /* 26.12.01: 자동조회 조건 — ① 평일: 공시 조회기준일 < 오늘 → 조회  ② 휴일: 공시 조회기준일이 전영업일이 아니면 조회
+       (같은 조회 목표일로는 파일 열 때 1번만 · 실패하면 1분·3분 뒤 재시도) */
+    if(!force){ var tg=window.wTodayDot();   /* 같은 날엔 파일 열 때 1번 (오전 8시 경과 재조회 없음) */
+      if(!window.wVarNeed() || (varTriedFor===tg && (window.WSTATE||{})[2]!=='fail')){ var s=$('wStat2'); if(s&&s.innerHTML.indexOf('재조회 생략')<0) s.insertAdjacentHTML('beforeend',' <span class="w-sub">(공시 조회기준일 '+esc(window.wVarQd()||'-')+' · 재조회 생략)</span>'); return Promise.resolve(); }
+      varTriedFor=tg; }
     busy2=true; st(2,'busy','⏳ 우리은행 대출기준금리표 자동조회 중…');
     var L=[]; VURLS.forEach(function(U,ix){ var tag=ix?'인터넷뱅킹 POLON0021':'모바일 SCCSC0044';
       var J=jccOf(U);
@@ -36290,5 +36392,126 @@ function openSocialRuleTop(){
   }catch(e){}
 }
 </script>
+<script>
+/* 26.12.01: 자동조회 목록 — 제목 · 최근 조회일시 · 다음 조회예정 */
+(function(){
+  var H=3600000;
+  function ls(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function jt(k){ try{ var o=JSON.parse(ls(k)||'null'); return o&&o.t?Number(o.t):0; }catch(e){ return 0; } }
+  function z(n){ return (n<10?'0':'')+n; }
+  var WD='일월화수목금토';
+  function fmt(t){ if(!t) return '-'; var k=new Date(Number(t)+9*H); return k.getUTCFullYear()+'.'+z(k.getUTCMonth()+1)+'.'+z(k.getUTCDate())+'('+WD[k.getUTCDay()]+') '+z(k.getUTCHours())+':'+z(k.getUTCMinutes()); }
+  function kst(){ var k=new Date(Date.now()+9*H); return {y:k.getUTCFullYear(),m:k.getUTCMonth(),d:k.getUTCDate(),h:k.getUTCHours()}; }
+  function at(y,m,d,h){ return Date.UTC(y,m,d,h)-9*H; }   /* 한국시간 y.m.d h시 → ms */
+  function biz(d){ return typeof wIsBizDay==='function' ? wIsBizDay(d) : (d.getDay()%6!==0); }
+  /* 다음 조회예정 시각 */
+  function nextCofix(){ var k=kst(), now=Date.now();
+    for(var off=0; off<3; off++){ var d=new Date(k.y, k.m+off, 15); while(!biz(d)) d.setDate(d.getDate()+1); var t=at(d.getFullYear(),d.getMonth(),d.getDate(),15); if(t>now) return t; } return 0; }
+  function nextHours(hs){ var k=kst(), now=Date.now(); for(var dd=0; dd<3; dd++){ for(var i=0;i<hs.length;i++){ var t=at(k.y,k.m,k.d+dd,hs[i]); if(t>now) return t; } } return 0; }
+  function nextMidnight(){ var k=kst(); return at(k.y,k.m,k.d+1,0); }
+  function fresh(n,t){ try{ return window.wFresh? window.wFresh(n,t) : false; }catch(e){ return false; } }
+  function bondFresh(t){ if(!t) return false; var k=kst(), s=k.h>=18? at(k.y,k.m,k.d,18) : at(k.y,k.m,k.d,9); if(k.h<9) s=at(k.y,k.m,k.d-1,18); return t>=s; }
+  function sameDayKst(t){ if(!t) return false; var a=new Date(Number(t)+9*H), b=new Date(Date.now()+9*H); return a.getUTCFullYear()===b.getUTCFullYear()&&a.getUTCMonth()===b.getUTCMonth()&&a.getUTCDate()===b.getUTCDate(); }
+  /* 성공·실패: 각 조회 상태줄 문구로 판단 (조회 중 / 실패 / 성공 / 대기) */
+  function stTxt(id){ var el=document.getElementById(id); if(!el){ var fr=document.querySelectorAll('iframe'); for(var i=0;i<fr.length && !el;i++){ try{ el=fr[i].contentDocument.getElementById(id); }catch(e){} } } return el? String(el.textContent||'') : ''; }
+  function res(tx,ok){
+    if(/조회 중|조회중|⏳/.test(tx)) return ['busy','⏳ 조회 중'];
+    if(/실패|차단|시간 초과|오류|HTTP \d|못함|불가/.test(tx) && !ok) return ['fail','✕ 실패'];
+    if(ok) return ['ok','✓ 성공'];
+    if(/실패|차단|시간 초과|오류/.test(tx)) return ['fail','✕ 실패'];
+    return ['wait','대기'];
+  }
+  function rows(){
+    var r=[];
+    var c=jt('wooriCofix:v1'); r.push(['COFIX 기준금리','홈페이지 · 매월 15일 오후 3시 고시(휴일이면 익영업일)',c,fresh(1,c),nextCofix(),'wStat1','cofix']);
+    var v=jt('wooriVar:v1'); r.push(['변동금리부대출 기준금리','홈페이지 · 평일: 공시 조회기준일 &lt; 오늘이면 · 휴일: 전영업일 또는 오늘이 아니면',v,(window.wVarNeed?!window.wVarNeed():fresh(2,v)),(window.wVarNextAt?window.wVarNextAt():nextHours([9,18])),'wStat2','var']);
+    var a=jt('wooriAuto:v1'); r.push(['우리은행 상품별(담보대출금리)','홈페이지 · 공시기준일이 오늘이 아니면',a,(window.wLoanNeed?!window.wLoanNeed():fresh(3,a)),nextMidnight(),'wStat3','prod']);
+    var b=+(ls('bankBondAAA_at')||0), bn=f0('bbNeed'), bx=f0('bbNextAt'); r.push(['금융채금리 (은행채 AAA)','금융투자협회 · 기준일이 전영업일·오늘이 아니면 · 오후 6시 이후 재조회',b,(bn?!bn():bondFresh(b)),(bx?bx():nextHours([9,18])),'bb-status','bond']);
+    var e=jt('loanEcosAuto:v1'); r.push(['기타부채금리 (ECOS)','한국은행 · 매월 20일 이후 (최신 기준월이 전월이면 다음 달 20일까지 생략)',e,(window.ecosSkipWhy?!!window.ecosSkipWhy():sameDayKst(e)),(window.ecosNextAt?window.ecosNextAt():nextMidnight()),'loanAutoStat','ecos']);
+    [['obApt','타행금리 · 아파트담보'],['obJun','타행금리 · 전세'],['obOp','타행금리 · 오피스텔']].forEach(function(x){ var t=jt('obAuto2:'+x[0]); r.push([x[1],'원문 기준일이 오늘이 아니면 (휴일엔 전영업일이면 생략)',t,(window.obNeed?!window.obNeed(x[0]):sameDayKst(t)),(window.obNextAt?window.obNextAt(x[0]):nextMidnight()),'obStat-'+x[0],'ob:'+x[0]]); });
+    return r;
+  }
+  function build(){
+    var trs=rows().map(function(x){
+      var nx=x[3]? fmt(x[4]) : '<b style="color:#C62828;">지금</b> <span style="font-size:.85em;color:#7A8794;">(파일 열면 바로)</span>';
+      var rs=res(stTxt(x[5]),x[3]), RC={ok:'#2E7D32;background:#E8F5E9',fail:'#C62828;background:#FDECEA',busy:'#1565C0;background:#E3F2FD',wait:'#7A8794;background:#F1F3F6'}[rs[0]];
+      return '<tr><td style="text-align:left;"><b>'+x[0]+'</b><div style="font-size:.78em;color:#7A8794;font-weight:600;line-height:1.25;">'+x[1]+'</div></td><td><span style="display:inline-block;white-space:nowrap;font-weight:800;font-size:.92em;padding:1px 5px;border-radius:6px;color:'+RC+';">'+rs[1]+'</span><button type="button" class="al-re" onclick="autoListRe(\''+x[6]+'\')">재조회</button></td><td>'+(x[2]?fmt(x[2]):'<span style="color:#9AA6B5;">기록 없음</span>')+'</td><td>'+nx+'</td></tr>';
+    }).join('');
+    return '<table style="width:100%;border-collapse:collapse;font-size:11px;line-height:1.35;letter-spacing:-.3px;">'+
+      '<thead><tr style="background:#EEF2F8;color:#1E3A6E;"><th style="width:36%;">제목</th><th style="width:14%;">결과</th><th>최근 조회일시</th><th>다음 조회예정</th></tr></thead><tbody>'+trs+'</tbody></table>';
+  }
+  /* 재조회 (건별 · 전체) */
+  function f0(name){ var fr=document.querySelectorAll('iframe'); for(var i=0;i<fr.length;i++){ try{ var w=fr[i].contentWindow; if(w && typeof w[name]==='function') return w[name].bind(w); }catch(e){} } return null; }
+  var RUN={
+    cofix:function(){ return window.wCofixLookup && window.wCofixLookup(true); },
+    'var':function(){ return window.wVarLookup && window.wVarLookup(true); },
+    prod:function(){ return (window.wLoanLookup||window.wAutoLookup) && (window.wLoanLookup||window.wAutoLookup)(true); },
+    bond:function(){ var f=f0('loadBankBondAAA'); return f && f(true); },
+    ecos:function(){ return window.loanAutoLookup && window.loanAutoLookup(true); }
+  };
+  function runKey(k){ try{ if(k.indexOf('ob:')===0){ return window.obAutoLookup && window.obAutoLookup(true, k.slice(3)); } var f=RUN[k]; return f && f(); }catch(e){} }
+  var poll=null;
+  function refresh(){ var b=document.getElementById('autoListBody'); if(b) b.innerHTML=build(); }
+  function watch(){ refresh(); var n=0; clearInterval(poll); poll=setInterval(function(){ refresh(); if(++n>40 || !document.getElementById('autoListBody')) clearInterval(poll); },1500); }
+  window.autoListRe=function(k){ runKey(k); setTimeout(watch,200); };
+  window.autoListReAll=function(){
+    /* 홈페이지 3종은 순서대로(동시 조회 시 중계서버 혼잡 방지), 나머지는 바로 */
+    var seq=['cofix','var','prod'].reduce(function(p,k){ return p.then(function(){ return Promise.resolve(runKey(k)).catch(function(){}); }); }, Promise.resolve());
+    ['bond','ecos','ob:obApt','ob:obJun','ob:obOp'].forEach(function(k,i){ setTimeout(function(){ runKey(k); }, i*400); });
+    setTimeout(watch,200); return seq;
+  };
+  window.openAutoList=function(){
+    var bg=document.getElementById('autoListPop'); if(bg) bg.remove();
+    bg=document.createElement('div'); bg.id='autoListPop';
+    bg.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(20,30,50,.45);display:flex;align-items:center;justify-content:center;padding:12px;';
+    bg.innerHTML='<style>#autoListPop th,#autoListPop td{border:1px solid #D5DEEA;padding:5px 4px;text-align:center;vertical-align:middle;word-break:keep-all;}#autoListPop .al-re{display:block;margin:4px auto 0;font-size:10px;font-weight:800;padding:2px 6px;border:1px solid #9AA8BE;border-radius:999px;background:#fff;color:#1E3A6E;cursor:pointer;white-space:nowrap;line-height:1.2;}#autoListPop .al-re.al-all{display:inline-block;margin:0 6px 0 0;font-size:11px;padding:3px 9px;background:#1E3A6E;color:#fff;border-color:#1E3A6E;}</style>'+
+      '<div style="background:#fff;border-radius:12px;max-width:520px;width:100%;max-height:88vh;overflow:auto;padding:12px 12px 10px;box-shadow:0 8px 28px rgba(0,0,0,.25);">'+
+      '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;"><b style="font-size:14px;color:#1E3A6E;">🕘 자동조회 목록</b><span style="flex:1"></span><button type="button" class="al-re al-all" onclick="autoListReAll()">🔄 전체 재조회</button><button type="button" id="autoListX" style="border:none;background:none;font-size:16px;color:#7B8DA3;cursor:pointer;">✕</button></div>'+
+      '<div id="autoListBody">'+build()+'</div>'+
+      '<div style="font-size:9.5px;color:#7A8794;line-height:1.4;margin-top:6px;letter-spacing:-.3px;">· 결과 = ✓ 성공(이번 기준시각 이후 조회 완료) · ✕ 실패(마지막 시도 실패 — 자동 재시도) · ⏳ 조회 중 · 대기(아직 조회 전)<br>· 최근 조회일시 = 이 휴대폰(브라우저)에서 마지막으로 조회에 성공한 시각 (자동·수동 모두)<br>· 다음 조회예정 = 그 시각 이후 파일을 열면(열어 둔 경우 포함) 자동조회 · 「지금」은 조회 기록이 기준시각 이전이라 바로 조회 대상</div>'+
+      '</div>';
+    document.body.appendChild(bg);
+    bg.addEventListener('click',function(e){ if(e.target===bg) bg.remove(); });
+    document.getElementById('autoListX').onclick=function(){ bg.remove(); };
+  };
+  setInterval(function(){ var b=document.getElementById('autoListBody'); if(b) b.innerHTML=build(); },30000);
+  /* 26.12.01: 자동조회 실패 알림 팝업 — 항목이 「실패」로 바뀌면 제목·실패내역 표시 (여러 건은 한 창에 모아서) */
+  var prevSt={}, failQ={};
+  function esc2(t){ return String(t).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function failText(id){ return stTxt(id).replace(/^\s*조회결과\s*:\s*/,'').replace(/·?\s*진단정보 복사\s*$/,'').replace(/\s+/g,' ').trim(); }
+  function showFail(){
+    var keys=Object.keys(failQ); if(!keys.length) return;
+    var bg=document.getElementById('autoFailPop');
+    if(!bg){ bg=document.createElement('div'); bg.id='autoFailPop';
+      bg.style.cssText='position:fixed;inset:0;z-index:100001;background:rgba(20,30,50,.45);display:flex;align-items:center;justify-content:center;padding:12px;';
+      document.body.appendChild(bg); bg.addEventListener('click',function(e){ if(e.target===bg){ bg.remove(); failQ={}; } }); }
+    var items=keys.map(function(k){ var f=failQ[k];
+      return '<div style="border:1px solid #F3C1BC;background:#FFF6F5;border-radius:8px;padding:7px 8px;margin-bottom:6px;">'+
+        '<div style="display:flex;align-items:center;gap:6px;"><b style="color:#C62828;font-size:12.5px;flex:1;">✕ '+esc2(f.title)+'</b>'+
+        '<button type="button" onclick="autoFailRe(\''+k+'\')" style="font-size:10.5px;font-weight:800;padding:2px 8px;border:1px solid #9AA8BE;border-radius:999px;background:#fff;color:#1E3A6E;">재조회</button></div>'+
+        '<div style="font-size:10px;color:#5A6B7C;margin-top:2px;">'+esc2(f.at)+'</div>'+
+        '<div style="font-size:10.5px;line-height:1.4;color:#3A4756;margin-top:3px;word-break:break-all;max-height:7.2em;overflow:auto;">'+esc2(f.msg||'실패')+'</div></div>'; }).join('');
+    bg.innerHTML='<div style="background:#fff;border-radius:12px;max-width:480px;width:100%;max-height:86vh;overflow:auto;padding:12px;box-shadow:0 8px 28px rgba(0,0,0,.25);">'+
+      '<div style="display:flex;align-items:center;margin-bottom:8px;"><b style="font-size:14px;color:#C62828;flex:1;">⚠ 자동조회 실패 '+keys.length+'건</b><button type="button" id="autoFailX" style="border:none;background:none;font-size:16px;color:#7B8DA3;">✕</button></div>'+items+
+      '<div style="font-size:9.5px;color:#7A8794;line-height:1.4;">· 실패한 항목은 저장값(또는 내장값)으로 표시 중입니다 · 홈페이지 3종은 1분·3분 뒤 자동 재시도</div>'+
+      '<div style="display:flex;gap:6px;justify-content:flex-end;margin-top:8px;"><button type="button" onclick="openAutoList()" style="font-size:11.5px;font-weight:800;padding:5px 10px;border:1px solid #9AA8BE;border-radius:8px;background:#fff;color:#1E3A6E;">🕘 자동조회 목록</button><button type="button" id="autoFailOk" style="font-size:11.5px;font-weight:800;padding:5px 14px;border:none;border-radius:8px;background:#1E3A6E;color:#fff;">확인</button></div></div>';
+    var close=function(){ bg.remove(); failQ={}; };
+    document.getElementById('autoFailX').onclick=close; document.getElementById('autoFailOk').onclick=close;
+  }
+  window.autoFailRe=function(k){ delete failQ[k]; runKey(k); if(Object.keys(failQ).length) showFail(); else { var bg=document.getElementById('autoFailPop'); if(bg) bg.remove(); } };
+  function scanFail(){
+    var add=false;
+    rows().forEach(function(x){ var r=res(stTxt(x[5]),x[3])[0], k=x[6];
+      if(r==='fail' && prevSt[k]!=='fail'){ var m=failText(x[5]), dg={cofix:window.WDIAG1,'var':window.WDIAG2}[k];
+        if(dg){ var p=String(dg).split('경로별 결과:')[1]; if(p) m+=' ('+p.split('받은 내용')[0].split('\n').map(function(t){ return t.replace(/^\s*-\s*/,'').trim(); }).filter(Boolean).join(' / ')+')'; }
+        failQ[k]={title:x[0], msg:m, at:fmt(Date.now())+' 실패'}; add=true; }
+      if(r!=='fail' && failQ[k]){ delete failQ[k]; add=true; }
+      prevSt[k]=r; });
+    if(add){ if(Object.keys(failQ).length) showFail(); else { var bg=document.getElementById('autoFailPop'); if(bg) bg.remove(); } }
+  }
+  setTimeout(function(){ scanFail(); setInterval(scanFail,3000); },4000);
+})();
+</script>
+
 </body>
 </html>
