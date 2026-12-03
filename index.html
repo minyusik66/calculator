@@ -5616,15 +5616,25 @@ header .badge-row + div, header &gt; div[style*=&quot;margin-top&quot;]{ margin-
           try{ localStorage.setItem(&#x27;wooriWidgetOwner&#x27;,&#x27;1&#x27;); }catch(e){}
         }
         badge(&#x27;📲 전송중…&#x27;,true); push(true); };
-      var cmp=document.getElementById(&#x27;aptHomeCmp&#x27;);
-      if(cmp &amp;&amp; cmp.parentNode){
+      var cmp=document.getElementById(&#x27;aptHomeCmp&#x27;), exp=document.getElementById(&#x27;wSetExport&#x27;);
+      if(exp &amp;&amp; exp.parentNode){   /* 26.12.03: 위젯 버튼 → 「⚙ 내 설정 내보내기」 오른쪽 */
+        b.style.cssText=&#x27;flex:0 0 auto;font-size:12px;font-weight:800;padding:3px 8px;border-radius:7px;border:1px solid #2E7D32;line-height:1.45;white-space:nowrap;cursor:pointer;&#x27;;
+        exp.parentNode.insertBefore(b, exp.nextSibling); exp.parentNode.style.flexWrap=&#x27;nowrap&#x27;;
+      } else if(cmp &amp;&amp; cmp.parentNode){
         var row=document.createElement(&#x27;span&#x27;); row.id=&#x27;wPushRow&#x27;;
         row.style.cssText=&#x27;display:flex;flex-wrap:nowrap;align-items:center;gap:4px;width:100%;min-width:0;&#x27;;
         cmp.parentNode.insertBefore(row,cmp); row.appendChild(cmp); row.appendChild(b);
         cmp.style.minWidth=&#x27;0&#x27;; cmp.style.flex=&#x27;0 1 auto&#x27;; cmp.style.letterSpacing=&#x27;-.4px&#x27;;
       } else { b.style.cssText+=&#x27;position:fixed;right:8px;bottom:8px;z-index:9999;box-shadow:0 1px 4px rgba(0,0,0,.25);&#x27;; (document.body||document.documentElement).appendChild(b); }
     }
-    b.textContent=txt; b.style.background=ok?&#x27;#E8F5E9&#x27;:&#x27;#FFEBEE&#x27;; b.style.color=ok?&#x27;#2E7D32&#x27;:&#x27;#C62828&#x27;;
+    b.textContent=txt; b.style.background=ok?&#x27;#E8F5E9&#x27;:&#x27;#FFEBEE&#x27;; b.style.color=ok?&#x27;#2E7D32&#x27;:&#x27;#C62828&#x27;; if(b.parentNode &amp;&amp; b.parentNode.querySelector(&#x27;#wSetExport&#x27;)) b.style.borderColor=ok?&#x27;#2E7D32&#x27;:&#x27;#C62828&#x27;;
+    /* 26.12.03: 한눈에보기 · 내 설정 내보내기 · 위젯 — 한 줄에 맞게 글자 자동 축소 */
+    (function fitRow(){ var pa=b.parentNode; if(!pa || !pa.querySelector(&#x27;#wSetExport&#x27;)) return;
+      var bs=[].slice.call(pa.querySelectorAll(&#x27;button&#x27;)), avail=pa.clientWidth; if(!avail){ setTimeout(fitRow,1500); return; } if(!window.__wRowFitR){ window.__wRowFitR=1; window.addEventListener(&#x27;resize&#x27;,function(){ setTimeout(fitRow,100); }); }
+      bs.forEach(function(x){ x.style.fontSize=&#x27;12px&#x27;; x.style.letterSpacing=&#x27;&#x27;; x.style.padding=&#x27;3px 8px&#x27;; x.style.flexShrink=&#x27;0&#x27;; });
+      var fs=12, used=function(){ var w=0; [].slice.call(pa.children).forEach(function(c){ if(c.offsetParent!==null) w+=c.offsetWidth; }); return w+(pa.children.length-1)*6; };
+      while(used()&gt;avail &amp;&amp; fs&gt;8){ fs-=0.5; bs.forEach(function(x){ x.style.fontSize=fs+&#x27;px&#x27;; x.style.letterSpacing=&#x27;-.4px&#x27;; x.style.padding=&#x27;3px &#x27;+(fs&lt;10?4:6)+&#x27;px&#x27;; }); }
+    })();
   }
   var tm=null;
   /* 26.11.26: 공유(웹 주소)용 — 위젯 전송은 「이 기기에서 켜기」 한 기기에서만
@@ -33797,15 +33807,18 @@ var OB_AUTO = {
   window.obNeed=function(pid){
     var k=obKst();
     var st=OB_AUTO.state[pid]||{}, di=st.date&&st.date.iso, today=obIso(k.d), prev=obIso(obPrevBiz(k.d));
-    if(di===today) return false;
     if(!obBiz(k.d)) return !(di && di>=prev);
     if(k.h<9) return !(di && di>=prev);
-    return true;
+    if(di!==today) return true;
+    /* 26.12.03: 평일 오후 12시 이후 1번 더 — 12시 이후 조회 성공 기록이 없으면 재조회 */
+    if(k.h>=12){ var t12=Date.UTC(k.d.getFullYear(),k.d.getMonth(),k.d.getDate(),12)-9*3600000; if(!(OB_AUTO.last[pid] && OB_AUTO.last[pid]>=t12)) return true; }
+    return false;
   };
-  window.obPhase=function(){ var k=obKst(); return obIso(k.d)+(obBiz(k.d)&&k.h<9?'<9':''); };
+  window.obPhase=function(){ var k=obKst(); return obIso(k.d)+(obBiz(k.d)?(k.h<9?'<9':(k.h>=12?'>=12':'')):''); };
   window.obNextAt=function(pid){   /* 다음 자동조회 예정: 평일 9시 전이면 오늘 9시, 아니면 다음 영업일 9시 */
     var k=obKst(), H=3600000, at9=function(d){ return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),9)-9*H; };
     if(obBiz(k.d) && k.h<9) return at9(k.d);
+    if(obBiz(k.d) && k.h<12) return Date.UTC(k.d.getFullYear(),k.d.getMonth(),k.d.getDate(),12)-9*H;   /* 오후 12시 재조회 */
     var n=new Date(k.d); n.setDate(n.getDate()+1); while(!obBiz(n)) n.setDate(n.getDate()+1); return at9(n);
   };
   /* 파일 열 때: 탭을 열지 않아도 3개 표를 순서대로 확인해 필요한 것만 자동조회 */
@@ -36693,7 +36706,7 @@ function openSocialRuleTop(){
     var b=+(ls('bankBondAAA_at')||0), bn=f0('bbNeed'), bx=f0('bbNextAt'); r.push(['금융채금리 (은행채 AAA)','금융투자협회 · 기준일이 전영업일·오늘이 아니면 · 오후 6시 이후 재조회',b,(bn?!bn():bondFresh(b)),(bx?bx():nextHours([9,18])),'bb-status','bond']);
     var dc=+(ls('bond-discount-auto-t')||0); r.push(['채권할인률','하루 1회(날짜 바뀌면) · 실패 시 30분 간격 재시도',dc,sameDayKst(dc),nextMidnight(),'bondRateFetchStatus','disc']);
     var e=jt('loanEcosAuto:v1'); r.push(['기타부채금리 (ECOS)','한국은행 · 매월 20일 이후 (최신 기준월이 전월이면 다음 달 20일까지 생략)',e,(window.ecosSkipWhy?!!window.ecosSkipWhy():sameDayKst(e)),(window.ecosNextAt?window.ecosNextAt():nextMidnight()),'loanAutoStat','ecos']);
-    [['obApt','타행금리 · 아파트담보'],['obJun','타행금리 · 전세'],['obOp','타행금리 · 오피스텔']].forEach(function(x){ var t=jt('obAuto2:'+x[0]); r.push([x[1],'평일 9시 전: 원문 기준일이 전영업일이 아니면 · 9시 이후: 오늘이 아니면 (휴일엔 전영업일이면 생략)',t,(window.obNeed?!window.obNeed(x[0]):sameDayKst(t)),(window.obNextAt?window.obNextAt(x[0]):nextMidnight()),'obStat-'+x[0],'ob:'+x[0]]); });
+    [['obApt','타행금리 · 아파트담보'],['obJun','타행금리 · 전세'],['obOp','타행금리 · 오피스텔']].forEach(function(x){ var t=jt('obAuto2:'+x[0]); r.push([x[1],'평일 9시 전: 원문 기준일이 전영업일이 아니면 · 9시 이후: 오늘이 아니면 · 12시 이후 1번 더 (휴일엔 전영업일이면 생략)',t,(window.obNeed?!window.obNeed(x[0]):sameDayKst(t)),(window.obNextAt?window.obNextAt(x[0]):nextMidnight()),'obStat-'+x[0],'ob:'+x[0]]); });
     return r;
   }
   function build(){
