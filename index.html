@@ -1742,6 +1742,15 @@ function sameDay(t){ if(!t) return false; var a=new Date(Number(t)), b=new Date(
 &lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
+&lt;style&gt;
+/* 26.12.04: 공유자(웹 주소 index.html)에서는 「가산·우대·본부금리」 탭 · 「유동성반영표시」 · 홈페이지 금리맞추기 버튼 숨김 */
+html.wd-web .tab-bulkadj, html.wd-web label.liquidity-toggle, html.wd-web #bulkadj, html.wd-web .gfix-btn{ display:none !important; }
+&lt;/style&gt;
+&lt;script&gt;
+(function(){ var web=false; try{ web=/^https?:/i.test(document.baseURI||&#x27;&#x27;) || /^https?:/i.test((parent&amp;&amp;parent.location&amp;&amp;parent.location.href)||&#x27;&#x27;); }catch(e){}
+  if(web) document.documentElement.classList.add(&#x27;wd-web&#x27;); })();
+&lt;/script&gt;
+
 &lt;div class=&quot;container&quot;&gt;
 &lt;header&gt;
 &lt;h1&gt;우리은행 상품별 금리표&lt;/h1&gt;
@@ -1762,7 +1771,7 @@ function sameDay(t){ if(!t) return false; var a=new Date(Number(t)), b=new Date(
 &lt;button class=&quot;tab&quot; onclick=&quot;showPanel(&#x27;prefer&#x27;, this)&quot;&gt;📋&lt;span&gt;금리우대 상세&lt;/span&gt;&lt;/button&gt;
 &lt;button class=&quot;tab&quot; onclick=&quot;showPanel(&#x27;calc&#x27;, this)&quot;&gt;📖&lt;span&gt;기타 요율&lt;/span&gt;&lt;/button&gt;
 &lt;label class=&quot;liquidity-toggle&quot;&gt;&lt;input id=&quot;liquidity-toggle&quot; onchange=&quot;setLiquidityDisplay(this.checked)&quot; type=&quot;checkbox&quot;/&gt; 유동성반영표시&lt;/label&gt;
-&lt;button class=&quot;tab tab-yellow&quot; onclick=&quot;showPanel(&#x27;bulkadj&#x27;, this)&quot;&gt;가산·우대·본부금리&lt;/button&gt;
+&lt;button class=&quot;tab tab-yellow tab-bulkadj&quot; onclick=&quot;showPanel(&#x27;bulkadj&#x27;, this)&quot;&gt;가산·우대·본부금리&lt;/button&gt;
 &lt;button class=&quot;tab tab-yellow&quot; onclick=&quot;showPanel(&#x27;base-rate&#x27;, this)&quot;&gt;기준금리 현황&lt;/button&gt;
 &lt;button class=&quot;tab tab-yellow&quot; id=&quot;bondRateTabBtn&quot; style=&quot;display:none;&quot; onclick=&quot;showPanel(&#x27;bond-rate&#x27;, this); loadBankBondAAA(true);&quot;&gt;금융채금리&lt;/button&gt;
 &lt;!-- 26.11.12: 채권금리 (은행채 무보증 AAA 2년/5년 · 4사평균, 금융투자협회) --&gt;
