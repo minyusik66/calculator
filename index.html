@@ -807,6 +807,7 @@ html body #tabBar.nb label#wdBaseWrap input::-webkit-calendar-picker-indicator{ 
 #loanApp .extra-rate b{ font-size:11px !important; color:#6B4E00 !important; margin-bottom:0 !important; }
 #loanApp .extra-rate span{ font-size:32px !important; line-height:1.15 !important; color:#8A5A00 !important; }
 </style>
+<style>/* 26.12.06 기타계산기 버튼 글자 크기 = 다른 계산기 버튼과 동일 */#tabBar.nb .nb-tabs > button#tabBtnPrepayFee{font-size:13.5px !important;letter-spacing:-.6px !important;}@media (max-width:370px){#tabBar.nb .nb-tabs > button#tabBtnPrepayFee{font-size:12px !important;}}</style>
 </head>
 <body>
 
@@ -818,7 +819,7 @@ function sameDay(t){ if(!t) return false; var a=new Date(Number(t)), b=new Date(
     <button id="tabBtnJeonseCalc" class="active" onclick="switchTab('jeonseCalc')">전세대출</button>
     <button id="tabBtnMortgageCalc" onclick="switchTab('mortgageCalc'); try{ var _f=document.querySelector('iframe[title=&quot;담보대출계산기&quot;]'); _f&&_f.contentWindow.postMessage({type:'wdMcTitleReset'},'*'); }catch(e){}">담보대출</button>
     <button id="tabBtnPolicyCalc" onclick="switchTab('policyCalc')">정책자금</button>
-    <button id="tabBtnPrepayFee" onclick="switchTab('prepayFee')">중도상환수수료</button>
+    <button id="tabBtnPrepayFee" onclick="switchTab('prepayFee')">기타계산기</button>
   </div></div>
   <div class="nb-rl"><span>📊</span><span>금리표</span><label id="wdBaseWrap" title="기준일자 — 2027.01.01 이후로 고르면 27년이후 기준 버튼이 보입니다"><span>기준일</span><input type="date" id="wdBaseDate" onchange="wdBaseChanged()"></label><button type="button" id="autoListBtn" onclick="openAutoList()" title="자동조회 목록 (제목·조회일시·다음 조회예정)">🕘 자동조회</button></div>
   <script>try{ wdViewModeLabel(); }catch(e){}</script>
@@ -3219,6 +3220,36 @@ setTimeout(() =&gt; loadBankBondAAA(false), 1500);
       ◆ 조건이 바뀔 때 여러 변수로 예상금리와 차이가 발생할 수 있으니 상담 시 유의하시기 바랍니다.
     &lt;/div&gt;
 &lt;/div&gt;
+&lt;!-- 26.12.05: 장래소득 — 연령별 월급여액 · 증가율 --&gt;
+&lt;h3&gt;장래소득 연령별 월급여액 (2025년) &lt;small style=&quot;font-size:0.75rem;color:var(--muted);font-weight:400;&quot;&gt;고용노동부 사업체노동력조사 · 단위 천원&lt;/small&gt;&lt;/h3&gt;
+&lt;div class=&quot;table-wrap compact-table&quot;&gt;
+&lt;table&gt;
+&lt;thead&gt;&lt;tr&gt;&lt;th&gt;연령&lt;/th&gt;&lt;th&gt;월급여액 (천원)&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;전체&lt;/td&gt;&lt;td style=&quot;text-align:right;&quot;&gt;3,988&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;~ 19세&lt;/td&gt;&lt;td style=&quot;text-align:right;&quot;&gt;1,621&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;20 ~ 24&lt;/td&gt;&lt;td style=&quot;text-align:right;&quot;&gt;2,546&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;25 ~ 29&lt;/td&gt;&lt;td style=&quot;text-align:right;&quot;&gt;3,185&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;30 ~ 34&lt;/td&gt;&lt;td style=&quot;text-align:right;&quot;&gt;3,689&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;35 ~ 39&lt;/td&gt;&lt;td style=&quot;text-align:right;&quot;&gt;4,259&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;40 ~ 44&lt;/td&gt;&lt;td style=&quot;text-align:right;&quot;&gt;4,568&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;45 ~ 49&lt;/td&gt;&lt;td style=&quot;text-align:right;&quot;&gt;4,683&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;50 ~ 54&lt;/td&gt;&lt;td style=&quot;text-align:right;&quot;&gt;4,561&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;55 ~ 59&lt;/td&gt;&lt;td style=&quot;text-align:right;&quot;&gt;4,220&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;60세 ~&lt;/td&gt;&lt;td style=&quot;text-align:right;&quot;&gt;3,188&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;
+&lt;h3&gt;연령 × 약정기간 장래소득 증가율 &lt;small style=&quot;font-size:0.75rem;color:var(--muted);font-weight:400;&quot;&gt;담보대출 장래소득 계산 기준&lt;/small&gt;&lt;/h3&gt;
+&lt;div class=&quot;table-wrap compact-table&quot;&gt;
+&lt;table&gt;
+&lt;thead&gt;&lt;tr&gt;&lt;th&gt;연령&lt;/th&gt;&lt;th&gt;10년&lt;/th&gt;&lt;th&gt;15년&lt;/th&gt;&lt;th&gt;20년&lt;/th&gt;&lt;th&gt;30년&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;20~24세&lt;/td&gt;&lt;td style=&quot;color:#1B5E20;font-weight:800;&quot;&gt;123.33%&lt;/td&gt;&lt;td style=&quot;color:#1B5E20;font-weight:800;&quot;&gt;134.32%&lt;/td&gt;&lt;td style=&quot;color:#1B5E20;font-weight:800;&quot;&gt;143.34%&lt;/td&gt;&lt;td style=&quot;color:#1B5E20;font-weight:800;&quot;&gt;154.25%&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;25~29세&lt;/td&gt;&lt;td style=&quot;color:#1B5E20;font-weight:800;&quot;&gt;116.51%&lt;/td&gt;&lt;td style=&quot;color:#1B5E20;font-weight:800;&quot;&gt;123.24%&lt;/td&gt;&lt;td style=&quot;color:#1B5E20;font-weight:800;&quot;&gt;128.00%&lt;/td&gt;&lt;td style=&quot;color:#1B5E20;font-weight:800;&quot;&gt;130.81%&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;30~34세&lt;/td&gt;&lt;td style=&quot;color:#1B5E20;font-weight:800;&quot;&gt;113.09%&lt;/td&gt;&lt;td style=&quot;color:#1B5E20;font-weight:800;&quot;&gt;116.56%&lt;/td&gt;&lt;td style=&quot;color:#1B5E20;font-weight:800;&quot;&gt;117.97%&lt;/td&gt;&lt;td style=&quot;color:#1B5E20;font-weight:800;&quot;&gt;112.95%&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;35~39세&lt;/td&gt;&lt;td style=&quot;color:#1B5E20;font-weight:800;&quot;&gt;105.74%&lt;/td&gt;&lt;td style=&quot;color:#1B5E20;font-weight:800;&quot;&gt;106.08%&lt;/td&gt;&lt;td style=&quot;color:#1B5E20;font-weight:800;&quot;&gt;104.68%&lt;/td&gt;&lt;td style=&quot;color:#B42318;font-weight:800;white-space:nowrap;&quot;&gt;미적용(96.16%)&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;40~44세&lt;/td&gt;&lt;td style=&quot;color:#1B5E20;font-weight:800;&quot;&gt;100.79%&lt;/td&gt;&lt;td style=&quot;color:#B42318;font-weight:800;white-space:nowrap;&quot;&gt;미적용(98.69%)&lt;/td&gt;&lt;td style=&quot;color:#B42318;font-weight:800;white-space:nowrap;&quot;&gt;미적용(92.91%)&lt;/td&gt;&lt;td style=&quot;color:#B42318;font-weight:800;white-space:nowrap;&quot;&gt;미적용(86.30%)&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;
+&lt;div class=&quot;note&quot; style=&quot;font-size:0.72rem;&quot;&gt;■ 증가율 = 연령구간 첫 나이부터 (약정기간+5)년 동안 연령별 월급여 합계 ÷ (년수 × 현재 연령구간 월급여)&lt;br/&gt;■ 100% 미만이면 &lt;b style=&quot;color:#B42318;&quot;&gt;미적용&lt;/b&gt; — 장래예상소득 = 근로소득 × 1 (DSR에는 현재 증빙소득 그대로 반영) · 만 20세 미만·45세 이상은 대상 아님&lt;/div&gt;
 &lt;/section&gt;
 &lt;/div&gt;
 &lt;div class=&quot;panel&quot; id=&quot;bulkadj&quot;&gt;
@@ -7038,6 +7069,9 @@ function wDoLookup(){
   table.matrix td.rowlab{color:var(--ink-soft); text-align:left;}
   table.matrix tr.hit td{background:var(--gold-soft); color:var(--ink); font-weight:700;}
   table.matrix tr.hit td.rowlab{color:var(--gold);}
+  table.matrix tr.sphit:not(.hit) td{background:#FDEEF4; color:var(--ink); font-weight:700;}
+  table.matrix tr.sphit:not(.hit) td.rowlab{color:#8E1F4F;}
+  table.matrix tr.sphit.hit td{background:linear-gradient(180deg,var(--gold-soft) 0 50%,#FDEEF4 50% 100%);}
   table.matrix input.rate-input{
     width:100%;
     background:transparent;
@@ -9407,18 +9441,24 @@ hr{border:0;border-top:1px solid #ddd;margin:8px 0}
       &lt;/div&gt;
       &lt;div class=&quot;panel-body&quot;&gt;
         &lt;div style=&quot;display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:0 10px; align-items:start;&quot;&gt;
-          &lt;div class=&quot;field&quot;&gt;&lt;label&gt;생년월일&lt;/label&gt;&lt;input type=&quot;date&quot; id=&quot;birth&quot; value=&quot;1991-12-07&quot;&gt;&lt;/div&gt;
-          &lt;div class=&quot;field&quot;&gt;&lt;label style=&quot;white-space:nowrap;&quot;&gt;신혼부부&lt;/label&gt;&lt;label for=&quot;newlywed&quot; id=&quot;newlywedBox&quot; style=&quot;display:flex; align-items:center; gap:6px; box-sizing:border-box; padding:0 8px; border:1px solid var(--line, #C9D3E3); border-radius:4px; background:#F3F6FB; cursor:pointer; font-size:12.5px; font-weight:700; color:#152B3F; white-space:nowrap; overflow:hidden;&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;newlywed&quot; style=&quot;width:15px; height:15px; min-width:0; margin:0; flex:none; accent-color:#123b72;&quot;&gt;&lt;span&gt;혼인 7년 이내&lt;/span&gt;&lt;/label&gt;&lt;/div&gt;
+          &lt;div class=&quot;field&quot;&gt;&lt;label style=&quot;white-space:nowrap;&quot;&gt;생년월일 &lt;b id=&quot;myAgeLbl&quot; style=&quot;color:#123b72;&quot;&gt;&lt;/b&gt;&lt;/label&gt;&lt;input type=&quot;date&quot; id=&quot;birth&quot; value=&quot;1991-12-07&quot;&gt;&lt;/div&gt;
+          &lt;div class=&quot;field&quot;&gt;&lt;label style=&quot;white-space:nowrap; text-align:right;&quot;&gt;신혼부부&lt;/label&gt;&lt;label for=&quot;newlywed&quot; id=&quot;newlywedBox&quot; style=&quot;display:flex; align-items:center; gap:6px; box-sizing:border-box; padding:0 8px; border:1px solid var(--line, #C9D3E3); border-radius:4px; background:#F3F6FB; cursor:pointer; font-size:12.5px; font-weight:700; color:#152B3F; white-space:nowrap; overflow:hidden;&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;newlywed&quot; style=&quot;width:15px; height:15px; min-width:0; margin:0; flex:none; accent-color:#123b72;&quot;&gt;&lt;span&gt;혼인 7년 이내&lt;/span&gt;&lt;/label&gt;&lt;/div&gt;
           &lt;div class=&quot;field&quot; id=&quot;marriageRow&quot; style=&quot;grid-column:1 / -1; display:none;&quot;&gt;&lt;label style=&quot;white-space:nowrap;&quot;&gt;혼인일자 (혼인신고일)&lt;/label&gt;&lt;div style=&quot;display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:0 10px; align-items:center;&quot;&gt;&lt;input type=&quot;date&quot; id=&quot;marriageDate&quot; style=&quot;width:100%; min-width:0;&quot;&gt;&lt;div id=&quot;marriageStat&quot; class=&quot;fit1line&quot; style=&quot;display:block; width:0; min-width:100%; font-size:12px; font-weight:800; white-space:nowrap; overflow:hidden; letter-spacing:-.4px;&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
           &lt;div class=&quot;field&quot;&gt;&lt;label style=&quot;white-space:nowrap;&quot;&gt;직전년도 소득 (원)&lt;/label&gt;&lt;input type=&quot;text&quot; inputmode=&quot;numeric&quot; class=&quot;won-input&quot; id=&quot;incomePrev&quot; value=&quot;&quot; placeholder=&quot;직전년도&quot;&gt;&lt;/div&gt;
           &lt;div class=&quot;field&quot;&gt;&lt;label style=&quot;white-space:nowrap;&quot;&gt;전년도 소득 (원)&lt;/label&gt;&lt;input type=&quot;text&quot; inputmode=&quot;numeric&quot; class=&quot;won-input&quot; id=&quot;income&quot; value=&quot;59,000,000&quot;&gt;&lt;/div&gt;
+          &lt;!-- 26.12.05: 배우자 정보 (입력하면 본인·배우자 각각 장래인정소득 + 부부합산) --&gt;
+          &lt;div style=&quot;grid-column:1 / -1; margin:6px 0 2px; padding-top:6px; border-top:1px dashed #C9D3E3; font-size:12px; font-weight:900; color:#123b72; display:flex; align-items:center; gap:6px; flex-wrap:nowrap; white-space:nowrap;&quot;&gt;&lt;span style=&quot;flex:none;&quot;&gt;👫 배우자&lt;/span&gt; &lt;label for=&quot;spHas&quot; style=&quot;display:inline-flex; flex:none; white-space:nowrap; align-items:center; gap:4px; font-size:12px; font-weight:800; color:#152B3F; cursor:pointer;&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;spHas&quot; style=&quot;width:15px; height:15px; margin:0; accent-color:#123b72;&quot;&gt; 있음&lt;/label&gt;&lt;span style=&quot;font-weight:600; color:#7A8794; font-size:10px; letter-spacing:-.3px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;&quot;&gt;(체크 시 본인·배우자 각각 산출 · 부부합산)&lt;/span&gt;&lt;/div&gt;
+          &lt;div class=&quot;field sp-row&quot;&gt;&lt;label style=&quot;white-space:nowrap;&quot;&gt;배우자 생년월일 &lt;b id=&quot;spAgeLbl&quot; style=&quot;color:#123b72;&quot;&gt;&lt;/b&gt;&lt;/label&gt;&lt;input type=&quot;date&quot; id=&quot;spBirth&quot; value=&quot;&quot;&gt;&lt;/div&gt;
+          &lt;div class=&quot;field sp-row&quot;&gt;&lt;label style=&quot;white-space:nowrap;&quot;&gt;&amp;nbsp;&lt;/label&gt;&lt;div id=&quot;spAgeBox&quot; style=&quot;display:none;&quot;&gt;&lt;/div&gt;&lt;/div&gt;
+          &lt;div class=&quot;field sp-row&quot;&gt;&lt;label style=&quot;white-space:nowrap;&quot;&gt;배우자 직전년도 소득&lt;/label&gt;&lt;input type=&quot;text&quot; inputmode=&quot;numeric&quot; class=&quot;won-input&quot; id=&quot;spIncomePrev&quot; value=&quot;&quot; placeholder=&quot;직전년도&quot;&gt;&lt;/div&gt;
+          &lt;div class=&quot;field sp-row&quot;&gt;&lt;label style=&quot;white-space:nowrap;&quot;&gt;배우자 전년도 소득&lt;/label&gt;&lt;input type=&quot;text&quot; inputmode=&quot;numeric&quot; class=&quot;won-input&quot; id=&quot;spIncome&quot; value=&quot;&quot; placeholder=&quot;전년도&quot;&gt;&lt;/div&gt;
         &lt;/div&gt;
-        &lt;button type=&quot;button&quot; id=&quot;futureApplyBtn&quot; onclick=&quot;futureToggle()&quot; style=&quot;width:100%; margin-top:8px; padding:10px 12px; border:0; border-radius:8px; background:#123b72; color:#fff; font-size:13.5px; font-weight:800; cursor:pointer;&quot;&gt;🔄 장래소득 산출값 DSR 전년도 소득 반영&lt;/button&gt;
+        &lt;button type=&quot;button&quot; id=&quot;futureApplyBtn&quot; class=&quot;fit1line&quot; onclick=&quot;futureToggle()&quot; style=&quot;display:block; width:100%; margin-top:8px; padding:10px 6px; border:0; border-radius:8px; background:#123b72; color:#fff; font-size:13px; font-weight:800; letter-spacing:-.4px; white-space:nowrap; overflow:hidden; cursor:pointer;&quot;&gt;🔄 30년만기 장래합산소득 산출값 DSR 전년도 소득 반영&lt;/button&gt;
         &lt;div id=&quot;futureApplyMsg&quot; class=&quot;fit1line&quot; style=&quot;font-size:11.5px; font-weight:700; margin-top:5px; min-height:1em; white-space:nowrap; overflow:hidden; letter-spacing:-.3px;&quot;&gt;&lt;/div&gt;
       &lt;/div&gt;
     &lt;/div&gt;
 
-    &lt;div class=&quot;panel&quot;&gt;
+    &lt;div class=&quot;panel&quot; id=&quot;futureHeroPanel&quot; style=&quot;display:none;&quot;&gt;&lt;!-- 26.12.05: 만 나이·30년 이상·계단 차트 창 삭제(숨김) — 계산용으로만 유지 --&gt;
       &lt;div class=&quot;hero&quot;&gt;
         &lt;div style=&quot;display:flex; justify-content:center; align-items:center; gap:6px; flex-wrap:nowrap;&quot;&gt;&lt;div class=&quot;age-badge&quot; style=&quot;flex:none;&quot;&gt;&lt;span class=&quot;n num&quot; id=&quot;age&quot;&gt;-&lt;/span&gt;&lt;span class=&quot;l&quot;&gt;만 나이&lt;/span&gt;&lt;/div&gt;&lt;div id=&quot;rate30Badge&quot; style=&quot;flex:0 1 auto; min-width:0; display:inline-flex; align-items:baseline; gap:4px; margin-bottom:2px; white-space:nowrap;&quot;&gt;&lt;span class=&quot;num&quot; id=&quot;rate30Val&quot; style=&quot;font-family:&#x27;Newsreader&#x27;,serif; font-weight:700; font-size:15px; color:var(--gold);&quot;&gt;-&lt;/span&gt;&lt;span style=&quot;font-size:10.5px; color:var(--ink-soft);&quot;&gt;증가율(30년~)&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
         &lt;div class=&quot;flag&quot; id=&quot;flag&quot; style=&quot;display:none;&quot;&gt;&lt;/div&gt;
@@ -9429,6 +9469,13 @@ hr{border:0;border-top:1px solid #ddd;margin:8px 0}
       &lt;div class=&quot;ref-note&quot; id=&quot;incomeNote&quot;&gt;&lt;/div&gt;
     &lt;/div&gt;
 
+    &lt;!-- 26.12.05: 본인 · 배우자 장래인정소득 · 부부합산 --&gt;
+    &lt;div class=&quot;panel&quot; id=&quot;couplePanel&quot;&gt;
+      &lt;div class=&quot;panel-head&quot;&gt;👫 장래인정소득 (본인 · 배우자 · 부부합산)&lt;/div&gt;
+      &lt;div class=&quot;panel-body&quot; style=&quot;padding:6px 6px 4px;&quot;&gt;&lt;div id=&quot;coupleBox&quot;&gt;&lt;/div&gt;&lt;div id=&quot;coupleMsg&quot; style=&quot;font-size:11.5px; font-weight:800; margin-top:5px; min-height:1em; letter-spacing:-.3px;&quot;&gt;&lt;/div&gt;&lt;/div&gt;
+      &lt;div class=&quot;ref-note&quot; id=&quot;coupleNote&quot; style=&quot;margin-top:0; padding-top:4px;&quot;&gt;&lt;/div&gt;&lt;style&gt;#coupleMsg:empty{display:none}&lt;/style&gt;
+    &lt;/div&gt;
+
     &lt;div class=&quot;panel&quot;&gt;
       &lt;div class=&quot;panel-head&quot; style=&quot;display:flex; justify-content:space-between; align-items:center;&quot;&gt;
         &lt;span&gt;연령 × 약정기간 소득증가율표&lt;/span&gt;
@@ -9437,7 +9484,7 @@ hr{border:0;border-top:1px solid #ddd;margin:8px 0}
       &lt;div class=&quot;panel-body&quot; style=&quot;padding:8px 4px 4px;&quot;&gt;
         &lt;table class=&quot;matrix&quot; id=&quot;matrixTable&quot;&gt;&lt;/table&gt;
       &lt;/div&gt;
-      &lt;div class=&quot;ref-note&quot;&gt;각 칸을 직접 수정해 증가율을 조정할 수 있습니다. 해당 연령대·약정기간의 칸이 &lt;span style=&quot;color:var(--gold);&quot;&gt;금색&lt;/span&gt;으로 강조되며, 수정 시 장래예상소득·계단 차트가 즉시 재계산됩니다. 만 20세 미만 또는 45세 이상은 표 적용 대상이 아닙니다(나이제한).&lt;/div&gt;
+      &lt;div class=&quot;ref-note&quot; style=&quot;padding-top:6px;&quot;&gt;• 각 칸을 직접 수정해 증가율을 조정할 수 있습니다&lt;br&gt;• 해당 연령대·약정기간의 칸이 &lt;span style=&quot;color:var(--gold);&quot;&gt;금색&lt;/span&gt;으로 강조되며, 수정 시 재계산됩니다&lt;br&gt;• 만 20세 미만 또는 45세 이상은 표 적용 대상이 아닙니다(나이제한)&lt;br&gt;• 기본값 = 2025년 연령별 월급여액(고용노동부)으로 산출&lt;br&gt;• 칸 아래 %가 &lt;b style=&quot;color:#B42318;&quot;&gt;100% 미만이면 「미적용」&lt;/b&gt;(장래예상소득 미적용, DSR엔 현재 증빙소득 그대로)&lt;/div&gt;
     &lt;/div&gt;
 
     &lt;footer&gt;
@@ -11173,13 +11220,26 @@ function sizeLoanCalc(){
 }
 document.getElementById(&#x27;loanCalcFrame&#x27;) &amp;&amp; document.getElementById(&#x27;loanCalcFrame&#x27;).addEventListener(&#x27;load&#x27;, sizeLoanCalc);
 
-const RATE_TABLE = [
-  {label:&#x27;20-24세&#x27;, lo:20, hi:24, rates:[1.2065,1.3113,1.3969,1.5069]},
-  {label:&#x27;25-29세&#x27;, lo:25, hi:29, rates:[1.1682,1.2351,1.2844,1.3162]},
-  {label:&#x27;30-34세&#x27;, lo:30, hi:34, rates:[1.1299,1.1661,1.1841,1.1841]},
-  {label:&#x27;35-39세&#x27;, lo:35, hi:39, rates:[1.0579,1.0654,1.0654,0]},
-  {label:&#x27;40-44세&#x27;, lo:40, hi:44, rates:[1.0162,1.0162,1.0162,0]},
+/* 26.12.05: 장래소득 증가율 — 고용노동부 2025년 연령대별 월급여액(만원)으로 산출
+   비율 = 구간 첫 나이(20·25·30·35·40세)부터 (약정 10·15·20·30년 + 5)년 동안 연령별 월급여 합계 ÷ (년수 × 현재 구간 월급여)
+   100% 미만이면 「미적용(xx.xx%)」 — DSR엔 현재 증빙소득 그대로(×1) */
+const SALARY_BRACKETS = [
+  { label:&#x27;20~24세&#x27;, lo:20, salary:254.6 }, { label:&#x27;25~29세&#x27;, lo:25, salary:318.5 }, { label:&#x27;30~34세&#x27;, lo:30, salary:368.9 },
+  { label:&#x27;35~39세&#x27;, lo:35, salary:425.9 }, { label:&#x27;40~44세&#x27;, lo:40, salary:456.8 }, { label:&#x27;45~49세&#x27;, lo:45, salary:468.3 },
+  { label:&#x27;50~54세&#x27;, lo:50, salary:456.1 }, { label:&#x27;55~59세&#x27;, lo:55, salary:422.0 }, { label:&#x27;60세 이상&#x27;, lo:60, salary:318.8 }
 ];
+const PERIOD_YEARS = [10,15,20,30];
+function getSalaryByAge(age){ if(age&lt;20) return SALARY_BRACKETS[0].salary; if(age&gt;=60) return SALARY_BRACKETS[8].salary; return SALARY_BRACKETS[Math.floor((age-20)/5)].salary; }
+function calcFutureIncomeRatio(bi, years){
+  const b=SALARY_BRACKETS[bi]; if(!b || !(years&gt;0)) return 1;
+  const n=years+5; let tot=0; for(let y=0;y&lt;n;y++) tot+=getSalaryByAge(b.lo+y);
+  return tot/(n*b.salary);
+}
+const RATE_TABLE = [0,1,2,3,4].map(bi=&gt;({ label:SALARY_BRACKETS[bi].label.replace(&#x27;~&#x27;,&#x27;-&#x27;), lo:SALARY_BRACKETS[bi].lo, hi:SALARY_BRACKETS[bi].lo+4,
+  rates: PERIOD_YEARS.map(y=&gt;Math.round(calcFutureIncomeRatio(bi,y)*10000)/10000) }));
+/* 표시용: 100% 이상 → 「123.33%」 · 미만 → 「미적용(98.69%)」 */
+function rateLabel(r){ if(!(r&gt;0)) return &#x27;-&#x27;; const p=(r*100).toFixed(2)+&#x27;%&#x27;; return r&gt;=1? p : &#x27;미적용(&#x27;+p+&#x27;)&#x27;; }
+function effRate(r){ return (r&gt;=1)? r : 0; }   /* 실제 적용(100% 미만은 미적용) */
 const PERIODS = [&#x27;10-14년&#x27;,&#x27;15-19년&#x27;,&#x27;20-29년&#x27;,&#x27;30년~&#x27;];
 function calcAge(birthStr){
   const b = new Date(birthStr);
@@ -11196,7 +11256,7 @@ let matrixBuilt = false;
 let dsrMainType = &#x27;담보대출&#x27;;
 function getRate(band, i){
   if(!band) return null;
-  const el = document.getElementById(&#x27;rate-&#x27;+band.lo+&#x27;-&#x27;+i);
+  const el = document.getElementById(&#x27;frate-&#x27;+band.lo+&#x27;-&#x27;+i);
   if(!el){
     const v = band.rates[i];
     return (typeof v===&#x27;number&#x27; &amp;&amp; !isNaN(v))? v : 0;
@@ -11208,6 +11268,73 @@ function getRate(band, i){
 function resetRateTable(){
   matrixBuilt = false;
   renderFuture();
+}
+
+/* 26.12.05: 본인·배우자 각각 장래인정소득 산출 + 부부합산 */
+function futurePerson(age, prev, cur, newlywed){
+  const exempt = newlywed || (age!==null &amp;&amp; age&lt;34);
+  const notTarget = !exempt &amp;&amp; (!prev || !cur);
+  const band = (age!==null &amp;&amp; !notTarget)? findBand(age) : null;
+  const rows = PERIODS.map((p,i)=&gt;{ const raw = band? getRate(band,i) : 0, eff = effRate(raw);
+    const amt = cur&gt;0 ? (eff&gt;0 ? cur*eff : cur) : 0;
+    const tag = !cur? &#x27;-&#x27; : (age===null? &#x27;생년월일 없음&#x27; : notTarget? &#x27;대상아님 ×1&#x27; : !band? &#x27;연령제외 ×1&#x27; : eff&gt;0? &#x27;×&#x27;+eff.toFixed(4) : (raw&gt;0? &#x27;미적용(&#x27;+(raw*100).toFixed(2)+&#x27;%) ×1&#x27; : &#x27;없음 ×1&#x27;));
+    return {amt, tag, ok: eff&gt;0}; });
+  return {age, band, notTarget, rows};
+}
+(function(){ try{ const c=document.getElementById(&#x27;spHas&#x27;); if(c){ c.checked = localStorage.getItem(&#x27;futureSpHas&#x27;)===&#x27;1&#x27;; c.addEventListener(&#x27;change&#x27;,()=&gt;{ try{ localStorage.setItem(&#x27;futureSpHas&#x27;, c.checked?&#x27;1&#x27;:&#x27;0&#x27;); }catch(e){} renderFuture(); }); } }catch(e){} })();
+function coupleCalc(){
+  const n=id=&gt;+String((document.getElementById(id)||{}).value||&#x27;&#x27;).replace(/[^\d]/g,&#x27;&#x27;)||0;
+  const nwEl=document.getElementById(&#x27;newlywed&#x27;), md=document.getElementById(&#x27;marriageDate&#x27;);
+  const mi = md? marriageInfo(md.value) : null; const newlywed = !!(nwEl &amp;&amp; nwEl.checked &amp;&amp; mi &amp;&amp; mi.ok);
+  const me = futurePerson(calcAge(document.getElementById(&#x27;birth&#x27;).value), n(&#x27;incomePrev&#x27;), n(&#x27;income&#x27;), newlywed);
+  const spB=(document.getElementById(&#x27;spBirth&#x27;)||{}).value||&#x27;&#x27;, spAge = spB? calcAge(spB) : null;
+  const sp = futurePerson(spAge, n(&#x27;spIncomePrev&#x27;), n(&#x27;spIncome&#x27;), newlywed);
+  const spOn = !!(document.getElementById(&#x27;spHas&#x27;)||{}).checked;
+  return {me, sp, spAge, spOn, hasSp: spOn &amp;&amp; n(&#x27;spIncome&#x27;)&gt;0};
+}
+function renderCouple(){
+  const box=document.getElementById(&#x27;coupleBox&#x27;), note=document.getElementById(&#x27;coupleNote&#x27;); if(!box) return;
+  const n=id=&gt;+String((document.getElementById(id)||{}).value||&#x27;&#x27;).replace(/[^\d]/g,&#x27;&#x27;)||0;
+  const nwEl=document.getElementById(&#x27;newlywed&#x27;), md=document.getElementById(&#x27;marriageDate&#x27;);
+  const mi = md? marriageInfo(md.value) : null; const newlywed = !!(nwEl &amp;&amp; nwEl.checked &amp;&amp; mi &amp;&amp; mi.ok);
+  const me = futurePerson(calcAge(document.getElementById(&#x27;birth&#x27;).value), n(&#x27;incomePrev&#x27;), n(&#x27;income&#x27;), newlywed);
+  const spB=(document.getElementById(&#x27;spBirth&#x27;)||{}).value||&#x27;&#x27;, spAge = spB? calcAge(spB) : null;
+  const sp = futurePerson(spAge, n(&#x27;spIncomePrev&#x27;), n(&#x27;spIncome&#x27;), newlywed);
+  { /* 만 나이 + 30년만기 증가율 */
+    const r30=(age,p)=&gt;{ if(age===null) return &#x27;&#x27;; const band=findBand(age); if(!band) return &#x27; · 30년 연령제외&#x27;;
+      const raw=getRate(band,3), eff=effRate(raw); return eff&gt;0? &#x27; · 30년 &lt;span style=&quot;color:#1B5E20;&quot;&gt;&#x27;+(raw*100).toFixed(2)+&#x27;%&lt;/span&gt;&#x27; : &#x27; · 30년 &lt;span style=&quot;color:#B42318;&quot;&gt;미적용(&#x27;+(raw*100).toFixed(2)+&#x27;%)&lt;/span&gt;&#x27;; };
+    const a=document.getElementById(&#x27;myAgeLbl&#x27;); if(a) a.innerHTML = me.age===null? &#x27;&#x27; : &#x27;(만 &#x27;+me.age+&#x27;세&#x27;+r30(me.age)+&#x27;)&#x27;;
+    const b=document.getElementById(&#x27;spAgeLbl&#x27;); if(b) b.innerHTML = spAge===null? &#x27;&#x27; : &#x27;(만 &#x27;+spAge+&#x27;세&#x27;+r30(spAge)+&#x27;)&#x27;; }
+  const sa=document.getElementById(&#x27;spAgeBox&#x27;); if(sa) sa.textContent = spAge===null? &#x27;-&#x27; : (sp.band? sp.band.label+&#x27; 구간&#x27; : (spAge&lt;20||spAge&gt;44? &#x27;연령제외(20~44세 아님)&#x27; : &#x27;-&#x27;));
+  const spOn = !!(document.getElementById(&#x27;spHas&#x27;)||{}).checked;
+  /* 26.12.06: 연령×약정기간 표 — 배우자 만나이 해당 줄 분홍색 */
+  document.querySelectorAll(&#x27;#matrixTable tr[data-band]&#x27;).forEach(tr=&gt;tr.classList.toggle(&#x27;sphit&#x27;, !!(spOn &amp;&amp; sp.band &amp;&amp; tr.dataset.band===sp.band.label)));
+  document.querySelectorAll(&#x27;#tab-future .sp-row&#x27;).forEach(x=&gt;x.style.display = spOn? &#x27;&#x27; : &#x27;none&#x27;);
+  /* 본인·배우자 표는 항상 표시 (배우자 없음 → 배우자 「-」, 합산 = 본인) */
+  const hasSp = spOn &amp;&amp; n(&#x27;spIncome&#x27;)&gt;0;
+  /* 본인·배우자 같이 표시 — 계단 차트 · 30년 이상 칸 */
+  /* 26.12.05: 계단 차트·30년 칸의 배우자 표시는 삭제 (아래 본인·배우자 표에서 확인) */
+  const termM=+((document.getElementById(&#x27;dsrTerm&#x27;)||{}).value||0), pIdx = termM&gt;=360?3 : termM&gt;=240?2 : termM&gt;=180?1 : termM&gt;=120?0 : -1;
+  const W=v=&gt;v&gt;0? Math.round(v).toLocaleString(&#x27;ko-KR&#x27;)+&#x27;원&#x27; : &#x27;-&#x27;;
+  let h=&#x27;&lt;table style=&quot;width:100%; border-collapse:collapse; font-size:11px; line-height:1.3; letter-spacing:-.3px; table-layout:fixed;&quot;&gt;&#x27;+
+    &#x27;&lt;tr style=&quot;background:#EEF2F8; color:#1E3A6E;&quot;&gt;&lt;th style=&quot;width:17%; padding:4px 2px; border:1px solid #D5DEEA;&quot;&gt;약정&lt;/th&gt;&lt;th style=&quot;padding:4px 2px; border:1px solid #D5DEEA; background:#D6E6FF; color:#123b72;&quot;&gt;본인&lt;div style=&quot;font-size:9.5px; color:#5A6B7C;&quot;&gt;&#x27;+(me.age===null?&#x27;-&#x27;:&#x27;만 &#x27;+me.age+&#x27;세&#x27;)+&#x27;&lt;/div&gt;&lt;/th&gt;&lt;th style=&quot;padding:4px 2px; border:1px solid #D5DEEA; background:#F9D9E6; color:#8E1F4F;&quot;&gt;배우자&lt;div style=&quot;font-size:9.5px; color:#5A6B7C;&quot;&gt;&#x27;+(sp.age===null?&#x27;-&#x27;:&#x27;만 &#x27;+sp.age+&#x27;세&#x27;)+&#x27;&lt;/div&gt;&lt;/th&gt;&lt;th style=&quot;padding:4px 2px; border:1px solid #D5DEEA; color:#8A5A00;&quot;&gt;부부합산&lt;div style=&quot;font-size:9px; color:#B26A00;&quot;&gt;누르면 DSR 반영&lt;/div&gt;&lt;/th&gt;&lt;/tr&gt;&#x27;;
+  PERIODS.forEach((p,i)=&gt;{ const a=me.rows[i], b=sp.rows[i], hit=i===pIdx, bg=hit?&#x27;#FFF6DD&#x27;:&#x27;#fff&#x27;;
+    const cell=(r,who)=&gt;&#x27;&lt;td style=&quot;padding:3px 3px; border:1px solid #D5DEEA; text-align:right; background:&#x27;+(who===&#x27;sp&#x27;? (hit?&#x27;#F7D5E3&#x27;:&#x27;#FDEEF4&#x27;) : (hit?&#x27;#CFE2FF&#x27;:&#x27;#EAF2FF&#x27;))+&#x27;;&quot;&gt;&lt;b&gt;&#x27;+W(r.amt)+&#x27;&lt;/b&gt;&lt;div style=&quot;font-size:9.5px; color:&#x27;+(r.ok?&#x27;#1B5E20&#x27;:&#x27;#B42318&#x27;)+&#x27;; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;&quot;&gt;&#x27;+r.tag+&#x27;&lt;/div&gt;&lt;/td&gt;&#x27;;
+    h+=&#x27;&lt;tr&gt;&lt;td style=&quot;padding:3px 2px; border:1px solid #D5DEEA; text-align:center; font-weight:800; background:&#x27;+bg+&#x27;;&quot;&gt;&#x27;+p+(hit?&#x27;&lt;div style=&quot;font-size:9px; color:#B26A00;&quot;&gt;DSR 적용&lt;/div&gt;&#x27;:&#x27;&#x27;)+&#x27;&lt;/td&gt;&#x27;+cell(a,&#x27;me&#x27;)+(hasSp? cell(b,&#x27;sp&#x27;) : &#x27;&lt;td style=&quot;padding:3px; border:1px solid #D5DEEA; text-align:center; color:#9AA6B5; background:&#x27;+(hit?&#x27;#F7D5E3&#x27;:&#x27;#FDEEF4&#x27;)+&#x27;;&quot;&gt;-&lt;/td&gt;&#x27;)+
+      &#x27;&lt;td class=&quot;cp-sum&quot; data-v=&quot;&#x27;+Math.round(a.amt+(hasSp?b.amt:0))+&#x27;&quot; data-p=&quot;&#x27;+p+&#x27;&quot; style=&quot;padding:3px 3px; border:1px solid #D5DEEA; text-align:right; background:&#x27;+(hit?&#x27;#FFE9B0&#x27;:&#x27;#FFF9EC&#x27;)+&#x27;; color:#8A5A00; cursor:pointer;&quot;&gt;&lt;b style=&quot;text-decoration:underline dotted;&quot;&gt;&#x27;+W(a.amt+(hasSp?b.amt:0))+&#x27;&lt;/b&gt;&lt;div style=&quot;font-size:9px; color:#B26A00;&quot;&gt;👆 DSR 반영&lt;/div&gt;&lt;/td&gt;&lt;/tr&gt;&#x27;; });
+  h+=&#x27;&lt;/table&gt;&#x27;;
+  box.innerHTML=h;
+  /* 부부합산 누르면 → DSR&amp;DTI 전년도 근로소득에 반영 */
+  box.querySelectorAll(&#x27;td.cp-sum&#x27;).forEach(td=&gt;td.addEventListener(&#x27;click&#x27;,()=&gt;{
+    const v=+td.dataset.v||0; if(!v) return;
+    const wn=document.getElementById(&#x27;dsrWorkNow&#x27;); if(!wn) return;
+    const nv=v.toLocaleString(&#x27;ko-KR&#x27;);
+    try{ localStorage.setItem(&#x27;futurePushedWorkNow&#x27;, nv); }catch(e){}
+    wn.value=nv; wn.dispatchEvent(new Event(&#x27;input&#x27;,{bubbles:true})); wn.dispatchEvent(new Event(&#x27;change&#x27;,{bubbles:true}));
+    box.querySelectorAll(&#x27;td.cp-sum&#x27;).forEach(x=&gt;x.style.outline=&#x27;&#x27;); td.style.outline=&#x27;2px solid #2E7D32&#x27;;
+    const m=document.getElementById(&#x27;coupleMsg&#x27;); if(m){ m.style.color=&#x27;#1B7F4B&#x27;; m.textContent=&#x27;✔ 부부합산 &#x27;+td.dataset.p+&#x27; 약정 &#x27;+nv+&#x27;원 → DSR&amp;DTI 전년도 근로소득에 반영했습니다.&#x27;; }
+  }));
+  if(note) note.innerHTML = &#x27;· 장래인정소득 = 전년도 소득 × 소득증가율 (100% 미만·비대상·연령제외는 ×1)&lt;br&gt;· 신혼부부 체크는 본인·배우자 공통 적용&lt;br&gt;· 노란 줄 = DSR 대출기간(&#x27;+(termM||&#x27;-&#x27;)+&#x27;개월) 적용 약정&#x27;+(hasSp? &#x27;&#x27; : &#x27;&lt;br&gt;· 배우자 전년도 소득을 입력하면 배우자·부부합산이 산출됩니다&#x27;);
 }
 function renderFuture(push){ /* push===true 일 때만(조회·산출 버튼) DSR 근로소득(전년도)에 반영 */
   const birthEl = document.getElementById(&#x27;birth&#x27;);
@@ -11262,7 +11389,7 @@ function renderFuture(push){ /* push===true 일 때만(조회·산출 버튼) DS
     RATE_TABLE.forEach(r=&gt;{
       const hit = band &amp;&amp; band.label===r.label;
       html += `&lt;tr data-band=&quot;${r.label}&quot; class=&quot;${hit?&#x27;hit&#x27;:&#x27;&#x27;}&quot;&gt;&lt;td class=&quot;rowlab&quot;&gt;${r.label}&lt;/td&gt;` +
-        r.rates.map((v,i)=&gt; `&lt;td&gt;&lt;input type=&quot;number&quot; step=&quot;0.0001&quot; min=&quot;0&quot; inputmode=&quot;decimal&quot; class=&quot;rate-input&quot; id=&quot;rate-${r.lo}-${i}&quot; value=&quot;${(v&gt;0?v:0).toFixed(4)}&quot; aria-label=&quot;${r.label} ${PERIODS[i]} 증가율&quot;&gt;&lt;/td&gt;`).join(&#x27;&#x27;) + &#x27;&lt;/tr&gt;&#x27;;
+        r.rates.map((v,i)=&gt; `&lt;td&gt;&lt;input type=&quot;number&quot; step=&quot;0.0001&quot; min=&quot;0&quot; inputmode=&quot;decimal&quot; class=&quot;rate-input&quot; id=&quot;frate-${r.lo}-${i}&quot; value=&quot;${(v&gt;0?v:0).toFixed(4)}&quot; aria-label=&quot;${r.label} ${PERIODS[i]} 증가율&quot;&gt;&lt;div class=&quot;rate-cap&quot; id=&quot;rcap-${r.lo}-${i}&quot; style=&quot;font-size:9.5px; line-height:1.2; font-weight:800; letter-spacing:-.3px; white-space:nowrap;&quot;&gt;&lt;/div&gt;&lt;/td&gt;`).join(&#x27;&#x27;) + &#x27;&lt;/tr&gt;&#x27;;
     });
     tbl.innerHTML = html;
     matrixBuilt = true;
@@ -11275,31 +11402,40 @@ function renderFuture(push){ /* push===true 일 때만(조회·산출 버튼) DS
     });
   }
 
-  const maxRate = band? Math.max(0, getRate(band,0), getRate(band,1), getRate(band,2), getRate(band,3)) : 1;
+  /* 표 칸 아래 % 표시 (100% 미만 → 미적용) */
+  RATE_TABLE.forEach(r=&gt;{ for(let i=0;i&lt;4;i++){ const c=document.getElementById(&#x27;rcap-&#x27;+r.lo+&#x27;-&#x27;+i), v=getRate(r,i), inp=document.getElementById(&#x27;frate-&#x27;+r.lo+&#x27;-&#x27;+i);
+    if(c){ c.textContent=rateLabel(v); c.style.color = v&gt;=1? &#x27;#1B5E20&#x27; : &#x27;#B42318&#x27;; } if(inp) inp.style.color = v&gt;=1? &#x27;&#x27; : &#x27;#9AA6B5&#x27;; } });
+  const maxRate = band? Math.max(0, effRate(getRate(band,0)), effRate(getRate(band,1)), effRate(getRate(band,2)), effRate(getRate(band,3))) : 1;
   PERIODS.forEach((p,i)=&gt;{
-    const rate = band? getRate(band,i) : null;
-    const amt = (rate &amp;&amp; rate&gt;0) ? income*rate : null;
+    const rawR = band? getRate(band,i) : null, rate = band? effRate(rawR) : null;
+    const amt = (rate &amp;&amp; rate&gt;0) ? income*rate : ((band &amp;&amp; rawR&gt;0) ? income*1 : null);   /* 미적용 → 근로소득 × 1 */
     const heightPct = (rate &amp;&amp; rate&gt;0 &amp;&amp; maxRate&gt;0)? (rate/maxRate*100) : 6;
     const div = document.createElement(&#x27;div&#x27;);
     div.className=&#x27;stair&#x27;;
     div.innerHTML = `
-      &lt;div class=&quot;amt&quot;&gt;${amt!==null? won(amt) : (band? &#x27;해당없음&#x27;:&#x27;-&#x27;)}&lt;/div&gt;
+      &lt;div class=&quot;amt&quot;&gt;${amt!==null? won(amt) : (band? &#x27;해당없음&#x27; : &#x27;-&#x27;)}&lt;/div&gt;
       &lt;div class=&quot;bar&quot; style=&quot;height:${heightPct}%;&quot;&gt;&lt;/div&gt;
-      &lt;div class=&quot;rate&quot;&gt;${rate&amp;&amp;rate&gt;0? &#x27;×&#x27;+rate.toFixed(4):&#x27;&#x27;}&lt;/div&gt;
+      &lt;div class=&quot;rate&quot;&gt;${rate&amp;&amp;rate&gt;0? &#x27;×&#x27;+rate.toFixed(4) : (band &amp;&amp; rawR&gt;0? &#x27;&lt;span style=&quot;color:#B42318;&quot;&gt;×1 &#x27;+rateLabel(rawR)+&#x27;&lt;/span&gt;&#x27; : &#x27;&#x27;)}&lt;/div&gt;
       &lt;div class=&quot;period&quot;&gt;${p}&lt;/div&gt;`;
     stairsEl.appendChild(div);
   });
 
+  /* 유리한 약정 비교 (10·15·20·30년 중 가장 높은 비율) */
+  let bestTxt=&#x27;&#x27;;
+  if(band){ let bi=-1, bv=0; for(let i=0;i&lt;4;i++){ const v=effRate(getRate(band,i)); if(v&gt;bv){ bv=v; bi=i; } }
+    bestTxt = bi&gt;=0? ` 가장 유리한 약정: ${PERIODS[bi]} (${(bv*100).toFixed(2)}%).` : &#x27; 모든 약정기간 100% 미만 → 장래예상소득 미적용.&#x27;; }
   noteEl.textContent = band
-    ? `${band.label} 구간 소득증가율이 적용되었습니다. 장래예상소득 = 전년도 소득 × 소득증가율.`
+    ? `${band.label} 구간 소득증가율이 적용되었습니다. 장래예상소득 = 전년도 소득 × 소득증가율 (100% 미만은 미적용).`+bestTxt
     : (notTarget? &#x27;장래소득 대상아님 — 직전년도·전년도 소득을 모두 입력해야 합니다 (신혼부부·만 34세 미만 제외).&#x27; : age===null? &#x27;생년월일을 입력해 주세요.&#x27; : &#x27;해당 연령대는 소득증가율표 적용 대상이 아닙니다.&#x27;);
 
   const h30 = document.getElementById(&#x27;highlight30&#x27;);
-  const rate30 = band? getRate(band,3) : null;
-  { const rv=document.getElementById(&#x27;rate30Val&#x27;); if(rv){ rv.textContent = (rate30&amp;&amp;rate30&gt;0)? &#x27;×&#x27;+rate30.toFixed(4) : (band? &#x27;없음&#x27; : &#x27;-&#x27;); rv.style.fontSize = (rate30&amp;&amp;rate30&gt;0)? &#x27;15px&#x27; : &#x27;13px&#x27;; } }
+  const raw30 = band? getRate(band,3) : null, rate30 = band? effRate(raw30) : null;
+  { const rv=document.getElementById(&#x27;rate30Val&#x27;); if(rv){ rv.textContent = (rate30&amp;&amp;rate30&gt;0)? &#x27;×&#x27;+rate30.toFixed(4) : (band? (raw30&gt;0? rateLabel(raw30) : &#x27;없음&#x27;) : &#x27;-&#x27;); rv.style.fontSize = (rate30&amp;&amp;rate30&gt;0)? &#x27;15px&#x27; : &#x27;13px&#x27;; rv.style.color = (band &amp;&amp; raw30&gt;0 &amp;&amp; !(rate30&gt;0))? &#x27;#B42318&#x27; : &#x27;&#x27;; } }
   const future30 = (band &amp;&amp; rate30&gt;0) ? income*rate30 : 0;
   if(band &amp;&amp; rate30&gt;0){
     h30.innerHTML = `&lt;div class=&quot;lab&quot;&gt;&lt;b&gt;30년 이상&lt;/b&gt; 약정 장래예상소득&lt;/div&gt;&lt;div class=&quot;val&quot;&gt;${won(future30)}&lt;/div&gt;`;
+  } else if(band &amp;&amp; raw30&gt;0){
+    h30.innerHTML = `&lt;div class=&quot;lab&quot;&gt;&lt;b&gt;30년 이상&lt;/b&gt; 약정 장래예상소득&lt;br&gt;&lt;span style=&quot;color:#B42318; font-size:11px;&quot;&gt;미적용(${(raw30*100).toFixed(2)}%) · 근로소득 ×1&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;val&quot; style=&quot;font-size:17px;&quot;&gt;${won(income)}&lt;/div&gt;`;
   } else if(band &amp;&amp; rate30===0){
     h30.innerHTML = `&lt;div class=&quot;lab&quot;&gt;&lt;b&gt;30년 이상&lt;/b&gt; 약정 장래예상소득&lt;/div&gt;&lt;div class=&quot;val&quot; style=&quot;color:var(--ink-soft); font-size:13px;&quot;&gt;소득증가율없음&lt;/div&gt;`;
   } else {
@@ -11310,8 +11446,13 @@ function renderFuture(push){ /* push===true 일 때만(조회·산출 버튼) DS
   //  - 적용 약정기간 = DSR 탭 대출기간 (10-14년·15-19년·20-29년·30년~), 대출기간 10년 미만이면 미반영
   const termM = +((document.getElementById(&#x27;dsrTerm&#x27;)||{}).value||0);
   const pIdx = termM&gt;=360?3 : termM&gt;=240?2 : termM&gt;=180?1 : termM&gt;=120?0 : -1;
-  const rateT = (band &amp;&amp; pIdx&gt;=0)? getRate(band,pIdx) : 0;
+  const rawT = (band &amp;&amp; pIdx&gt;=0)? getRate(band,pIdx) : 0, rateT = effRate(rawT);
   const futureT = (rateT&gt;0) ? income*rateT : 0;
+  if(band &amp;&amp; pIdx&gt;=0 &amp;&amp; rawT&gt;0 &amp;&amp; !(rateT&gt;0)) noteEl.textContent += &#x27; → &#x27;+PERIODS[pIdx]+&#x27; 약정(대출기간 &#x27;+termM+&#x27;개월) 증가율 &#x27;+(rawT*100).toFixed(2)+&#x27;% — 100% 미만으로 장래예상소득 미적용(DSR엔 현재 증빙소득 그대로).&#x27;;
+  if(band &amp;&amp; pIdx&gt;=0 &amp;&amp; rawT&gt;0 &amp;&amp; !(rateT&gt;0) &amp;&amp; push===true &amp;&amp; income&gt;0){   /* 미적용 → DSR 근로소득(전년도) = 현재 증빙소득(×1) */
+    const wn=document.getElementById(&#x27;dsrWorkNow&#x27;), nv=Math.round(income).toLocaleString(&#x27;ko-KR&#x27;);
+    if(wn &amp;&amp; wn.value!==nv){ try{ localStorage.setItem(&#x27;futurePushedWorkNow&#x27;, nv); }catch(e){} wn.value=nv; wn.dispatchEvent(new Event(&#x27;input&#x27;,{bubbles:true})); }
+  }
   if(futureT&gt;0 &amp;&amp; push===true){
     noteEl.textContent += &#x27; → DSR 근로소득(전년도)에 &#x27;+PERIODS[pIdx]+&#x27; 약정(대출기간 &#x27;+termM+&#x27;개월) 장래예상소득 &#x27;+won(futureT)+&#x27; 반영.&#x27;;
     const workNowEl = document.getElementById(&#x27;dsrWorkNow&#x27;);
@@ -11324,6 +11465,7 @@ function renderFuture(push){ /* push===true 일 때만(조회·산출 버튼) DS
       }
     }
   }
+  try{ renderCouple(); }catch(e){}
 }
 
 function pmtAnnual(loanAmount, monthlyRate, n){
@@ -13853,6 +13995,7 @@ function restoreInputMemory(){
     if(!data || !data.values) return false;
 
     Object.entries(data.values).forEach(([id,value])=&gt;{
+      if(/^f?rate-/.test(id)) return;   /* 26.12.05: 소득증가율표는 항상 계산 기본값(예전 저장값 무시) */
       const el = document.getElementById(id);
       if(el) el.value = value;
     });
@@ -13986,7 +14129,7 @@ function futureImportFromDsr(){
 /* 버튼: [반영] ↔ [복구] 번갈아 동작 */
 function futureToggle(){
   const b=document.getElementById(&#x27;futureApplyBtn&#x27;);
-  const setBtn=mode=&gt;{ if(!b) return; b.dataset.mode=mode; b.textContent = mode===&#x27;restore&#x27; ? &#x27;🔄 장래소득 전년도/직전년도를 DSR탭 소득 복구&#x27; : &#x27;🔄 장래소득 산출값 DSR 전년도 소득 반영&#x27;; b.style.background = mode===&#x27;restore&#x27; ? &#x27;#9A3412&#x27; : &#x27;#123b72&#x27;; };
+  const setBtn=mode=&gt;{ if(!b) return; b.dataset.mode=mode; b.textContent = mode===&#x27;restore&#x27; ? &#x27;🔄 장래소득 전년도/직전년도를 DSR탭 소득 복구&#x27; : &#x27;🔄 30년만기 장래합산소득 산출값 DSR 전년도 소득 반영&#x27;; b.style.background = mode===&#x27;restore&#x27; ? &#x27;#9A3412&#x27; : &#x27;#123b72&#x27;; };
   if(b &amp;&amp; b.dataset.mode===&#x27;restore&#x27;){
     /* 복구: 장래소득 탭의 직전년도·전년도 소득을 DSR 탭 근로소득에 그대로 되돌림 */
     const g=id=&gt;document.getElementById(id), num=el=&gt;Math.round(+String((el&amp;&amp;el.value)||&#x27;&#x27;).replace(/[^\d]/g,&#x27;&#x27;)||0), fmt=n=&gt;n&gt;0? n.toLocaleString(&#x27;ko-KR&#x27;) : &#x27;&#x27;;
@@ -13996,8 +14139,16 @@ function futureToggle(){
     setBtn(&#x27;apply&#x27;); return;
   }
   futureCalcApply();
-  const m=document.getElementById(&#x27;futureApplyMsg&#x27;);
-  if(m &amp;&amp; /^✔/.test(m.textContent)) setBtn(&#x27;restore&#x27;);
+  /* 26.12.05: 30년 약정 기준 부부합산(본인 + 배우자) 장래인정소득 → DSR&amp;DTI 전년도 근로소득 */
+  const c=coupleCalc(), v=Math.round(c.me.rows[3].amt + (c.hasSp? c.sp.rows[3].amt : 0));
+  const m=document.getElementById(&#x27;futureApplyMsg&#x27;), wn=document.getElementById(&#x27;dsrWorkNow&#x27;);
+  if(v&gt;0 &amp;&amp; wn){
+    const nv=v.toLocaleString(&#x27;ko-KR&#x27;);
+    try{ localStorage.setItem(&#x27;futurePushedWorkNow&#x27;, nv); }catch(e){}
+    wn.value=nv; wn.dispatchEvent(new Event(&#x27;input&#x27;,{bubbles:true})); wn.dispatchEvent(new Event(&#x27;change&#x27;,{bubbles:true}));
+    if(m){ m.style.color=&#x27;#1B7F4B&#x27;; m.textContent=&#x27;✔ 30년만기 &#x27;+(c.hasSp?&#x27;부부합산&#x27;:&#x27;본인&#x27;)+&#x27; 장래인정소득 &#x27;+nv+&#x27;원 → DSR 전년도 근로소득 반영 (본인 &#x27;+c.me.rows[3].tag+(c.hasSp?&#x27; · 배우자 &#x27;+c.sp.rows[3].tag:&#x27;&#x27;)+&#x27;)&#x27;; }
+    setBtn(&#x27;restore&#x27;);
+  } else if(m &amp;&amp; /^✔/.test(m.textContent)) setBtn(&#x27;restore&#x27;);
 }
 function futureCalcApply(){
   /* 장래소득 탭에 입력한 직전년도 소득 → DSR 탭 근로소득(직전년도)에 반영 (비어 있으면 DSR 값을 가져옴) */
@@ -14020,7 +14171,7 @@ function futureCalcApply(){
       else if(!num(&#x27;income&#x27;)) why=&#x27;전년도 소득 미입력&#x27;;
       else if(!band) why=&#x27;만 &#x27;+age+&#x27;세 — 소득증가율표 적용 연령(20~44세) 아님&#x27;;
       else if(pIdx&lt;0) why=&#x27;DSR 대출기간 &#x27;+termM+&#x27;개월 — 10년(120개월) 미만&#x27;;
-      else { noRate=&#x27;장래소득 &#x27;+band.lo+&#x27;세~&#x27;+band.hi+&#x27;세는 대출기간 &#x27;+(pIdx===3?&#x27;30년&#x27;:PERIODS[pIdx])+&#x27; &quot;소득증가율없음&quot;&#x27;; }
+      else { const rr=getRate(band,pIdx); noRate = rr&gt;0 ? (&#x27;장래소득 &#x27;+band.lo+&#x27;세~&#x27;+band.hi+&#x27;세 · 대출기간 &#x27;+PERIODS[pIdx]+&#x27; 증가율 &#x27;+(rr*100).toFixed(2)+&#x27;% → 100% 미만 미적용 (장래예상소득 = 근로소득 × 1, DSR에 현재 증빙소득 반영)&#x27;) : (&#x27;장래소득 &#x27;+band.lo+&#x27;세~&#x27;+band.hi+&#x27;세는 대출기간 &#x27;+(pIdx===3?&#x27;30년&#x27;:PERIODS[pIdx])+&#x27; &quot;소득증가율없음&quot;&#x27;); }
     }
     if(noRate){ m.style.color=&#x27;#B45309&#x27;; m.textContent=&#x27;ℹ &#x27;+noRate; }
     else m.textContent = ok ? &#x27;✔ 산출 완료 — DSR 근로소득(전년도)에 장래소득을 반영했습니다.&#x27; : (/^장래소득 대상아님/.test(why) ? &#x27;✖ &#x27;+why+&#x27;. DSR 전년도 장래소득 미반영.&#x27; : &#x27;✖ 장래소득 산출 불가 — &#x27;+why+&#x27;. DSR 값은 그대로 둡니다.&#x27;); }
@@ -15494,6 +15645,10 @@ window.addEventListener(&#x27;message&#x27;,function(e){ var d=e.data; if(!d||d.
   if(document.readyState===&#x27;loading&#x27;) document.addEventListener(&#x27;DOMContentLoaded&#x27;,go); else go();
 })();
 &lt;/script&gt;
+&lt;style&gt;/* 26.12.05: 소득증가율표 5개 기간 — 휴대폰 폭 맞춤 */
+#matrixTable{table-layout:fixed; width:100%;} #matrixTable th{font-size:10px; white-space:nowrap; padding:4px 1px;} #matrixTable th:first-child, #matrixTable td.rowlab{width:13%; white-space:nowrap; font-size:9.5px; letter-spacing:-.4px; padding:2px 1px;}
+#matrixTable td{padding:3px 1px;} #matrixTable .rate-input{font-size:11px !important; width:100% !important; min-width:0 !important; padding:2px 0 !important; text-align:center; box-sizing:border-box;} #matrixTable .rate-cap{font-size:9px !important; letter-spacing:-.5px !important;}
+&lt;/style&gt;
 &lt;/body&gt;
 
 
@@ -28208,6 +28363,1131 @@ function openDsrFromJeonse(){
      중도상환수수료 계산기 (별도 문서를 iframe으로 포함)
      ============================================================ -->
 <div id="prepayFeeApp" class="app-view" style="padding:10px; background:#FFFFFF;">
+  <!-- 26.12.05: 기타계산기 — 중도상환수수료 · 금리우대 변경일 · 상품별 승인 유효기간 -->
+  <div id="etcSubTabs" style="display:flex; gap:6px; margin:0 0 8px;">
+    <button type="button" data-etc="0" onclick="etcTab(0)">중도상환수수료</button>
+    <button type="button" data-etc="1" onclick="etcTab(1)">금리우대 변경일</button>
+    <button type="button" data-etc="2" onclick="etcTab(2)">상품별 승인 유효기간</button>
+  </div>
+  <style>#etcSubTabs button{flex:1 1 auto; min-width:0; font:inherit; font-size:11.5px; font-weight:800; letter-spacing:-.5px; padding:8px 3px; border:1px solid #EDB98A; border-radius:9px; background:#FEF6EE; color:#A44D05; cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;} #etcSubTabs button.on{background:#A44D05; color:#fff; border-color:#A44D05;}</style>
+  <iframe data-etcpane="1" title="금리우대 변경일 계산기" style="display:none; width:100%; border:none; height:calc(100vh - 110px); min-height:900px;" scrolling="yes" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;ko&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;title&gt;금리우대 변경기산점 계산기 | 가계대출 금리우대 추가약정서 기준&lt;/title&gt;
+&lt;style&gt;
+  :root{
+    --navy:#0d2d6b;
+    --blue:#1d4ed8;
+    --blue-soft:#eaf0ff;
+    --ink:#121a2b;
+    --muted:#5c6980;
+    --line:#e2e8f3;
+    --bg:#f4f6fb;
+    --green:#0f7a5a;
+    --green-soft:#e6f6f0;
+    --amber:#8a5a00;
+    --amber-soft:#fff5df;
+    --white:#fff;
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:
+      radial-gradient(1100px 380px at 12% -10%, #e6edfb 0%, rgba(230,237,251,0) 60%),
+      var(--bg);
+    color:var(--ink);
+    font-family:&quot;Pretendard&quot;,&quot;Apple SD Gothic Neo&quot;,&quot;Malgun Gothic&quot;,&quot;맑은 고딕&quot;,system-ui,-apple-system,&quot;Segoe UI&quot;,sans-serif;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1020px;margin:0 auto;padding:36px 20px 70px}
+  header .eyebrow{
+    display:inline-flex;align-items:center;gap:7px;
+    font-size:12.5px;font-weight:700;letter-spacing:.02em;color:var(--blue);
+    background:var(--white);border:1px solid #d7e3ff;border-radius:999px;padding:5px 12px;
+  }
+  header .eyebrow::before{content:&quot;&quot;;width:6px;height:6px;border-radius:50%;background:var(--blue)}
+  h1{font-size:30px;line-height:1.28;letter-spacing:-.02em;margin:14px 0 8px;color:var(--navy)}
+  .lead{margin:0;color:var(--muted);font-size:12px;line-height:1.4;max-width:720px;letter-spacing:-.3px}
+  .lead b{color:#243b6b;font-weight:700}
+
+  .card{
+    background:var(--white);border:1px solid var(--line);border-radius:var(--radius);
+    padding:22px 22px 20px;margin-top:18px;
+    box-shadow:0 1px 2px rgba(16,32,64,.04),0 10px 26px -18px rgba(16,32,64,.24);
+  }
+  .card h2{font-size:15px;margin:0 0 14px;color:var(--navy);letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+  .card h2 .n{
+    width:22px;height:22px;border-radius:7px;background:var(--blue-soft);color:var(--blue);
+    font-size:12px;display:inline-flex;align-items:center;justify-content:center;font-weight:800;
+  }
+
+  .field{margin-bottom:16px}
+  .field:last-child{margin-bottom:0}
+  .label{display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:7px;letter-spacing:.01em}
+
+  input[type=date]{
+    width:100%;max-width:260px;font:inherit;font-size:15.5px;font-weight:600;color:var(--ink);
+    padding:11px 13px;border:1px solid #d5deee;border-radius:11px;background:#fbfcff;
+    transition:.15s border-color,.15s box-shadow;
+  }
+  input[type=date]:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(29,78,216,.13);background:#fff}
+
+  .seg{display:flex;flex-wrap:wrap;gap:8px}
+  .seg button{
+    font:inherit;font-size:13.5px;font-weight:600;color:#33415c;background:#f8fafd;
+    border:1px solid #dbe3f0;border-radius:10px;padding:9px 14px;cursor:pointer;transition:.14s;
+  }
+  .seg button:hover{border-color:#b9c8e4;background:#fff}
+  .seg button.on{
+    background:var(--navy);border-color:var(--navy);color:#fff;
+    box-shadow:0 6px 14px -8px rgba(13,45,107,.7);
+  }
+  .seg button:disabled{opacity:.4;cursor:not-allowed}
+  .hint{font-size:12px;color:#8b96ab;margin-top:6px}
+  #hintProduct,#hintType{display:none}   /* 26.12.05: 상품 구분·대출 형태 설명 문구 삭제 */
+
+  .quick{display:flex;gap:5px;margin-top:10px;flex-wrap:nowrap}
+  .quick button{
+    font:inherit;font-size:11.5px;font-weight:600;color:var(--blue);background:var(--blue-soft);
+    border:1px solid #d6e2ff;border-radius:8px;padding:6px 6px;cursor:pointer;
+    flex:1 1 auto;min-width:0;white-space:nowrap;letter-spacing:-.4px;
+  }
+  .quick button:hover{background:#dde8ff}
+
+  /* ==== result ==== */
+  .result{padding:0;overflow:hidden}
+  .res-top{
+    background:linear-gradient(135deg,#0d2d6b 0%,#1c3f8f 52%,#2050b0 100%);
+    color:#fff;padding:24px 24px 22px;position:relative;
+  }
+  .res-top::after{
+    content:&quot;&quot;;position:absolute;right:-60px;top:-70px;width:230px;height:230px;border-radius:50%;
+    background:radial-gradient(circle,rgba(255,255,255,.14),rgba(255,255,255,0) 65%);
+  }
+  .res-tag{font-size:12px;font-weight:700;letter-spacing:.06em;color:#b9cdf7;text-transform:uppercase}
+  .res-main{font-size:31px;font-weight:800;letter-spacing:-.02em;margin:6px 0 2px;line-height:1.22}
+  .res-main small{font-size:15px;font-weight:600;color:#c8d8fb;margin-left:8px;letter-spacing:0}
+  .res-sub{font-size:13.5px;color:#c9d8f8}
+  .res-body{padding:18px 22px 22px}
+
+  .kv{display:grid;grid-template-columns:132px 1fr;gap:0;border-top:1px solid var(--line)}
+  .kv &gt; div{padding:12px 2px;border-bottom:1px solid var(--line);font-size:14px}
+  .kv .k{color:var(--muted);font-size:13px;font-weight:700}
+  .kv .v{font-weight:600;color:#1a2540}
+  .kv .v span.em{color:var(--blue);font-weight:800}
+  .kv .v .sub{display:block;font-weight:500;font-size:12.5px;color:#7b879c;margin-top:2px}
+
+  .timeline{display:flex;align-items:stretch;gap:8px;margin:18px 0 4px;flex-wrap:wrap}
+  .tl{
+    flex:1 1 150px;border:1px solid var(--line);border-radius:12px;padding:11px 13px;background:#fafbfe;
+  }
+  .tl .t{font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.02em}
+  .tl .d{font-size:14px;font-weight:800;color:#1a2540;margin-top:2px;letter-spacing:-.01em}
+  .tl .s{font-size:11.5px;color:#8792a8;margin-top:1px}
+  .tl.hl{background:#eef3ff;border-color:#cfdcff}
+  .tl.hl .d{color:var(--blue)}
+  .tl.warm{background:var(--amber-soft);border-color:#f0dcae}
+  .tl.warm .d{color:var(--amber)}
+  .arr{align-self:center;color:#b7c3d8;font-size:15px;font-weight:700;padding:0 1px}
+
+  table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13.5px}
+  thead th{
+    background:#f2f5fb;color:#3c4b67;font-size:12px;font-weight:800;letter-spacing:.01em;
+    text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap;
+  }
+  tbody td{padding:10px;border-bottom:1px solid #eef2f9;vertical-align:top}
+  tbody tr:first-child td{background:#f7faff;font-weight:700}
+  tbody tr:first-child td:first-child{color:var(--blue)}
+  td .mono{font-variant-numeric:tabular-nums;letter-spacing:-.01em;font-weight:600}
+  .badge{
+    display:inline-block;font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px;
+    background:var(--blue-soft);color:var(--blue);vertical-align:1px;margin-left:6px;
+  }
+  .badge.g{background:var(--green-soft);color:var(--green)}
+
+  .warn{
+    display:flex;gap:9px;margin-top:14px;padding:11px 13px;border-radius:11px;
+    background:var(--amber-soft);border:1px solid #f2e0b6;color:#7a5100;font-size:12.5px;line-height:1.55;
+  }
+  .warn b{color:#5f3e00}
+  .warn .ic{font-weight:800}
+  .note{font-size:12.5px;color:#7b879c;margin:14px 0 0;padding-left:0;list-style:none}
+  .note li{position:relative;padding-left:12px;margin-bottom:5px}
+  .note li::before{content:&quot;&quot;;position:absolute;left:0;top:9px;width:4px;height:4px;border-radius:50%;background:#b8c4d8}
+
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .mini{border:1px solid var(--line);border-radius:12px;padding:13px 14px;background:#fbfcff}
+  .mini h3{font-size:12.5px;margin:0 0 8px;color:var(--navy)}
+  .mini p{margin:0;font-size:12.5px;color:#4d5a72;line-height:1.65}
+  .mini code{
+    background:#eef2fa;border-radius:5px;padding:1px 5px;font-size:11.5px;color:#2b3f6e;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+
+  .ref table{font-size:12.5px}
+  .ref thead th{font-size:11.5px}
+  .ref td{padding:8px 9px}
+
+  footer{margin-top:26px;font-size:11.5px;color:#93a0b6;line-height:1.7}
+  footer b{color:#6d7b93}
+
+  /* ==== 최종 금리우대율 ==== */
+  .notice{
+    display:flex;gap:9px;padding:12px 14px;border-radius:11px;font-size:12.5px;line-height:1.6;
+    background:#f6f8fd;border:1px solid #e0e8f6;color:#4a5872;margin-bottom:16px;
+  }
+  .notice b{color:#1c2f57}
+  .notice.amber{background:var(--amber-soft);border-color:#f2e0b6;color:#7a5100}
+  .notice.amber b{color:#5f3e00}
+  .rate-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:14px}
+  .unit-row{display:flex;align-items:center;gap:8px}
+  .num-in{
+    width:100%;max-width:190px;font:inherit;font-size:15px;font-weight:700;color:var(--ink);
+    padding:10px 12px;border:1px solid #d5deee;border-radius:10px;background:#fbfcff;
+  }
+  .num-in:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(29,78,216,.13);background:#fff}
+  .unit-row .u{font-size:12.5px;font-weight:700;color:#8792a8}
+  .rin{display:inline-flex;align-items:center;gap:6px}
+  .rin input{
+    width:94px;font:inherit;font-size:14px;font-weight:700;text-align:right;color:var(--ink);
+    padding:8px 10px;border:1px solid #d5deee;border-radius:9px;background:#fbfcff;
+  }
+  .rin input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(29,78,216,.13);background:#fff}
+  .rin span{font-size:11.5px;font-weight:800;color:#8792a8}
+  table.rate-table td{vertical-align:middle}
+  .rate-table .nm b{display:block;font-size:13.5px;color:#1a2540}
+  .rate-table .nm .cd{display:block;font-size:11.5px;color:#8792a8;line-height:1.45;margin-top:1px}
+  .rate-table .st .pill{
+    display:inline-block;font-size:11px;font-weight:700;color:#33415c;background:#eef2fa;
+    border-radius:6px;padding:3px 7px;white-space:nowrap;
+  }
+  .chk{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:#4a5872;cursor:pointer}
+  .chk input{width:16px;height:16px;accent-color:#1d4ed8;cursor:pointer}
+  .chk input:checked + span{color:var(--blue)}
+  .rate-out{margin-top:18px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+  .ro-top{
+    display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;
+    padding:20px 22px;background:linear-gradient(135deg,#0b3b2e 0%,#0f5a44 55%,#12735a 100%);color:#fff;
+  }
+  .ro-lab{font-size:12px;font-weight:700;letter-spacing:.04em;color:#9fd9c6}
+  .ro-big{font-size:38px;font-weight:800;letter-spacing:-.02em;line-height:1.12;margin-top:2px}
+  .ro-big span{font-size:19px;font-weight:700;margin-left:3px;color:#c9ecdf}
+  .ro-big .ph{color:#7fb9a5}
+  .ro-sub{font-size:12.5px;color:#bde3d5;margin-top:3px}
+  .ro-side{min-width:216px}
+  .ro-line{display:flex;justify-content:space-between;gap:14px;font-size:12.5px;padding:3px 0;color:#c8e8dc}
+  .ro-line b{color:#fff;font-weight:800;font-variant-numeric:tabular-nums}
+  .ro-line b.cut{color:#ffd9a8}
+  .ro-line b.hi{font-size:14px}
+  .ro-chips{display:flex;flex-wrap:wrap;gap:7px;padding:14px 18px;background:#fbfcff}
+  .chip{
+    font-size:12px;font-weight:600;color:#2b3f6e;background:#eaf0ff;
+    border:1px solid #d6e2ff;border-radius:999px;padding:4px 10px;
+  }
+  .chip b{font-weight:800;margin-right:5px}
+  .ro-chips .empty{font-size:12px;color:#93a0b6}
+  .ro-foot{padding:0 18px 16px;background:#fbfcff}
+  .ro-foot .warn{margin-top:0}
+  .rate-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+  .rate-tools button{
+    font:inherit;font-size:12.5px;font-weight:700;color:#33415c;background:#f8fafd;
+    border:1px solid #dbe3f0;border-radius:9px;padding:8px 13px;cursor:pointer;transition:.14s;
+  }
+  .rate-tools button:hover{border-color:#b9c8e4;background:#fff}
+  .rate-tools button.primary{background:var(--navy);border-color:var(--navy);color:#fff}
+  .rate-tools button.primary:hover{background:#123a80}
+
+  @media (max-width:720px){
+    .wrap{padding:22px 14px 50px}
+    h1{font-size:23px}
+    .res-main{font-size:24px}
+    .kv{grid-template-columns:1fr}
+    .kv .k{padding-bottom:0;border-bottom:none}
+    .kv .v{padding-top:2px}
+    .cols{grid-template-columns:1fr}
+    .arr{display:none}
+    .timeline .tl{flex:1 1 100%}
+    table{font-size:12.5px}
+    thead th,tbody td{padding:8px 7px}
+    .rate-grid{grid-template-columns:1fr}
+    .ro-top{padding:16px 16px}
+    .ro-big{font-size:30px}
+    .ro-side{min-width:100%}
+    .rin input{width:84px}
+  }
+  @media print{
+    body{background:#fff}
+    .card{box-shadow:none;border-color:#ccc}
+    .quick,.seg{display:none}
+  }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div class=&quot;wrap&quot;&gt;
+
+  &lt;header&gt;
+    &lt;span class=&quot;eyebrow&quot;&gt;가계대출 금리우대 추가약정서 세부설명서 기준&lt;/span&gt;
+    &lt;h1&gt;금리우대 변경기산점 계산기&lt;/h1&gt;
+    &lt;p class=&quot;lead&quot;&gt;대출실행일과 상품·금리우대 항목을 선택하면, 유예기간 종료 후 &lt;b&gt;최초 금리우대 변경 적용일(변경기산점)&lt;/b&gt;과 그 기준이 되는 &lt;b&gt;점검 대상 기간(실적 산정기간)&lt;/b&gt;을 자동으로 계산합니다.&lt;/p&gt;
+  &lt;/header&gt;
+
+  &lt;section class=&quot;card&quot;&gt;
+    &lt;h2&gt;&lt;span class=&quot;n&quot;&gt;1&lt;/span&gt;대출 조건 입력&lt;/h2&gt;
+
+    &lt;div class=&quot;field&quot;&gt;
+      &lt;label class=&quot;label&quot; for=&quot;execDate&quot;&gt;대출실행일&lt;/label&gt;
+      &lt;input type=&quot;date&quot; id=&quot;execDate&quot;&gt;
+      &lt;div class=&quot;quick&quot;&gt;
+        &lt;button type=&quot;button&quot; data-quick=&quot;today&quot;&gt;오늘&lt;/button&gt;
+        &lt;button type=&quot;button&quot; data-quick=&quot;11&quot;&gt;11일 실행 예시&lt;/button&gt;
+        &lt;button type=&quot;button&quot; data-quick=&quot;12&quot;&gt;12일 실행 예시&lt;/button&gt;
+        &lt;button type=&quot;button&quot; data-quick=&quot;end&quot;&gt;말일 실행&lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;div class=&quot;field&quot; style=&quot;display:none&quot;&gt;
+      &lt;span class=&quot;label&quot;&gt;상품 구분&lt;/span&gt;
+      &lt;div class=&quot;seg&quot; id=&quot;segProduct&quot;&gt;
+        &lt;button type=&quot;button&quot; data-v=&quot;realestate&quot; class=&quot;on&quot;&gt;부동산금융상품&lt;/button&gt;
+        &lt;button type=&quot;button&quot; data-v=&quot;credit&quot;&gt;가계신용대출상품&lt;/button&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;hint&quot; id=&quot;hintProduct&quot;&gt;주택담보대출 등 — 일반 항목 유예 4개월 / 제휴카드 항목 유예 3개월&lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;div class=&quot;field&quot; style=&quot;display:none&quot;&gt;
+      &lt;span class=&quot;label&quot;&gt;대출 형태&lt;/span&gt;
+      &lt;div class=&quot;seg&quot; id=&quot;segType&quot;&gt;
+        &lt;button type=&quot;button&quot; data-v=&quot;limit&quot;&gt;한도대출 (마이너스통장)&lt;/button&gt;
+        &lt;button type=&quot;button&quot; data-v=&quot;installment&quot; class=&quot;on&quot;&gt;건별대출&lt;/button&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;hint&quot; id=&quot;hintType&quot;&gt;변경 적용일 = 매월 &lt;b&gt;결산일(3번째 토요일)의 다음날&lt;/b&gt; · 실행일 무관&lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;div class=&quot;field&quot;&gt;
+      &lt;span class=&quot;label&quot;&gt;금리우대 항목&lt;/span&gt;
+      &lt;div class=&quot;seg&quot; id=&quot;segItem&quot;&gt;&lt;/div&gt;
+      &lt;div class=&quot;hint&quot; id=&quot;hintItem&quot;&gt;&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/section&gt;
+
+  &lt;section class=&quot;card result&quot; id=&quot;resultCard&quot;&gt;
+    &lt;div class=&quot;res-top&quot;&gt;
+      &lt;div class=&quot;res-tag&quot;&gt;최초 변경 적용일&lt;/div&gt;
+      &lt;div class=&quot;res-main&quot; id=&quot;firstChange&quot;&gt;—&lt;small id=&quot;firstChangeWd&quot;&gt;&lt;/small&gt;&lt;/div&gt;
+      &lt;div class=&quot;res-sub&quot; id=&quot;firstChangeSub&quot;&gt;대출실행일을 입력해 주세요.&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;res-body&quot;&gt;
+      &lt;div class=&quot;kv&quot;&gt;
+        &lt;div class=&quot;k&quot;&gt;대출실행일&lt;/div&gt;
+        &lt;div class=&quot;v&quot; id=&quot;vExec&quot;&gt;—&lt;/div&gt;
+        &lt;div class=&quot;k&quot;&gt;유예기간&lt;/div&gt;
+        &lt;div class=&quot;v&quot; id=&quot;vGrace&quot;&gt;—&lt;/div&gt;
+        &lt;div class=&quot;k&quot;&gt;점검 대상 기간&lt;/div&gt;
+        &lt;div class=&quot;v&quot; id=&quot;vCheck&quot;&gt;—&lt;/div&gt;
+        &lt;div class=&quot;k&quot;&gt;적용 산정 기준&lt;/div&gt;
+        &lt;div class=&quot;v&quot; id=&quot;vBase&quot;&gt;—&lt;/div&gt;
+        &lt;div class=&quot;k&quot;&gt;변경 주기&lt;/div&gt;
+        &lt;div class=&quot;v&quot; id=&quot;vRule&quot;&gt;—&lt;/div&gt;
+      &lt;/div&gt;
+
+      &lt;div class=&quot;timeline&quot; id=&quot;timeline&quot; style=&quot;display:none&quot;&gt;&lt;/div&gt;
+
+      &lt;div id=&quot;warnBox&quot;&gt;&lt;/div&gt;
+
+      &lt;h2 style=&quot;margin-top:20px&quot;&gt;&lt;span class=&quot;n&quot;&gt;2&lt;/span&gt;회차별 변경 적용일 · 점검 대상 기간&lt;/h2&gt;
+      &lt;table&gt;
+        &lt;thead&gt;
+          &lt;tr&gt;
+            &lt;th style=&quot;width:78px&quot;&gt;회차&lt;/th&gt;
+            &lt;th style=&quot;width:190px&quot;&gt;변경 적용일 (변경기산점)&lt;/th&gt;
+            &lt;th&gt;점검 대상 기간&lt;/th&gt;
+            &lt;th style=&quot;width:74px&quot;&gt;산정 개월&lt;/th&gt;
+          &lt;/tr&gt;
+        &lt;/thead&gt;
+        &lt;tbody id=&quot;schedBody&quot;&gt;&lt;/tbody&gt;
+      &lt;/table&gt;
+
+      &lt;ul class=&quot;note&quot;&gt;
+        &lt;li&gt;점검 대상 기간 중 &lt;b&gt;실적 충족 월이 있는 경우&lt;/b&gt; 해당 금리우대가 적용됩니다.&lt;/li&gt;
+        &lt;li&gt;한도대출의 결산일은 &lt;b&gt;매월 3번째 토요일&lt;/b&gt;이며, 해당 토요일이 공휴일인 경우 &lt;b&gt;직전 영업일&lt;/b&gt;로 조정됩니다.&lt;/li&gt;
+        &lt;li&gt;건별대출은 &lt;b&gt;실행일이 1~11일이면 전전월 기준&lt;/b&gt;, &lt;b&gt;12일~말일이면 전월 기준&lt;/b&gt;으로 산정합니다.&lt;/li&gt;
+      &lt;/ul&gt;
+    &lt;/div&gt;
+  &lt;/section&gt;
+
+  &lt;section class=&quot;card ref&quot;&gt;
+    &lt;h2&gt;&lt;span class=&quot;n&quot;&gt;3&lt;/span&gt;적용 규정 요약&lt;/h2&gt;
+    &lt;div class=&quot;cols&quot;&gt;
+      &lt;div class=&quot;mini&quot;&gt;
+        &lt;h3&gt;부동산금융상품&lt;/h3&gt;
+        &lt;p&gt;
+          일반 항목 : 3개월 단위 월별 실적 산정 · 유예 &lt;b&gt;4개월&lt;/b&gt;&lt;br&gt;
+          제휴카드 항목 : 1개월 단위 산정 · 유예 &lt;b&gt;3개월&lt;/b&gt;&lt;br&gt;
+          변경 주기 : 1개월 단위
+        &lt;/p&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;mini&quot;&gt;
+        &lt;h3&gt;가계신용대출상품&lt;/h3&gt;
+        &lt;p&gt;
+          일반 항목 : 1개월 단위 산정 · 유예 &lt;b&gt;3개월&lt;/b&gt;&lt;br&gt;
+          급여·연금이체 항목 : 2개월 단위 산정 · 유예 &lt;b&gt;3개월&lt;/b&gt;&lt;br&gt;
+          변경 주기 : 1개월 단위
+        &lt;/p&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;table style=&quot;margin-top:16px&quot;&gt;
+      &lt;thead&gt;
+        &lt;tr&gt;&lt;th style=&quot;width:150px&quot;&gt;구분&lt;/th&gt;&lt;th&gt;변경 적용일(변경기산점)&lt;/th&gt;&lt;th style=&quot;width:150px&quot;&gt;산정 기준월&lt;/th&gt;&lt;/tr&gt;
+      &lt;/thead&gt;
+      &lt;tbody&gt;
+        &lt;tr&gt;&lt;td&gt;한도대출&lt;/td&gt;&lt;td&gt;매월 결산일(3번째 토요일)의 다음날&lt;/td&gt;&lt;td&gt;전월&lt;/td&gt;&lt;/tr&gt;
+        &lt;tr&gt;&lt;td&gt;건별대출 · 실행일 1~11일&lt;/td&gt;&lt;td&gt;매월 대출 실행 해당일&lt;/td&gt;&lt;td&gt;전전월&lt;/td&gt;&lt;/tr&gt;
+        &lt;tr&gt;&lt;td&gt;건별대출 · 실행일 12~말일&lt;/td&gt;&lt;td&gt;매월 대출 실행 해당일&lt;/td&gt;&lt;td&gt;전월&lt;/td&gt;&lt;/tr&gt;
+      &lt;/tbody&gt;
+    &lt;/table&gt;
+    &lt;p class=&quot;hint&quot; style=&quot;margin-top:10px&quot;&gt;예) 부동산금융상품·건별대출·일반 항목, 4월 12일 실행 → 유예 4개월(8월 11일까지) → 최초 변경 적용일 &lt;code&gt;8월 12일&lt;/code&gt;, 점검 대상 기간 &lt;code&gt;5월 1일~7월 31일&lt;/code&gt;&lt;/p&gt;
+  &lt;/section&gt;
+
+  &lt;section class=&quot;card&quot; id=&quot;rateSection&quot;&gt;
+    &lt;h2&gt;&lt;span class=&quot;n&quot;&gt;4&lt;/span&gt;최종 금리우대율 산출&lt;span class=&quot;badge&quot; style=&quot;background:#fff5df;color:#8a5a00&quot;&gt;우대율·상한은 설명서 미기재&lt;/span&gt;&lt;/h2&gt;
+
+    &lt;div class=&quot;notice amber&quot;&gt;
+      &lt;span&gt;&lt;b&gt;세부설명서에는 항목별 우대율(%p)과 합산 상한이 적혀 있지 않습니다.&lt;/b&gt;
+      이 문서는 항목별 &lt;b&gt;인정 조건&lt;/b&gt;과 &lt;b&gt;변경 시기&lt;/b&gt;만 규정하므로, 우대율과 최고 우대한도는
+      약정서·상품설명서·금리표의 값을 직접 입력해야 계산됩니다. 아래 표의 조건 문구는 설명서 3페이지 원문을 그대로 옮긴 것입니다.&lt;/span&gt;
+    &lt;/div&gt;
+
+    &lt;div class=&quot;rate-grid&quot;&gt;
+      &lt;div&gt;
+        &lt;label class=&quot;label&quot; for=&quot;baseRate&quot;&gt;기준금리 (가산금리 포함, 연)&lt;/label&gt;
+        &lt;span class=&quot;unit-row&quot;&gt;&lt;input class=&quot;num-in&quot; type=&quot;number&quot; id=&quot;baseRate&quot; step=&quot;0.001&quot; min=&quot;0&quot; inputmode=&quot;decimal&quot; placeholder=&quot;예: 4.200&quot;&gt;&lt;span class=&quot;u&quot;&gt;%&lt;/span&gt;&lt;/span&gt;
+      &lt;/div&gt;
+      &lt;div&gt;
+        &lt;label class=&quot;label&quot; for=&quot;capRate&quot;&gt;합산 우대 상한 (최고 우대한도)&lt;/label&gt;
+        &lt;span class=&quot;unit-row&quot;&gt;&lt;input class=&quot;num-in&quot; type=&quot;number&quot; id=&quot;capRate&quot; step=&quot;0.01&quot; min=&quot;0&quot; inputmode=&quot;decimal&quot; placeholder=&quot;미입력 시 상한 없음&quot;&gt;&lt;span class=&quot;u&quot;&gt;%p&lt;/span&gt;&lt;/span&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;table class=&quot;rate-table&quot;&gt;
+      &lt;thead&gt;
+        &lt;tr&gt;
+          &lt;th&gt;금리우대 항목 · 인정 조건&lt;/th&gt;
+          &lt;th style=&quot;width:132px&quot;&gt;현재 산정 기준&lt;/th&gt;
+          &lt;th style=&quot;width:120px&quot;&gt;우대율&lt;/th&gt;
+          &lt;th style=&quot;width:76px&quot;&gt;충족&lt;/th&gt;
+        &lt;/tr&gt;
+      &lt;/thead&gt;
+      &lt;tbody id=&quot;rateBody&quot;&gt;&lt;/tbody&gt;
+    &lt;/table&gt;
+
+    &lt;div class=&quot;rate-out&quot; id=&quot;rateResult&quot;&gt;&lt;/div&gt;
+
+    &lt;div class=&quot;rate-tools&quot;&gt;
+      &lt;button type=&quot;button&quot; class=&quot;primary&quot; id=&quot;btnCopy&quot;&gt;결과 요약 복사&lt;/button&gt;
+      &lt;button type=&quot;button&quot; id=&quot;btnExample&quot;&gt;예시값 채우기 (임의)&lt;/button&gt;
+      &lt;button type=&quot;button&quot; id=&quot;btnReset&quot;&gt;초기화&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;p class=&quot;hint&quot; style=&quot;margin-top:8px&quot;&gt;‘예시값 채우기’는 계산 방법을 보여주기 위한 &lt;b&gt;임의 숫자&lt;/b&gt;입니다. 실제 우대율이 아닙니다.&lt;/p&gt;
+  &lt;/section&gt;
+
+  &lt;footer&gt;
+    &lt;b&gt;참고&lt;/b&gt; · 본 계산기는 「가계대출 금리우대 추가약정서 세부설명서」의 변경 주기·유예기간·실적 산정 기준을 그대로 구현한 참고용 도구입니다.
+    공휴일은 2025~2027년 공휴일만 반영되어 있으며, 그 밖의 연도는 토·일요일만 반영하므로 실제 결산일과 차이가 있을 수 있습니다.
+    최종 적용 금리·기산점은 은행 내규 및 전산 처리 결과에 따르며, 실제 계약에는 「은행여신거래기본약관(가계용)」·「대출거래약정서(가계용)」·「가계대출 금리우대 추가약정서」가 적용됩니다.
+  &lt;/footer&gt;
+&lt;/div&gt;
+
+&lt;script id=&quot;gicore&quot;&gt;
+var GICalc = (function () {
+  &#x27;use strict&#x27;;
+
+  var HOLIDAYS = {
+    &#x27;2025-01-01&#x27;: &#x27;신정&#x27;, &#x27;2025-01-27&#x27;: &#x27;설연휴(임시공휴일)&#x27;, &#x27;2025-01-28&#x27;: &#x27;설연휴&#x27;,
+    &#x27;2025-01-29&#x27;: &#x27;설날&#x27;, &#x27;2025-01-30&#x27;: &#x27;설연휴&#x27;, &#x27;2025-03-01&#x27;: &#x27;삼일절&#x27;,
+    &#x27;2025-03-03&#x27;: &#x27;삼일절 대체&#x27;, &#x27;2025-05-05&#x27;: &#x27;어린이날·부처님오신날&#x27;, &#x27;2025-05-06&#x27;: &#x27;대체공휴일&#x27;,
+    &#x27;2025-06-03&#x27;: &#x27;대통령선거일&#x27;, &#x27;2025-06-06&#x27;: &#x27;현충일&#x27;, &#x27;2025-08-15&#x27;: &#x27;광복절&#x27;,
+    &#x27;2025-10-03&#x27;: &#x27;개천절&#x27;, &#x27;2025-10-05&#x27;: &#x27;추석연휴&#x27;, &#x27;2025-10-06&#x27;: &#x27;추석&#x27;,
+    &#x27;2025-10-07&#x27;: &#x27;추석연휴&#x27;, &#x27;2025-10-08&#x27;: &#x27;대체공휴일&#x27;, &#x27;2025-10-09&#x27;: &#x27;한글날&#x27;,
+    &#x27;2025-12-25&#x27;: &#x27;성탄절&#x27;,
+    &#x27;2026-01-01&#x27;: &#x27;신정&#x27;, &#x27;2026-02-16&#x27;: &#x27;설연휴&#x27;, &#x27;2026-02-17&#x27;: &#x27;설날&#x27;,
+    &#x27;2026-02-18&#x27;: &#x27;설연휴&#x27;, &#x27;2026-03-01&#x27;: &#x27;삼일절&#x27;, &#x27;2026-03-02&#x27;: &#x27;삼일절 대체&#x27;,
+    &#x27;2026-05-05&#x27;: &#x27;어린이날&#x27;, &#x27;2026-05-24&#x27;: &#x27;부처님오신날&#x27;, &#x27;2026-05-25&#x27;: &#x27;대체공휴일&#x27;,
+    &#x27;2026-06-06&#x27;: &#x27;현충일&#x27;, &#x27;2026-08-15&#x27;: &#x27;광복절&#x27;, &#x27;2026-08-17&#x27;: &#x27;광복절 대체&#x27;,
+    &#x27;2026-09-24&#x27;: &#x27;추석연휴&#x27;, &#x27;2026-09-25&#x27;: &#x27;추석&#x27;, &#x27;2026-09-26&#x27;: &#x27;추석연휴&#x27;,
+    &#x27;2026-09-28&#x27;: &#x27;대체공휴일&#x27;, &#x27;2026-10-03&#x27;: &#x27;개천절&#x27;, &#x27;2026-10-05&#x27;: &#x27;개천절 대체&#x27;,
+    &#x27;2026-10-09&#x27;: &#x27;한글날&#x27;, &#x27;2026-12-25&#x27;: &#x27;성탄절&#x27;,
+    /* 26.12.05: 2027년 공휴일 추가 */
+    &#x27;2027-01-01&#x27;: &#x27;공휴일&#x27;, &#x27;2027-02-06&#x27;: &#x27;공휴일&#x27;, &#x27;2027-02-07&#x27;: &#x27;공휴일&#x27;, &#x27;2027-02-08&#x27;: &#x27;공휴일&#x27;, &#x27;2027-02-09&#x27;: &#x27;공휴일&#x27;, &#x27;2027-03-01&#x27;: &#x27;공휴일&#x27;, &#x27;2027-05-01&#x27;: &#x27;공휴일&#x27;, &#x27;2027-05-03&#x27;: &#x27;공휴일&#x27;, &#x27;2027-05-05&#x27;: &#x27;공휴일&#x27;, &#x27;2027-05-13&#x27;: &#x27;공휴일&#x27;, &#x27;2027-06-06&#x27;: &#x27;공휴일&#x27;, &#x27;2027-07-17&#x27;: &#x27;공휴일&#x27;, &#x27;2027-07-19&#x27;: &#x27;공휴일&#x27;, &#x27;2027-08-15&#x27;: &#x27;공휴일&#x27;, &#x27;2027-08-16&#x27;: &#x27;공휴일&#x27;, &#x27;2027-09-14&#x27;: &#x27;공휴일&#x27;, &#x27;2027-09-15&#x27;: &#x27;공휴일&#x27;, &#x27;2027-09-16&#x27;: &#x27;공휴일&#x27;, &#x27;2027-10-03&#x27;: &#x27;공휴일&#x27;, &#x27;2027-10-04&#x27;: &#x27;공휴일&#x27;, &#x27;2027-10-09&#x27;: &#x27;공휴일&#x27;, &#x27;2027-10-11&#x27;: &#x27;공휴일&#x27;, &#x27;2027-12-25&#x27;: &#x27;공휴일&#x27;, &#x27;2027-12-27&#x27;: &#x27;공휴일&#x27;
+  };
+
+  var HOLIDAY_FROM = 2025, HOLIDAY_TO = 2027;
+
+  function pad2(n) { return (n &lt; 10 ? &#x27;0&#x27; : &#x27;&#x27;) + n; }
+  function fmt(d) { return d.getFullYear() + &#x27;-&#x27; + pad2(d.getMonth() + 1) + &#x27;-&#x27; + pad2(d.getDate()); }
+  function parse(s) { var p = String(s).split(&#x27;-&#x27;); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function dim(y, m) { return new Date(y, m, 0).getDate(); }
+  function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+
+  function addMonths(d, n) {
+    var y = d.getFullYear(), m = d.getMonth() + 1 + n, day = d.getDate();
+    y += Math.floor((m - 1) / 12);
+    m = ((m - 1) % 12 + 12) % 12 + 1;
+    return new Date(y, m - 1, Math.min(day, dim(y, m)));
+  }
+
+  function isWeekend(d) { var w = d.getDay(); return w === 0 || w === 6; }
+  function isHoliday(d) { return !!HOLIDAYS[fmt(d)]; }
+  function holidayName(d) { return HOLIDAYS[fmt(d)] || &#x27;&#x27;; }
+  function isBizDay(d) { return !isWeekend(d) &amp;&amp; !isHoliday(d); }
+
+  function thirdSaturday(y, m) {
+    var first = new Date(y, m - 1, 1);
+    var off = (6 - first.getDay() + 7) % 7;
+    return new Date(y, m - 1, 1 + off + 14);
+  }
+
+  function settlement(y, m) {
+    var raw = thirdSaturday(y, m);
+    var d = raw, guard = 0, adjusted = false;
+    while (!isBizDay(d) &amp;&amp; guard &lt; 12) { d = addDays(d, -1); adjusted = true; guard++; }
+    return { raw: raw, date: d, adjusted: adjusted, holiday: holidayName(raw),
+             known: (y &gt;= HOLIDAY_FROM &amp;&amp; y &lt;= HOLIDAY_TO) };
+  }
+
+  function monthSpan(endY, endM, span) {
+    var m = endM - (span - 1), y = endY;
+    while (m &lt;= 0) { m += 12; y -= 1; }
+    return { start: new Date(y, m - 1, 1), end: new Date(endY, endM - 1, dim(endY, endM)), months: span };
+  }
+
+  function spanFor(changeDate, base, span) {
+    var m = changeDate.getMonth() + 1 - base, y = changeDate.getFullYear();
+    while (m &lt;= 0) { m += 12; y -= 1; }
+    return monthSpan(y, m, span);
+  }
+
+  function calc(execStr, o) {
+    var exec = parse(execStr);
+    var product = o.product, type = o.type, item = o.item;
+    var grace, span;
+
+    if (product === &#x27;realestate&#x27;) {
+      if (item === &#x27;card&#x27;) { grace = 3; span = 1; }
+      else { grace = 4; span = 3; }
+    } else {
+      /* 가계신용대출상품 : 급여·연금이체 2개월, 그 밖의 항목(제휴카드 포함) 1개월 / 유예 3개월 */
+      if (item === &#x27;salary&#x27;) { grace = 3; span = 2; }
+      else { grace = 3; span = 1; }
+    }
+
+    var res = { exec: exec, grace: grace, span: span, product: product, type: type, item: item, next: [] };
+
+    if (type === &#x27;installment&#x27;) {
+      res.base = exec.getDate() &lt;= 11 ? 2 : 1;
+      res.baseLabel = res.base === 2 ? &#x27;전전월&#x27; : &#x27;전월&#x27;;
+      var first = addMonths(exec, grace);
+      res.firstChange = first;
+      res.graceEnd = addDays(first, -1);
+      res.changeRule = &#x27;매월 대출 실행 해당일(&#x27; + exec.getDate() + &#x27;일)&#x27;;
+      for (var i = 1; i &lt;= 6; i++) {
+        var d = addMonths(first, i);
+        res.next.push({ date: d, check: spanFor(d, res.base, span) });
+      }
+      res.dayClamped = first.getDate() !== exec.getDate();
+    } else {
+      res.base = 1;
+      res.baseLabel = &#x27;전월&#x27;;
+      var gy = exec.getFullYear(), gm = exec.getMonth() + 1 + grace;
+      gy += Math.floor((gm - 1) / 12); gm = ((gm - 1) % 12 + 12) % 12 + 1;
+      var st = settlement(gy, gm);
+      res.settlement = st;
+      res.settlementYear = gy;
+      res.settlementMonth = gm;
+      res.firstChange = addDays(st.date, 1);
+      res.graceEnd = st.date;
+      res.changeRule = &#x27;매월 결산일(3번째 토요일)의 다음날&#x27;;
+      for (var j = 1; j &lt;= 6; j++) {
+        var y2 = gy, m2 = gm + j;
+        y2 += Math.floor((m2 - 1) / 12); m2 = ((m2 - 1) % 12 + 12) % 12 + 1;
+        var st2 = settlement(y2, m2);
+        res.next.push({ date: addDays(st2.date, 1), check: spanFor(addDays(st2.date, 1), 1, span) });
+      }
+    }
+
+    res.firstCheck = spanFor(res.firstChange, res.base, span);
+    return res;
+  }
+
+  /* ---------- 최종 금리우대율 산출 ---------- */
+  function round3(n) { return Math.round(n * 1000) / 1000; }
+  function num(v) {
+    if (v === &#x27;&#x27; || v === null || v === undefined) return NaN;
+    return typeof v === &#x27;number&#x27; ? v : parseFloat(String(v).replace(/[^0-9.\-]/g, &#x27;&#x27;));
+  }
+
+  /* list: [{key, rate, checked}] / cap: 합산 상한(%p) 또는 null */
+  function rateCalc(list, cap) {
+    var sum = 0, used = [], missing = [];
+    (list || []).forEach(function (x) {
+      var r = num(x.rate);
+      if (x.checked) {
+        if (isFinite(r) &amp;&amp; r &gt; 0) { sum += r; used.push({ key: x.key, rate: round3(r) }); }
+        else { missing.push(x.key); }
+      }
+    });
+    sum = round3(sum);
+    var c = num(cap);
+    var hasCap = isFinite(c) &amp;&amp; c &gt; 0;
+    var applied = hasCap &amp;&amp; sum &gt; c ? round3(c) : sum;
+    return {
+      sum: sum,
+      applied: applied,
+      capped: hasCap &amp;&amp; sum &gt; c,
+      cap: hasCap ? round3(c) : null,
+      saved: hasCap &amp;&amp; sum &gt; c ? round3(sum - c) : 0,
+      used: used,
+      missing: missing
+    };
+  }
+
+  /* 기준금리 - 최종 우대율 */
+  function finalRate(base, applied) {
+    var b = num(base);
+    if (!isFinite(b)) return null;
+    var v = round3(b - (applied || 0));
+    return { base: round3(b), applied: round3(applied || 0), rate: v &lt; 0 ? 0 : v, negative: v &lt; 0, raw: v };
+  }
+
+  return {
+    calc: calc, fmt: fmt, parse: parse, addDays: addDays, addMonths: addMonths,
+    thirdSaturday: thirdSaturday, settlement: settlement, dim: dim,
+    isWeekend: isWeekend, isHoliday: isHoliday, holidayName: holidayName,
+    rateCalc: rateCalc, finalRate: finalRate, round3: round3, num: num,
+    HOLIDAYS: HOLIDAYS, HOLIDAY_FROM: HOLIDAY_FROM, HOLIDAY_TO: HOLIDAY_TO
+  };
+})();
+&lt;/script&gt;
+&lt;script id=&quot;girate&quot;&gt;
+var GIRate = (function () {
+  &#x27;use strict&#x27;;
+
+  var KEY = &#x27;gi-rate-v1&#x27;;
+
+  /* 세부설명서 3페이지 &#x27;금리우대 항목별 조건&#x27; 기준 — 우대율(%p)은 문서에 미기재 */
+  var ITEMS = [
+    { key: &#x27;salary&#x27;,  name: &#x27;급여이체&#x27;,    cond: &#x27;월 합산 100만원 이상 급여성 자금 입금&#x27;,        kind: &#x27;salary&#x27;  },
+    { key: &#x27;pension&#x27;, name: &#x27;연금이체&#x27;,    cond: &#x27;은행 지정 연금을 매월 수령 (금액 무관)&#x27;,        kind: &#x27;salary&#x27;  },
+    { key: &#x27;auto&#x27;,    name: &#x27;자동이체&#x27;,    cond: &#x27;지로·CMS·아파트관리비 등 매월 출금 (계좌 간 제외)&#x27;, kind: &#x27;general&#x27; },
+    { key: &#x27;saving&#x27;,  name: &#x27;적립식 상품&#x27;,  cond: &#x27;적금 월 10만원 이상 입금 / 청약 납입&#x27;,          kind: &#x27;general&#x27; },
+    { key: &#x27;card&#x27;,    name: &#x27;제휴카드&#x27;,    cond: &#x27;정상 결제(출금) 실적 30만원 이상&#x27;,              kind: &#x27;card&#x27;    }
+  ];
+
+  var st = { rates: {}, on: {}, cap: &#x27;&#x27;, base: &#x27;&#x27;, product: &#x27;realestate&#x27; };
+  var last = { rc: null, fr: null };
+
+  function $(id) { return document.getElementById(id); }
+  function q3(n) { return (Math.round(n * 1000) / 1000).toFixed(3); }
+
+  function restore() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return;
+      var o = JSON.parse(raw);
+      if (o &amp;&amp; typeof o === &#x27;object&#x27;) {
+        st.rates = o.rates || {};
+        st.on = o.on || {};
+        st.cap = o.cap || &#x27;&#x27;;
+        st.base = o.base || &#x27;&#x27;;
+      }
+    } catch (e) { /* file:// 환경 등 저장 불가 시 무시 */ }
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify({ rates: st.rates, on: st.on, cap: st.cap, base: st.base })); }
+    catch (e) { /* 무시 */ }
+  }
+
+  /* 상품별로 &#x27;어느 산정 기준(개월·유예)&#x27;에 해당하는지 매핑 */
+  function mapItem(product, it) {
+    if (product === &#x27;realestate&#x27;) return it.key === &#x27;card&#x27; ? &#x27;card&#x27; : &#x27;general&#x27;;
+    return it.kind;
+  }
+
+  function build() {
+    var tb = $(&#x27;rateBody&#x27;);
+    if (!tb) return;
+    tb.innerHTML = &#x27;&#x27;;
+
+    ITEMS.forEach(function (it) {
+      var tr = document.createElement(&#x27;tr&#x27;);
+      tr.setAttribute(&#x27;data-key&#x27;, it.key);
+
+      var td1 = document.createElement(&#x27;td&#x27;);
+      td1.className = &#x27;nm&#x27;;
+      td1.innerHTML = &#x27;&lt;b&gt;&#x27; + it.name + &#x27;&lt;/b&gt;&lt;span class=&quot;cd&quot;&gt;&#x27; + it.cond + &#x27;&lt;/span&gt;&#x27;;
+
+      var td2 = document.createElement(&#x27;td&#x27;);
+      td2.className = &#x27;st&#x27;;
+      td2.innerHTML = &#x27;&lt;span class=&quot;pill&quot; id=&quot;pill-&#x27; + it.key + &#x27;&quot;&gt;—&lt;/span&gt;&#x27;;
+
+      var td3 = document.createElement(&#x27;td&#x27;);
+      td3.className = &#x27;rt&#x27;;
+      td3.innerHTML = &#x27;&lt;span class=&quot;rin&quot;&gt;&lt;input type=&quot;number&quot; step=&quot;0.01&quot; min=&quot;0&quot; max=&quot;20&quot; &#x27; +
+        &#x27;inputmode=&quot;decimal&quot; placeholder=&quot;미입력&quot; value=&quot;&#x27; + (st.rates[it.key] || &#x27;&#x27;) + &#x27;&quot; &#x27; +
+        &#x27;data-rate=&quot;&#x27; + it.key + &#x27;&quot;&gt;&lt;span&gt;%p&lt;/span&gt;&lt;/span&gt;&#x27;;
+
+      var td4 = document.createElement(&#x27;td&#x27;);
+      td4.className = &#x27;ok&#x27;;
+      td4.innerHTML = &#x27;&lt;label class=&quot;chk&quot;&gt;&lt;input type=&quot;checkbox&quot; data-on=&quot;&#x27; + it.key + &#x27;&quot;&#x27; +
+        (st.on[it.key] ? &#x27; checked&#x27; : &#x27;&#x27;) + &#x27;&gt;&lt;span&gt;충족&lt;/span&gt;&lt;/label&gt;&#x27;;
+
+      tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(td3); tr.appendChild(td4);
+      tb.appendChild(tr);
+    });
+
+    tb.addEventListener(&#x27;input&#x27;, function (e) {
+      var k = e.target.getAttribute(&#x27;data-rate&#x27;);
+      if (k) { st.rates[k] = e.target.value; save(); render(st.product); }
+    });
+    tb.addEventListener(&#x27;change&#x27;, function (e) {
+      var k = e.target.getAttribute(&#x27;data-on&#x27;);
+      if (k) { st.on[k] = e.target.checked; save(); render(st.product); }
+    });
+  }
+
+  function sync() {
+    ITEMS.forEach(function (it) {
+      var ri = document.querySelector(&#x27;[data-rate=&quot;&#x27; + it.key + &#x27;&quot;]&#x27;);
+      if (ri) ri.value = st.rates[it.key] || &#x27;&#x27;;
+      var ci = document.querySelector(&#x27;[data-on=&quot;&#x27; + it.key + &#x27;&quot;]&#x27;);
+      if (ci) ci.checked = !!st.on[it.key];
+    });
+    if ($(&#x27;capRate&#x27;)) $(&#x27;capRate&#x27;).value = st.cap || &#x27;&#x27;;
+    if ($(&#x27;baseRate&#x27;)) $(&#x27;baseRate&#x27;).value = st.base || &#x27;&#x27;;
+  }
+
+  function render(product) {
+    if (product) st.product = product;
+
+    var list = [];
+    ITEMS.forEach(function (it) {
+      var c = GICalc.calc(&#x27;2026-04-12&#x27;, { product: st.product, type: &#x27;installment&#x27;, item: mapItem(st.product, it) });
+      var pill = $(&#x27;pill-&#x27; + it.key);
+      if (pill) {
+        pill.textContent = (c.span === 1 ? &#x27;1개월 실적&#x27; : c.span + &#x27;개월 월별 실적&#x27;) + &#x27; · 유예 &#x27; + c.grace + &#x27;개월&#x27;;
+      }
+      list.push({ key: it.key, rate: st.rates[it.key], checked: !!st.on[it.key] });
+    });
+
+    var rc = GICalc.rateCalc(list, st.cap);
+    var fr = GICalc.finalRate(st.base, rc.applied);
+    last.rc = rc; last.fr = fr;
+    paint(rc, fr);
+  }
+
+  function paint(rc, fr) {
+    var box = $(&#x27;rateResult&#x27;);
+    if (!box) return;
+
+    var nm = {};
+    ITEMS.forEach(function (it) { nm[it.key] = it.name; });
+
+    var chips = rc.used.map(function (u) {
+      return &#x27;&lt;span class=&quot;chip&quot;&gt;&lt;b&gt;&#x27; + nm[u.key] + &#x27;&lt;/b&gt;&#x27; + q3(u.rate) + &#x27;%p&lt;/span&gt;&#x27;;
+    }).join(&#x27;&#x27;);
+
+    var side = &#x27;&lt;div class=&quot;ro-line&quot;&gt;&lt;span&gt;충족 항목 합산&lt;/span&gt;&lt;b&gt;&#x27; + q3(rc.sum) + &#x27;%p&lt;/b&gt;&lt;/div&gt;&#x27;;
+    if (rc.cap !== null) {
+      side += rc.capped
+        ? &#x27;&lt;div class=&quot;ro-line&quot;&gt;&lt;span&gt;적용 상한&lt;/span&gt;&lt;b class=&quot;cut&quot;&gt;&#x27; + q3(rc.cap) + &#x27;%p&lt;/b&gt;&lt;/div&gt;&#x27;
+        : &#x27;&lt;div class=&quot;ro-line&quot;&gt;&lt;span&gt;적용 상한&lt;/span&gt;&lt;b&gt;&#x27; + q3(rc.cap) + &#x27;%p 이내&lt;/b&gt;&lt;/div&gt;&#x27;;
+    }
+    side += &#x27;&lt;div class=&quot;ro-line&quot;&gt;&lt;span&gt;최종 반영 우대율&lt;/span&gt;&lt;b class=&quot;hi&quot;&gt;&#x27; + q3(rc.applied) + &#x27;%p&lt;/b&gt;&lt;/div&gt;&#x27;;
+
+    var big, sub;
+    if (fr === null) {
+      big = &#x27;&lt;span class=&quot;ph&quot;&gt;—&lt;/span&gt;&#x27;;
+      sub = &#x27;기준금리를 입력하면 최종 적용금리가 계산됩니다.&#x27;;
+    } else {
+      big = fr.rate.toFixed(3) + &#x27;&lt;span&gt;%&lt;/span&gt;&#x27;;
+      sub = &#x27;기준금리 &#x27; + fr.base.toFixed(3) + &#x27;% − 우대 &#x27; + q3(fr.applied) + &#x27;%p&#x27;;
+    }
+
+    var warns = [];
+    if (rc.missing.length) {
+      warns.push(&#x27;충족으로 표시했지만 우대율이 비어 있는 항목: &lt;b&gt;&#x27; +
+        rc.missing.map(function (k) { return nm[k]; }).join(&#x27;, &#x27;) + &#x27;&lt;/b&gt; — 0으로 계산했습니다.&#x27;);
+    }
+    if (rc.capped) {
+      warns.push(&#x27;합산 &#x27; + q3(rc.sum) + &#x27;%p 중 상한 초과분 &lt;b&gt;&#x27; + q3(rc.saved) + &#x27;%p&lt;/b&gt;는 반영되지 않았습니다.&#x27;);
+    }
+    if (fr &amp;&amp; fr.negative) {
+      warns.push(&#x27;우대율이 기준금리를 넘어 최종금리를 &lt;b&gt;0%&lt;/b&gt;로 표시했습니다. 상한 또는 우대율을 확인하세요.&#x27;);
+    }
+
+    box.innerHTML =
+      &#x27;&lt;div class=&quot;ro-top&quot;&gt;&#x27; +
+        &#x27;&lt;div class=&quot;ro-main&quot;&gt;&#x27; +
+          &#x27;&lt;div class=&quot;ro-lab&quot;&gt;최종 적용금리 (연)&lt;/div&gt;&#x27; +
+          &#x27;&lt;div class=&quot;ro-big&quot;&gt;&#x27; + big + &#x27;&lt;/div&gt;&#x27; +
+          &#x27;&lt;div class=&quot;ro-sub&quot;&gt;&#x27; + sub + &#x27;&lt;/div&gt;&#x27; +
+        &#x27;&lt;/div&gt;&#x27; +
+        &#x27;&lt;div class=&quot;ro-side&quot;&gt;&#x27; + side + &#x27;&lt;/div&gt;&#x27; +
+      &#x27;&lt;/div&gt;&#x27; +
+      &#x27;&lt;div class=&quot;ro-chips&quot;&gt;&#x27; + (chips || &#x27;&lt;span class=&quot;empty&quot;&gt;충족 항목을 체크하면 우대율이 합산됩니다.&lt;/span&gt;&#x27;) + &#x27;&lt;/div&gt;&#x27; +
+      (warns.length
+        ? &#x27;&lt;div class=&quot;ro-foot&quot;&gt;&#x27; + warns.map(function (w) {
+            return &#x27;&lt;div class=&quot;warn&quot;&gt;&lt;span class=&quot;ic&quot;&gt;!&lt;/span&gt;&lt;span&gt;&#x27; + w + &#x27;&lt;/span&gt;&lt;/div&gt;&#x27;;
+          }).join(&#x27;&#x27;) + &#x27;&lt;/div&gt;&#x27;
+        : &#x27;&#x27;);
+  }
+
+  function summaryText() {
+    var L = [];
+    L.push(&#x27;[최초 금리우대 변경 적용일] &#x27; + txt(&#x27;firstChange&#x27;));
+    L.push(&#x27;[유예기간] &#x27; + txt(&#x27;vGrace&#x27;));
+    L.push(&#x27;[점검 대상 기간] &#x27; + txt(&#x27;vCheck&#x27;));
+    L.push(&#x27;[변경 주기] &#x27; + txt(&#x27;vRule&#x27;));
+    if (last.rc) {
+      var rc = last.rc, fr = last.fr;
+      L.push(&#x27;[충족 항목 합산 우대율] &#x27; + q3(rc.sum) + &#x27;%p&#x27;);
+      if (rc.capped) L.push(&#x27;[상한 적용] &#x27; + q3(rc.cap) + &#x27;%p (초과 &#x27; + q3(rc.saved) + &#x27;%p 미반영)&#x27;);
+      L.push(&#x27;[최종 반영 우대율] &#x27; + q3(rc.applied) + &#x27;%p&#x27;);
+      if (rc.used.length) {
+        var nm = {};
+        ITEMS.forEach(function (it) { nm[it.key] = it.name; });
+        L.push(&#x27;[반영 항목] &#x27; + rc.used.map(function (u) { return nm[u.key] + &#x27; &#x27; + q3(u.rate) + &#x27;%p&#x27;; }).join(&#x27;, &#x27;));
+      }
+      if (fr) {
+        L.push(&#x27;[기준금리] &#x27; + fr.base.toFixed(3) + &#x27;%&#x27;);
+        L.push(&#x27;[최종 적용금리] &#x27; + fr.rate.toFixed(3) + &#x27;%&#x27;);
+      }
+    }
+    return L.join(&#x27;\n&#x27;);
+  }
+  function txt(id) {
+    var e = $(id);
+    return e ? e.textContent.replace(/\s+/g, &#x27; &#x27;).trim() : &#x27;-&#x27;;
+  }
+
+  function copy() {
+    var s = summaryText();
+    var done = function () { flash(&#x27;복사되었습니다&#x27;); };
+    if (navigator.clipboard &amp;&amp; navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(s).then(done, function () { fallback(s, done); });
+    } else { fallback(s, done); }
+  }
+  function fallback(s, cb) {
+    var ta = document.createElement(&#x27;textarea&#x27;);
+    ta.value = s;
+    ta.style.position = &#x27;fixed&#x27;; ta.style.opacity = &#x27;0&#x27;;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand(&#x27;copy&#x27;); cb(); } catch (e) { alert(s); }
+    document.body.removeChild(ta);
+  }
+  function flash(msg) {
+    var b = $(&#x27;btnCopy&#x27;);
+    if (!b) return;
+    var old = b.textContent;
+    b.textContent = msg;
+    setTimeout(function () { b.textContent = old; }, 1400);
+  }
+
+  function init() {
+    restore();
+    build();
+    sync();
+
+    var cap = $(&#x27;capRate&#x27;);
+    if (cap) cap.addEventListener(&#x27;input&#x27;, function () { st.cap = cap.value; save(); render(st.product); });
+
+    var base = $(&#x27;baseRate&#x27;);
+    if (base) base.addEventListener(&#x27;input&#x27;, function () { st.base = base.value; save(); render(st.product); });
+
+    var ex = $(&#x27;btnExample&#x27;);
+    if (ex) ex.addEventListener(&#x27;click&#x27;, function () {
+      st.rates = { salary: 0.3, pension: 0.2, auto: 0.1, saving: 0.1, card: 0.3 };
+      st.on = { salary: true, pension: true, auto: true, saving: true, card: true };
+      st.cap = 1.0; st.base = 4.2;
+      save(); sync(); render(st.product);
+    });
+
+    var rs = $(&#x27;btnReset&#x27;);
+    if (rs) rs.addEventListener(&#x27;click&#x27;, function () {
+      st.rates = {}; st.on = {}; st.cap = &#x27;&#x27;; st.base = &#x27;&#x27;;
+      save(); sync(); render(st.product);
+    });
+
+    var cp = $(&#x27;btnCopy&#x27;);
+    if (cp) cp.addEventListener(&#x27;click&#x27;, copy);
+
+    render(st.product);
+  }
+
+  if (document.readyState === &#x27;loading&#x27;) {
+    document.addEventListener(&#x27;DOMContentLoaded&#x27;, init);
+  } else { init(); }
+
+  return { render: render, summaryText: summaryText };
+})();
+&lt;/script&gt;
+&lt;script&gt;
+(function () {
+  var G = GICalc;
+  var WD = [&#x27;일&#x27;, &#x27;월&#x27;, &#x27;화&#x27;, &#x27;수&#x27;, &#x27;목&#x27;, &#x27;금&#x27;, &#x27;토&#x27;];
+  var pad2 = function (n) { return (n &lt; 10 ? &#x27;0&#x27; : &#x27;&#x27;) + n; };
+
+  var state = { exec: &#x27;&#x27;, product: &#x27;realestate&#x27;, type: &#x27;installment&#x27;, item: &#x27;general&#x27; };
+
+  function el(id) { return document.getElementById(id); }
+
+  function ko(d) {
+    return d.getFullYear() + &#x27;년 &#x27; + (d.getMonth() + 1) + &#x27;월 &#x27; + d.getDate() + &#x27;일&#x27;;
+  }
+  function koShort(d) { return (d.getMonth() + 1) + &#x27;월 &#x27; + d.getDate() + &#x27;일&#x27;; }
+  function iso(d) { return d.getFullYear() + &#x27;-&#x27; + pad2(d.getMonth() + 1) + &#x27;-&#x27; + pad2(d.getDate()); }
+  function wd(d) { return &#x27;(&#x27; + WD[d.getDay()] + &#x27;)&#x27;; }
+
+  function todayISO() {
+    var n = new Date();
+    return n.getFullYear() + &#x27;-&#x27; + pad2(n.getMonth() + 1) + &#x27;-&#x27; + pad2(n.getDate());
+  }
+
+  function monthName(y, m) {
+    while (m &gt; 12) { m -= 12; y++; }
+    return m + &#x27;월&#x27;;
+  }
+
+  /* ---- 금리우대 항목 버튼 구성 ---- */
+  var ITEMS = {
+    realestate: [
+      { v: &#x27;general&#x27;, t: &#x27;일반 금리우대 항목&#x27;, d: &#x27;3개월 단위 산정 · 유예 4개월&#x27; },
+      { v: &#x27;card&#x27;, t: &#x27;제휴카드&#x27;, d: &#x27;1개월 단위 산정 · 유예 3개월&#x27; }
+    ],
+    credit: [
+      { v: &#x27;general&#x27;, t: &#x27;일반 금리우대 항목&#x27;, d: &#x27;1개월 단위 산정 · 유예 3개월&#x27; },
+      { v: &#x27;salary&#x27;, t: &#x27;급여·연금이체&#x27;, d: &#x27;2개월 단위 산정 · 유예 3개월&#x27; },
+      { v: &#x27;card&#x27;, t: &#x27;제휴카드&#x27;, d: &#x27;1개월 단위 산정 · 유예 3개월&#x27; }
+    ]
+  };
+
+  function renderItems() {
+    var box = el(&#x27;segItem&#x27;);
+    box.innerHTML = &#x27;&#x27;;
+    var list = ITEMS[state.product];
+    var valid = list.some(function (x) { return x.v === state.item; });
+    if (!valid) state.item = &#x27;general&#x27;;
+
+    list.forEach(function (it) {
+      var b = document.createElement(&#x27;button&#x27;);
+      b.type = &#x27;button&#x27;;
+      b.dataset.v = it.v;
+      b.textContent = it.t;
+      if (it.v === state.item) b.className = &#x27;on&#x27;;
+      b.addEventListener(&#x27;click&#x27;, function () {
+        state.item = it.v;
+        renderItems();
+        render();
+      });
+      box.appendChild(b);
+    });
+
+    var cur = list.filter(function (x) { return x.v === state.item; })[0];
+    el(&#x27;hintItem&#x27;).textContent = cur ? cur.d : &#x27;&#x27;;
+  }
+
+  function render() {
+    var r = G.calc(state.exec, { product: state.product, type: state.type, item: state.item });
+    var exec = G.parse(state.exec);
+
+    el(&#x27;vExec&#x27;).innerHTML = ko(exec) + &#x27; &lt;span style=&quot;color:#8792a8;font-weight:600&quot;&gt;&#x27; + wd(exec) + &#x27;&lt;/span&gt;&#x27;;
+
+    if (r.error) {
+      el(&#x27;firstChange&#x27;).textContent = &#x27;—&#x27;;
+      el(&#x27;vCheck&#x27;).textContent = r.error;
+      return;
+    }
+
+    /* ---- 회차 표 ---- */
+    var rows = [{ label: &#x27;최초&#x27;, date: r.firstChange, check: r.firstCheck, isFirst: true }];
+    r.next.forEach(function (n, i) {
+      rows.push({ label: (i + 1) + &#x27;회차&#x27;, date: n.date, check: n.check, isFirst: false });
+    });
+
+    var tbody = el(&#x27;schedBody&#x27;);
+    tbody.innerHTML = &#x27;&#x27;;
+    rows.forEach(function (row) {
+      var tr = document.createElement(&#x27;tr&#x27;);
+      var cls = row.isFirst ? &#x27; &lt;span class=&quot;badge&quot;&gt;최초&lt;/span&gt;&#x27; : &#x27;&#x27;;
+      tr.innerHTML =
+        &#x27;&lt;td&gt;&#x27; + row.label + &#x27;&lt;/td&gt;&#x27; +
+        &#x27;&lt;td&gt;&lt;span class=&quot;mono&quot;&gt;&#x27; + ko(row.date) + &#x27;&lt;/span&gt; &#x27; + wd(row.date) + cls + &#x27;&lt;/td&gt;&#x27; +
+        &#x27;&lt;td&gt;&lt;span class=&quot;mono&quot;&gt;&#x27; + iso(row.check.start) + &#x27; ~ &#x27; + iso(row.check.end) + &#x27;&lt;/span&gt;&#x27; +
+          &#x27;&lt;span style=&quot;display:block;font-size:11.5px;color:#8792a8&quot;&gt;&#x27; + row.check.months + &#x27;개월 · &#x27; + monthName(0, row.check.start.getMonth() + 1) + &#x27;~&#x27; + monthName(0, row.check.end.getMonth() + 1) + &#x27;&lt;/span&gt;&lt;/td&gt;&#x27; +
+        &#x27;&lt;td&gt;&#x27; + row.check.months + &#x27;개월&lt;/td&gt;&#x27;;
+      tbody.appendChild(tr);
+    });
+
+    /* ---- 헤드라인 ---- */
+    el(&#x27;firstChange&#x27;).innerHTML = iso(r.firstChange);
+    var typeLabel = state.type === &#x27;limit&#x27; ? &#x27;한도대출&#x27; : &#x27;건별대출&#x27;;
+    var itemLabel = state.item === &#x27;card&#x27; ? &#x27;제휴카드 항목&#x27; : (state.item === &#x27;salary&#x27; ? &#x27;급여·연금이체 항목&#x27; : &#x27;일반 항목&#x27;);
+    el(&#x27;firstChangeSub&#x27;).textContent = &#x27;점검대상기간 : &#x27; + iso(r.firstCheck.start) + &#x27; ~ &#x27; + iso(r.firstCheck.end);
+
+    /* ---- 유예기간 ---- */
+    if (state.type === &#x27;limit&#x27;) {
+      var months = [];
+      for (var i = 1; i &lt;= r.grace; i++) {
+        months.push(monthName(exec.getFullYear(), exec.getMonth() + 1 + i));
+      }
+      el(&#x27;vGrace&#x27;).innerHTML = &#x27;실행일로부터 &#x27; + r.grace + &#x27;개월 (&#x27; + months.join(&#x27;, &#x27;) + &#x27; 결산일까지)&#x27; +
+        &#x27;&lt;span class=&quot;sub&quot;&gt;마지막 유예 결산일 &#x27; + ko(r.graceEnd) + &#x27; &#x27; + wd(r.graceEnd) + &#x27;&lt;/span&gt;&#x27;;
+    } else {
+      var months2 = [];
+      for (var j = 1; j &lt;= r.grace; j++) {
+        months2.push(monthName(exec.getFullYear(), exec.getMonth() + 1 + j));
+      }
+      months2[months2.length - 1] = months2[months2.length - 1] + &#x27; &#x27; + r.graceEnd.getDate() + &#x27;일&#x27;;
+      el(&#x27;vGrace&#x27;).innerHTML = &#x27;실행일로부터 &#x27; + r.grace + &#x27;개월 (&#x27; + months2.join(&#x27;, &#x27;) + &#x27;까지)&#x27; +
+        &#x27;&lt;span class=&quot;sub&quot;&gt;유예 종료일 &#x27; + ko(r.graceEnd) + &#x27; &#x27; + wd(r.graceEnd) + &#x27;&lt;/span&gt;&#x27;;
+    }
+
+    /* 26.12.06: 헤드라인에 유예기간 표시 */
+    el(&#x27;firstChangeSub&#x27;).innerHTML = &#x27;점검대상기간 : &#x27; + iso(r.firstCheck.start) + &#x27; ~ &#x27; + iso(r.firstCheck.end) +
+      &#x27;&lt;br&gt;유예기간 :&lt;br&gt;&#x27; + el(&#x27;vGrace&#x27;).firstChild.textContent;
+
+    /* ---- 점검 대상 기간 ---- */
+    var spanTxt = r.span === 1 ? &#x27;1개월간 실적&#x27; : r.span + &#x27;개월간 월별 실적&#x27;;
+    el(&#x27;vCheck&#x27;).innerHTML =
+      &#x27;&lt;span class=&quot;em&quot;&gt;&#x27; + iso(r.firstCheck.start) + &#x27; ~ &#x27; + iso(r.firstCheck.end) + &#x27;&lt;/span&gt;&#x27; +
+      &#x27;&lt;span class=&quot;sub&quot;&gt;&#x27; + ko(r.firstCheck.start) + &#x27; ~ &#x27; + ko(r.firstCheck.end) + &#x27; (&#x27; + r.span + &#x27;개월)&lt;/span&gt;&#x27;;
+
+    el(&#x27;vBase&#x27;).innerHTML =
+      &#x27;변경 적용일 기준 &lt;span class=&quot;em&quot;&gt;&#x27; + r.baseLabel + &#x27;&lt;/span&gt;까지의 &#x27; + spanTxt +
+      &#x27;&lt;span class=&quot;sub&quot;&gt;&#x27; + (state.type === &#x27;installment&#x27;
+        ? &#x27;건별대출 : 실행일 &#x27; + exec.getDate() + &#x27;일 → &#x27; + (r.base === 2 ? &#x27;1~11일 실행이므로 전전월 기준&#x27; : &#x27;12일~말일 실행이므로 전월 기준&#x27;)
+        : &#x27;한도대출 : 변경 적용일의 전월 기준&#x27;) + &#x27;&lt;/span&gt;&#x27;;
+
+    /* ---- 변경 주기 ---- */
+    if (state.type === &#x27;limit&#x27;) {
+      var st = r.settlement;
+      var stTxt = &#x27;결산일(3번째 토요일) &#x27; + iso(st.raw) + (st.adjusted ? &#x27; → 공휴일·휴무로 &lt;b&gt;직전 영업일 &#x27; + iso(st.date) + &#x27;&lt;/b&gt;로 조정&#x27; : &#x27; 그대로 적용&#x27;);
+      el(&#x27;vRule&#x27;).innerHTML = r.changeRule +
+        &#x27;&lt;span class=&quot;sub&quot;&gt;&#x27; + r.settlementYear + &#x27;년 &#x27; + r.settlementMonth + &#x27;월 &#x27; + stTxt + &#x27;&lt;/span&gt;&#x27;;
+    } else {
+      el(&#x27;vRule&#x27;).innerHTML = r.changeRule +
+        &#x27;&lt;span class=&quot;sub&quot;&gt;유예기간 종료 다음 달부터 매월 같은 날짜에 변경 적용&lt;/span&gt;&#x27;;
+    }
+
+    /* ---- 타임라인 ---- */
+    var tl = el(&#x27;timeline&#x27;);
+    tl.innerHTML =
+      &#x27;&lt;div class=&quot;tl&quot;&gt;&lt;div class=&quot;t&quot;&gt;대출실행일&lt;/div&gt;&lt;div class=&quot;d&quot;&gt;&#x27; + iso(exec) + &#x27;&lt;/div&gt;&lt;div class=&quot;s&quot;&gt;&#x27; + wd(exec) + &#x27;&lt;/div&gt;&lt;/div&gt;&#x27; +
+      &#x27;&lt;div class=&quot;arr&quot;&gt;›&lt;/div&gt;&#x27; +
+      &#x27;&lt;div class=&quot;tl warm&quot;&gt;&lt;div class=&quot;t&quot;&gt;유예기간 &#x27; + r.grace + &#x27;개월&lt;/div&gt;&lt;div class=&quot;d&quot;&gt;&#x27; + iso(r.graceEnd) + &#x27; 까지&lt;/div&gt;&lt;div class=&quot;s&quot;&gt;실행 시점 금리우대 적용&lt;/div&gt;&lt;/div&gt;&#x27; +
+      &#x27;&lt;div class=&quot;arr&quot;&gt;›&lt;/div&gt;&#x27; +
+      &#x27;&lt;div class=&quot;tl hl&quot;&gt;&lt;div class=&quot;t&quot;&gt;최초 변경 적용일&lt;/div&gt;&lt;div class=&quot;d&quot;&gt;&#x27; + iso(r.firstChange) + &#x27;&lt;/div&gt;&lt;div class=&quot;s&quot;&gt;점검 : &#x27; + iso(r.firstCheck.start) + &#x27; ~ &#x27; + iso(r.firstCheck.end) + &#x27;&lt;/div&gt;&lt;/div&gt;&#x27;;
+
+    /* ---- 경고 ---- */
+    var warns = [];
+    if (state.type === &#x27;limit&#x27; &amp;&amp; r.settlement) {
+      if (!r.settlement.known) {
+        warns.push(iso(r.settlement.raw).slice(0, 4) + &#x27;년은 공휴일 데이터 범위(2025~2027년)를 벗어나 &lt;b&gt;토·일요일만&lt;/b&gt; 반영했습니다. 실제 결산일은 은행 기준으로 확인하세요.&#x27;);
+      }
+    }
+    if (state.type === &#x27;installment&#x27; &amp;&amp; r.dayClamped) {
+      warns.push(&#x27;실행일이 말일이어서 변경 적용일이 해당 월 말일(&#x27; + iso(r.firstChange) + &#x27;)로 보정되었습니다.&#x27;);
+    }
+    el(&#x27;warnBox&#x27;).innerHTML = warns.length
+      ? warns.map(function (w) { return &#x27;&lt;div class=&quot;warn&quot;&gt;&lt;span class=&quot;ic&quot;&gt;!&lt;/span&gt;&lt;span&gt;&#x27; + w + &#x27;&lt;/span&gt;&lt;/div&gt;&#x27;; }).join(&#x27;&#x27;)
+      : &#x27;&#x27;;
+
+    if (window.GIRate) window.GIRate.render(state.product);
+  }
+
+  /* ---- 이벤트 ---- */
+  el(&#x27;execDate&#x27;).addEventListener(&#x27;input&#x27;, function (e) {
+    if (e.target.value) { state.exec = e.target.value; render(); }
+  });
+
+  function bindSeg(id, key) {
+    el(id).addEventListener(&#x27;click&#x27;, function (e) {
+      var b = e.target.closest(&#x27;button&#x27;);
+      if (!b) return;
+      Array.prototype.forEach.call(el(id).children, function (c) { c.classList.remove(&#x27;on&#x27;); });
+      b.classList.add(&#x27;on&#x27;);
+      state[key] = b.dataset.v;
+      if (key === &#x27;product&#x27;) {
+        renderItems();
+        el(&#x27;hintProduct&#x27;).textContent = state.product === &#x27;realestate&#x27;
+          ? &#x27;주택담보대출 등 — 일반 항목 유예 4개월 / 제휴카드 항목 유예 3개월&#x27;
+          : &#x27;신용대출 등 — 일반·급여·연금이체 항목 모두 유예 3개월&#x27;;
+      }
+      if (key === &#x27;type&#x27;) {
+        el(&#x27;hintType&#x27;).innerHTML = state.type === &#x27;limit&#x27;
+          ? &#x27;변경 적용일 = 매월 &lt;b&gt;결산일(3번째 토요일)의 다음날&lt;/b&gt; · 실행일 무관&#x27;
+          : &#x27;변경 적용일 = 매월 &lt;b&gt;대출 실행 해당일&lt;/b&gt; · 실행일 1~11일은 전전월, 12일~말일은 전월 기준&#x27;;
+      }
+      render();
+    });
+  }
+  bindSeg(&#x27;segProduct&#x27;, &#x27;product&#x27;);
+  bindSeg(&#x27;segType&#x27;, &#x27;type&#x27;);
+
+  Array.prototype.forEach.call(document.querySelectorAll(&#x27;[data-quick]&#x27;), function (b) {
+    b.addEventListener(&#x27;click&#x27;, function () {
+      var q = b.dataset.quick;
+      var d = new Date();
+      if (q === &#x27;today&#x27;) { /* 유지 */ }
+      else if (q === &#x27;end&#x27;) { d = new Date(d.getFullYear(), d.getMonth() + 1, 0); }
+      else { d = new Date(d.getFullYear(), d.getMonth(), parseInt(q, 10)); }
+      state.exec = iso(d);
+      el(&#x27;execDate&#x27;).value = state.exec;
+      render();
+    });
+  });
+
+  /* ---- 초기화 ---- */
+  state.exec = todayISO();
+  el(&#x27;execDate&#x27;).value = state.exec;
+  renderItems();
+  render();
+})();
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+"></iframe>
+  <iframe data-etcpane="2" title="상품별 승인 유효기간" style="display:none; width:100%; border:none; height:calc(100vh - 110px); min-height:900px;" scrolling="yes" srcdoc="&lt;!doctype html&gt;&lt;html lang=&quot;ko&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;&lt;title&gt;상품별 승인 유효기간&lt;/title&gt;&lt;style&gt;*{box-sizing:border-box}body{margin:0;background:#eef2f7;color:#172b45;font-family:&#x27;Malgun Gothic&#x27;,sans-serif;line-height:1.65}main{max-width:850px;margin:40px auto;padding:0 20px}header{background:#17365d;color:white;padding:32px;border-radius:16px}h1{margin:8px 0;font-size:32px}header p{margin:0;color:#dce7f6}section{background:white;border:1px solid #dce3ec;border-radius:16px;padding:24px;margin-top:20px}h2{font-size:21px;margin:0 0 18px}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:15px 10px;border-bottom:1px solid #dce3ec}th{background:#f0f4f9}td:last-child{font-weight:bold;color:#174b91;text-align:center;font-size:22px}th:last-child{text-align:center}label{display:block;font-weight:bold;margin:12px 0 5px}select,input,button{font:inherit;padding:12px;border-radius:8px;border:1px solid #b9c8da;width:100%;background:white;color:#172b45}button{cursor:pointer;background:#17365d;color:white;margin-top:16px}output{display:block;background:#edf4ff;border-radius:10px;padding:20px;margin-top:18px;font-size:24px;font-weight:bold;color:#174b91}small{display:block;color:#596779;margin-top:12px}footer{text-align:center;color:#596779;font-size:13px;margin:24px} @media print{body{background:white}main{margin:0;max-width:none}button{display:none}section{break-inside:avoid}header{print-color-adjust:exact;-webkit-print-color-adjust:exact}} 
+header{background:linear-gradient(120deg,#142e50,#235b83)}
+table{border-collapse:separate;border-spacing:0 10px}th{font-size:18px;background:#e8eef5;border:0}td{border:0;padding:20px 16px}tbody td:first-child{font-size:25px;font-weight:800;border-radius:10px 0 0 10px;letter-spacing:-.7px}tbody td:last-child{font-size:32px;font-weight:800;border-radius:0 10px 10px 0;white-space:nowrap}tbody tr:nth-child(1) td{background:#e9f2ff;color:#174b91}tbody tr:nth-child(2) td{background:#e5f5ef;color:#146653}tbody tr:nth-child(3) td{background:#fff1df;color:#945009}select{font-size:21px;font-weight:700;border:2px solid #9eb6ce}label{font-size:19px}h2{font-size:23px}output{background:#e5f5ef;color:#146653}button{background:#235b83;font-weight:700} @media(max-width:550px){main{padding:0 12px;margin:16px auto}section{padding:14px}tbody td:first-child{font-size:19px;overflow-wrap:anywhere}tbody td:last-child{font-size:25px}td{padding:15px 9px}th{font-size:15px}select{font-size:17px}h1{font-size:27px}} @media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+input[type=date]{font-size:26px;font-weight:800;border:2px solid #235b83}tbody td:nth-child(2){font-size:28px;font-weight:800;text-align:center;white-space:nowrap}tbody td:last-child{font-size:21px;white-space:normal}th:nth-child(2){text-align:center}@media(max-width:550px){tbody td:first-child{font-size:16px}tbody td:nth-child(2){font-size:19px}tbody td:last-child{font-size:16px}td{padding:12px 5px}}
+label[for=&quot;date&quot;]{color:#c51624;font-size:26px;font-weight:900;letter-spacing:-.5px}input#date{border:2px solid #c51624;background:#fffafa}thead th:last-child{background:#17365d;color:#fff;border-radius:9px;font-size:20px}tbody tr td:last-child{background:#17365d;color:#fff;font-size:27px;font-weight:900;letter-spacing:-.8px;line-height:1.4;border:2px solid #17365d;font-variant-numeric:tabular-nums}tbody tr td:last-child small{color:#ffe3a3;font-size:13px;font-weight:700;letter-spacing:0}tbody tr td:last-child{width:39%}@media(max-width:550px){label[for=&quot;date&quot;]{font-size:22px}thead th:last-child{font-size:15px}tbody tr td:last-child{font-size:19px;letter-spacing:-.6px}tbody tr td:last-child small{font-size:11px}}
+
+/* 상품명 및 승인 유효기간 가운데 정렬, 글자 확대 */
+main{max-width:960px}thead th:first-child,tbody td:first-child,tbody td:nth-child(2){text-align:center;vertical-align:middle}tbody td:first-child{font-size:30px;line-height:1.35;word-break:keep-all}tbody td:nth-child(2){font-size:36px;line-height:1.35}tbody td:nth-child(2) small{font-size:13px;white-space:normal} @media(max-width:550px){tbody td:first-child{font-size:19px;overflow-wrap:anywhere}tbody td:nth-child(2){font-size:24px}tbody td:nth-child(2) small{font-size:11px}}
+
+.date-row{display:flex;align-items:stretch;gap:12px;margin-top:10px}.date-row #date{flex:1;min-width:0;width:100%;font-size:32px;padding:15px;color:#a91220;border:3px solid #c51624;background:#fff5f5;cursor:pointer}.date-row #date::-webkit-calendar-picker-indicator{width:30px;height:30px;cursor:pointer}.date-row #calendar-open{display:flex;align-items:center;justify-content:center;gap:10px;width:auto;flex-shrink:0;margin:0;padding:12px 24px;background:#c51624;color:white;border:0;border-radius:10px;font-size:23px;font-weight:900}.date-row #calendar-open:hover{background:#a5101b}.date-row #calendar-open:focus-visible,.date-row #date:focus-visible{outline:3px solid #235b83;outline-offset:3px}.date-row svg{width:36px;height:36px;flex-shrink:0}@media(max-width:550px){.date-row{gap:8px}.date-row #date{font-size:22px;padding:10px 6px}.date-row #calendar-open{font-size:16px;padding:10px;gap:5px}.date-row svg{width:25px;height:25px}.date-row #date::-webkit-calendar-picker-indicator{width:20px;height:20px}}@media print{.date-row #calendar-open{display:none}}
+.date-row #end{flex:1;min-width:0;font-size:32px;color:#a91220;border:3px solid #c51624;background:#fff5f5}.date-row #end-open{width:auto;margin:0;background:#c51624;font-size:23px;font-weight:900;flex-shrink:0}.date-row #end::-webkit-calendar-picker-indicator{width:30px;height:30px}@media(max-width:550px){.date-row #end{font-size:22px;padding:10px 6px}.date-row #end-open{font-size:16px;padding:10px}} section h2{font-size:16px!important;white-space:nowrap;letter-spacing:-.02em}label[for=date],label[for=end]{font-size:15px!important;white-space:nowrap;letter-spacing:-.02em}.date-row input[type=date]{font-size:16px!important;padding:8px 6px!important;min-height:0!important;height:auto!important}tbody td:first-child{font-size:14px!important;line-height:1.3!important;letter-spacing:-.3px!important;overflow-wrap:normal!important;word-break:keep-all!important}tbody td:nth-child(2){font-size:16px!important;line-height:1.3!important}tbody td:nth-child(2) small{font-size:10.5px!important}tbody tr td:last-child{font-size:14.5px!important;line-height:1.35!important;letter-spacing:-.3px!important}tbody tr td:last-child small{font-size:10.5px!important}thead th{font-size:13px!important}.date-row #calendar-open,.date-row #end-open{display:none!important}header{padding:12px 18px!important}header h1{margin:0!important;font-size:22px!important;line-height:1.3!important}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;main&gt;&lt;header&gt;&lt;h1&gt;상품별 승인 유효기간&lt;/h1&gt;&lt;/header&gt;&lt;section&gt;&lt;h2&gt;채번등록일 선택 및 상품별 예상 만료일&lt;/h2&gt;&lt;label for=&quot;date&quot;&gt;채번등록일을 지정하세요&lt;/label&gt;&lt;div class=&quot;date-row&quot;&gt;&lt;input type=&quot;date&quot; id=&quot;date&quot;&gt;&lt;button type=&quot;button&quot; id=&quot;calendar-open&quot; aria-label=&quot;채번등록일 달력 열기&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;rect x=&quot;3&quot; y=&quot;5&quot; width=&quot;18&quot; height=&quot;16&quot; rx=&quot;2&quot;/&gt;&lt;path d=&quot;M16 3v4M8 3v4M3 10h18M8 14h2M14 14h2M8 17h2M14 17h2&quot;/&gt;&lt;/svg&gt;달력 열기&lt;/button&gt;&lt;/div&gt;&lt;small style=&quot;white-space:nowrap;font-size:12px;letter-spacing:-.3px&quot;&gt;날짜를 선택하면 세 상품의 예상 만료일이 즉시 표시됩니다.&lt;/small&gt;&lt;details style=&quot;margin-top:16px&quot;&gt;&lt;summary&gt;임시공휴일 추가 설정&lt;/summary&gt;&lt;label for=&quot;extra&quot;&gt;추가 휴일 (YYYY-MM-DD, 쉼표 또는 줄바꿈으로 구분)&lt;/label&gt;&lt;textarea id=&quot;extra&quot; rows=&quot;2&quot; style=&quot;width:100%;font:inherit&quot; placeholder=&quot;2027-01-04&quot;&gt;&lt;/textarea&gt;&lt;label&gt;&lt;input id=&quot;sat&quot; type=&quot;checkbox&quot; checked style=&quot;width:auto&quot;&gt; 토요일도 휴일로 처리&lt;/label&gt;&lt;small&gt;추가 날짜는 이 브라우저에 저장됩니다(저장 허용 시).&lt;/small&gt;&lt;/details&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;대출 상품&lt;/th&gt;&lt;th&gt;승인 유효기간&lt;/th&gt;&lt;th&gt;예상 만료일&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&lt;tr&gt;&lt;td&gt;주택담보대출&lt;/td&gt;&lt;td&gt;2개월&lt;/td&gt;&lt;td id=&quot;r2&quot;&gt;—&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;주거용오피스텔(담보)&lt;/td&gt;&lt;td&gt;1개월&lt;/td&gt;&lt;td id=&quot;r1&quot;&gt;—&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;전세자금대출&lt;/td&gt;&lt;td&gt;45일&lt;small&gt;채번등록일 포함&lt;/small&gt;&lt;/td&gt;&lt;td id=&quot;r45&quot;&gt;—&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/section&gt;&lt;section&gt;&lt;h2&gt;대출 실행일 기준 채번등록일 역산&lt;/h2&gt;&lt;label for=&quot;end&quot; style=&quot;color:#c51624;font-size:26px&quot;&gt;대출 실행일을 지정하세요&lt;/label&gt;&lt;div class=&quot;date-row&quot;&gt;&lt;input type=&quot;date&quot; id=&quot;end&quot;&gt;&lt;button type=&quot;button&quot; id=&quot;end-open&quot;&gt;▦ 달력 열기&lt;/button&gt;&lt;/div&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;대출 상품&lt;/th&gt;&lt;th&gt;승인 유효기간&lt;/th&gt;&lt;th&gt;채번등록일&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&lt;tr&gt;&lt;td&gt;주택담보대출&lt;/td&gt;&lt;td&gt;2개월&lt;/td&gt;&lt;td id=&quot;b2&quot;&gt;—&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;주거용오피스텔(담보)&lt;/td&gt;&lt;td&gt;1개월&lt;/td&gt;&lt;td id=&quot;b1&quot;&gt;—&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;전세자금대출&lt;/td&gt;&lt;td&gt;45일&lt;small&gt;채번등록일 포함&lt;/small&gt;&lt;/td&gt;&lt;td id=&quot;b45&quot;&gt;—&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/section&gt;&lt;section&gt;&lt;h2&gt;계산 기준&lt;/h2&gt;&lt;small&gt;채번일기준 : 주택담보대출 2개월, 주거용오피스텔(담보) 1개월 더하며, 전세자금대출은 채번등록일을 1일차로 포함하여 45일(채번등록일 + 44일)로 계산합니다. 해당 월에 같은 날짜가 없으면 말일을 적용합니다. 만료일이 휴일이면 다음 비휴일까지 연장합니다. 기본적으로 토·일요일도 제외합니다.&lt;/small&gt;&lt;/section&gt;&lt;button onclick=&quot;window.print()&quot;&gt;인쇄 / PDF 저장&lt;/button&gt;&lt;footer&gt;GLOBAL MORTGAGE | 여신실무 교육자료&lt;/footer&gt;&lt;/main&gt;&lt;script&gt;const holidays=new Set((&#x27;2026-01-01 2026-02-16 2026-02-17 2026-02-18 2026-03-01 2026-03-02 2026-05-01 2026-05-05 2026-05-24 2026-05-25 2026-06-03 2026-06-06 2026-07-17 2026-08-15 2026-08-17 2026-09-24 2026-09-25 2026-09-26 2026-10-03 2026-10-05 2026-10-09 2026-12-25 2027-01-01 2027-02-06 2027-02-07 2027-02-08 2027-02-09 2027-03-01 2027-05-01 2027-05-03 2027-05-05 2027-05-13 2027-06-06 2027-07-17 2027-07-19 2027-08-15 2027-08-16 2027-09-14 2027-09-15 2027-09-16 2027-10-03 2027-10-04 2027-10-09 2027-10-11 2027-12-25 2027-12-27&#x27;).split(&#x27; &#x27;));const extra=document.getElementById(&#x27;extra&#x27;),sat=document.getElementById(&#x27;sat&#x27;);try{extra.value=localStorage.getItem(&#x27;extraHolidays&#x27;)||&#x27;&#x27;}catch(e){}function key(t){return [t.getFullYear(),String(t.getMonth()+1).padStart(2,&#x27;0&#x27;),String(t.getDate()).padStart(2,&#x27;0&#x27;)].join(&#x27;-&#x27;)}function off(t){return t.getDay()===0||(sat.checked&amp;&amp;t.getDay()===6)||holidays.has(key(t))||extra.value.split(/[\s,;]+/).includes(key(t))}extra.addEventListener(&#x27;input&#x27;,()=&gt;{try{localStorage.setItem(&#x27;extraHolidays&#x27;,extra.value)}catch(e){}calc()});sat.addEventListener(&#x27;change&#x27;,calc);const d=document.getElementById(&#x27;date&#x27;);function calc(){for(const n of [2,1,45]){const r=document.getElementById(&#x27;r&#x27;+n);if(!d.value){r.textContent=&#x27;—&#x27;;continue}const [y,m,day]=d.value.split(&#x27;-&#x27;).map(Number);const t=new Date(y,m-1,day,12);if(n===45)t.setDate(t.getDate()+44);else{t.setDate(1);t.setMonth(t.getMonth()+n);t.setDate(Math.min(day,new Date(t.getFullYear(),t.getMonth()+1,0).getDate()))}const original=key(t);while(off(t))t.setDate(t.getDate()+1);r.textContent=new Intl.DateTimeFormat(&#x27;ko-KR&#x27;,{year:&#x27;numeric&#x27;,month:&#x27;2-digit&#x27;,day:&#x27;2-digit&#x27;,weekday:&#x27;short&#x27;}).format(t);if(original!==key(t)){const note=document.createElement(&#x27;small&#x27;);note.textContent=&#x27;휴일 연장 (기존 &#x27;+original+&#x27;)&#x27;;r.append(note)}if(t.getFullYear()&lt;2026||t.getFullYear()&gt;2027){const note=document.createElement(&#x27;small&#x27;);note.textContent=&#x27;공휴일 자료 범위 밖 — 확인 필요&#x27;;r.append(note)}}}document.getElementById(&#x27;calendar-open&#x27;).addEventListener(&#x27;click&#x27;,()=&gt;{d.focus();try{if(typeof d.showPicker===&#x27;function&#x27;){d.showPicker();return}}catch(e){}d.click()});d.addEventListener(&#x27;input&#x27;,calc);d.addEventListener(&#x27;change&#x27;,calc);const now=new Date();d.value=[now.getFullYear(),String(now.getMonth()+1).padStart(2,&#x27;0&#x27;),String(now.getDate()).padStart(2,&#x27;0&#x27;)].join(&#x27;-&#x27;);calc();
+const end=document.getElementById(&#x27;end&#x27;);
+function expiry(start,n){const t=new Date(start);const day=t.getDate();if(n===45)t.setDate(day+44);else{t.setDate(1);t.setMonth(t.getMonth()+n);t.setDate(Math.min(day,new Date(t.getFullYear(),t.getMonth()+1,0).getDate()))}while(off(t))t.setDate(t.getDate()+1);return t}
+function fmt(t){return new Intl.DateTimeFormat(&#x27;ko-KR&#x27;,{year:&#x27;numeric&#x27;,month:&#x27;2-digit&#x27;,day:&#x27;2-digit&#x27;,weekday:&#x27;short&#x27;}).format(t)}
+function reverse(){for(const n of [2,1,45]){const r=document.getElementById(&#x27;b&#x27;+n);r.textContent=&#x27;—&#x27;;if(!end.value)continue;const [y,m,day]=end.value.split(&#x27;-&#x27;).map(Number);const target=new Date(y,m-1,day,12);while(off(target))target.setDate(target.getDate()+1);const matches=[];const t=new Date(target);while(t.getFullYear()&gt;=1){const e=expiry(t,n);if(key(e)===key(target))matches.push(new Date(t));if(e&lt;target)break;t.setDate(t.getDate()-1)}r.textContent=matches.length?fmt(matches[0]):&#x27;해당 날짜 없음&#x27;;function note(v){const a=document.createElement(&#x27;small&#x27;);a.textContent=v;r.append(a)}if(matches.length&gt;1)note(&#x27;가능한 등록일: &#x27;+matches.slice(1).map(fmt).join(&#x27;, &#x27;));if(key(target)!==end.value)note(&#x27;휴일 조정 만료일: &#x27;+fmt(target));if(target.getFullYear()&lt;2026||target.getFullYear()&gt;2027||matches.some(a=&gt;a.getFullYear()&lt;2026||a.getFullYear()&gt;2027))note(&#x27;공휴일 자료 범위 밖 — 확인 필요&#x27;)}}
+end.addEventListener(&#x27;input&#x27;,reverse);end.addEventListener(&#x27;change&#x27;,reverse);extra.addEventListener(&#x27;input&#x27;,reverse);sat.addEventListener(&#x27;change&#x27;,reverse);document.getElementById(&#x27;end-open&#x27;).addEventListener(&#x27;click&#x27;,()=&gt;{end.focus();try{end.showPicker();return}catch(e){}end.click()});end.value=d.value;reverse();
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;"></iframe>
+  <script>
+  function etcTab(n){
+    var app=document.getElementById('prepayFeeApp'); if(!app) return;
+    [].forEach.call(app.querySelectorAll(':scope > iframe'),function(f){ var p=f.getAttribute('data-etcpane')||'0'; f.style.display = (+p===n)? 'block' : 'none'; });
+    [].forEach.call(document.querySelectorAll('#etcSubTabs button'),function(b){ b.classList.toggle('on', +b.getAttribute('data-etc')===n); });
+    try{ localStorage.setItem('etcSubTab', String(n)); }catch(e){}
+  }
+  (function(){ var go=function(){ var n=0; try{ n=+(localStorage.getItem('etcSubTab')||0)||0; }catch(e){} etcTab(n); }; go(); document.addEventListener('DOMContentLoaded',go); })();
+  </script>
   <iframe title="중도상환수수료 계산기" style="width:100%; border:none; display:block; height:calc(100vh - 60px); min-height:900px;" scrolling="yes" srcdoc="&lt;!DOCTYPE html&gt;
 &lt;html lang=&quot;ko&quot;&gt;
 &lt;head&gt;&lt;script&gt;/* 26.11.14: 다른 창(탭)에서 계산기를 새로 열면 이 창은 저장 중지 */
