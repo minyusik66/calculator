@@ -1746,6 +1746,10 @@ function sameDay(t){ if(!t) return false; var a=new Date(Number(t)), b=new Date(
 &lt;style&gt;
 /* 26.12.04: 공유자(웹 주소 index.html)에서는 「가산·우대·본부금리」 탭 · 「유동성반영표시」 · 홈페이지 금리맞추기 버튼 숨김 */
 /* 26.12.06: 공유자 — 「기타 요율」 탭도 숨김 */
+/* 26.12.06: 공유자 — 홈페이지금리 상이 안내·표시 숨김 */
+html.wd-web .cmp-diff{ display:none !important; }
+html.wd-web td.home-diff, html.wd-web #jeonse-hug td.final-rate.home-diff, html.wd-web #jeonse-sgi td.final-rate.home-diff, html.wd-web table td.final-rate.home-diff{ outline:none !important; }
+html.wd-web td.home-diff::after, html.wd-web #jeonse-hug td.final-rate.home-diff::after, html.wd-web #jeonse-sgi td.final-rate.home-diff::after, html.wd-web table td.final-rate.home-diff::after{ content:none !important; display:none !important; }
 html.wd-web .tab-bulkadj, html.wd-web label.liquidity-toggle, html.wd-web #bulkadj, html.wd-web .gfix-btn, html.wd-web button.tab[onclick*=&quot;&#x27;calc&#x27;&quot;], html.wd-web #calc, html.wd-web button.tab[onclick*=&quot;&#x27;prefer&#x27;&quot;], html.wd-web #prefer{ display:none !important; }
 &lt;/style&gt;
 &lt;script&gt;
@@ -5204,9 +5208,9 @@ window.addEventListener(&#x27;pageshow&#x27;, () =&gt; adoptNewerStored(false));
     if(!n){ el.style.display=&#x27;none&#x27;; return; }
     const when=h.date?(&#x27; · 홈페이지 &#x27;+h.date+(h.auto?&#x27;&#x27;:&#x27; 내장값&#x27;)):&#x27;&#x27;;
     el.style.display=&#x27;inline-block&#x27;;
-    if(!diffs.length){ el.style.background=&#x27;#E8F5E9&#x27;; el.style.color=&#x27;#1B5E20&#x27;; el.style.border=&#x27;1.5px solid #2E7D32&#x27;;
+    if(!diffs.length){ el.classList.remove(&#x27;cmp-diff&#x27;); el.style.background=&#x27;#E8F5E9&#x27;; el.style.color=&#x27;#1B5E20&#x27;; el.style.border=&#x27;1.5px solid #2E7D32&#x27;;
       el.innerHTML=&#x27;✓ 홈페이지와 동일 &lt;span style=&quot;font-weight:600;&quot;&gt;(&#x27;+n+&#x27;개 항목&#x27;+when+&#x27;)&lt;/span&gt;&#x27;; }
-    else { el.style.background=&#x27;#FFEBEE&#x27;; el.style.color=&#x27;#B71C1C&#x27;; el.style.border=&#x27;1.5px solid #C62828&#x27;;
+    else { el.classList.add(&#x27;cmp-diff&#x27;); el.style.background=&#x27;#FFEBEE&#x27;; el.style.color=&#x27;#B71C1C&#x27;; el.style.border=&#x27;1.5px solid #C62828&#x27;;
       el.innerHTML=&#x27;⚠ 홈페이지금리와 상이 &lt;span style=&quot;font-weight:600;&quot;&gt;(표/홈: &#x27;+diffs.join(&#x27;, &#x27;)+when+&#x27;)&lt;/span&gt;&#x27;; }
   }
   window.updateAptHomeCmp=upd;
@@ -5243,9 +5247,9 @@ window.addEventListener(&#x27;pageshow&#x27;, () =&gt; adoptNewerStored(false));
     if(!n){ el.style.display=&#x27;none&#x27;; return; }
     const when=h.date?(&#x27; · 홈페이지 &#x27;+h.date+(h.auto?&#x27;&#x27;:&#x27; 내장값&#x27;)):&#x27;&#x27;;
     el.style.display=&#x27;inline-block&#x27;;
-    if(!diffs.length){ el.style.background=&#x27;#E8F5E9&#x27;; el.style.color=&#x27;#1B5E20&#x27;; el.style.border=&#x27;1.5px solid #2E7D32&#x27;;
+    if(!diffs.length){ el.classList.remove(&#x27;cmp-diff&#x27;); el.style.background=&#x27;#E8F5E9&#x27;; el.style.color=&#x27;#1B5E20&#x27;; el.style.border=&#x27;1.5px solid #2E7D32&#x27;;
       el.innerHTML=&#x27;✓ 홈페이지와 동일 &lt;span style=&quot;font-weight:600;&quot;&gt;(&#x27;+used.join(&#x27;·&#x27;)+&#x27; &#x27;+n+&#x27;개 항목&#x27;+when+&#x27;)&lt;/span&gt;&#x27;; }
-    else { el.style.background=&#x27;#FFEBEE&#x27;; el.style.color=&#x27;#B71C1C&#x27;; el.style.border=&#x27;1.5px solid #C62828&#x27;;
+    else { el.classList.add(&#x27;cmp-diff&#x27;); el.style.background=&#x27;#FFEBEE&#x27;; el.style.color=&#x27;#B71C1C&#x27;; el.style.border=&#x27;1.5px solid #C62828&#x27;;
       el.innerHTML=&#x27;⚠ 홈페이지금리와 상이 &lt;span style=&quot;font-weight:600;&quot;&gt;(표/홈: &#x27;+diffs.join(&#x27;, &#x27;)+when+&#x27;)&lt;/span&gt;&#x27;; }
   }
   window.updateJeonseHomeCmp=upd;
@@ -5281,9 +5285,9 @@ window.addEventListener(&#x27;pageshow&#x27;, () =&gt; adoptNewerStored(false));
     if(!n){ el.style.display=&#x27;none&#x27;; return; }
     const when=h.date?(&#x27; · 홈페이지 &#x27;+h.date+(h.auto?&#x27;&#x27;:&#x27; 내장값&#x27;)):&#x27;&#x27;;
     el.style.display=&#x27;inline-block&#x27;;
-    if(!diffs.length){ el.style.background=&#x27;#E8F5E9&#x27;; el.style.color=&#x27;#1B5E20&#x27;; el.style.border=&#x27;1.5px solid #2E7D32&#x27;;
+    if(!diffs.length){ el.classList.remove(&#x27;cmp-diff&#x27;); el.style.background=&#x27;#E8F5E9&#x27;; el.style.color=&#x27;#1B5E20&#x27;; el.style.border=&#x27;1.5px solid #2E7D32&#x27;;
       el.innerHTML=&#x27;✓ 홈페이지와 동일 &lt;span style=&quot;font-weight:600;&quot;&gt;(&#x27;+n+&#x27;개 항목&#x27;+when+&#x27;)&lt;/span&gt;&#x27;; }
-    else { el.style.background=&#x27;#FFEBEE&#x27;; el.style.color=&#x27;#B71C1C&#x27;; el.style.border=&#x27;1.5px solid #C62828&#x27;;
+    else { el.classList.add(&#x27;cmp-diff&#x27;); el.style.background=&#x27;#FFEBEE&#x27;; el.style.color=&#x27;#B71C1C&#x27;; el.style.border=&#x27;1.5px solid #C62828&#x27;;
       el.innerHTML=&#x27;⚠ 홈페이지금리와 상이 &lt;span style=&quot;font-weight:600;&quot;&gt;(표/홈: &#x27;+diffs.join(&#x27;, &#x27;)+when+&#x27;)&lt;/span&gt;&#x27;; }
   }
   if(typeof recalculate===&#x27;function&#x27;){ const _rc=recalculate; recalculate=function(){ const r=_rc.apply(this,arguments); try{ upd(); }catch(e){} return r; }; }
@@ -5324,9 +5328,9 @@ window.addEventListener(&#x27;pageshow&#x27;, () =&gt; adoptNewerStored(false));
     if(!n){ el.style.display=&#x27;none&#x27;; return; }
     const src=&#x27; · 홈페이지 COFIX &#x27;+(h._cofixDate||&#x27;-&#x27;)+(h._okc?&#x27;&#x27;:&#x27; 내장값&#x27;)+&#x27; / 기준금리현황 &#x27;+(h._varDate||&#x27;-&#x27;)+(h._okv?&#x27;&#x27;:&#x27; 내장값&#x27;);
     el.style.display=&#x27;block&#x27;;
-    if(!diffs.length){ el.style.background=&#x27;#E8F5E9&#x27;; el.style.color=&#x27;#1B5E20&#x27;; el.style.border=&#x27;1.5px solid #2E7D32&#x27;;
+    if(!diffs.length){ el.classList.remove(&#x27;cmp-diff&#x27;); el.style.background=&#x27;#E8F5E9&#x27;; el.style.color=&#x27;#1B5E20&#x27;; el.style.border=&#x27;1.5px solid #2E7D32&#x27;;
       el.innerHTML=&#x27;✓ 홈페이지 기준금리와 동일 &lt;span style=&quot;font-weight:600;&quot;&gt;(&#x27;+n+&#x27;개 항목&#x27;+src+&#x27;)&lt;/span&gt;&#x27;; }
-    else { el.style.background=&#x27;#FFEBEE&#x27;; el.style.color=&#x27;#B71C1C&#x27;; el.style.border=&#x27;1.5px solid #C62828&#x27;;
+    else { el.classList.add(&#x27;cmp-diff&#x27;); el.style.background=&#x27;#FFEBEE&#x27;; el.style.color=&#x27;#B71C1C&#x27;; el.style.border=&#x27;1.5px solid #C62828&#x27;;
       /* 26.12.01: 줄 나눔 — 제목(+사유) / (표/홈 비교) / · 홈페이지 COFIX·기준금리현황 날짜 / · 금융채 설명 */
       const rs=baseDiffReason(h), src2=&#x27; · 홈페이지 COFIX &#x27;+(h._cofixDate||&#x27;-&#x27;)+(h._okc?&#x27;&#x27;:&#x27; 내장값&#x27;)+&#x27; / 기준금리현황 &#x27;+(h._varDate||&#x27;-&#x27;)+(h._okv?&#x27;&#x27;:&#x27; 내장값&#x27;);
       el.innerHTML=&#x27;⚠ 홈페이지 기준금리와 상이&#x27;+(window.__fbDiff?&#x27; — 산출 기준·반영일 차이&#x27;:&#x27;&#x27;)+
