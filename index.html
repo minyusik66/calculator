@@ -11880,6 +11880,7 @@ function setMainLoanType(type){
   dsrMainType = type;
   if(switching) applyMainTypeValues(type);
   if(switching &amp;&amp; type===&#x27;전세대출&#x27; &amp;&amp; loadMainTypeStore()[&#x27;전세대출&#x27;].dsrLoan==null) applyJeonseLoanDefault(true);
+  jeonseStress15();
   const hidden = document.getElementById(&#x27;dsrMainType&#x27;);
   if(hidden) hidden.value = type;
   document.querySelectorAll(&#x27;.main-type-tab&#x27;).forEach(btn=&gt;btn.classList.remove(&#x27;active&#x27;));
@@ -11889,10 +11890,14 @@ function setMainLoanType(type){
   renderDsr();
   saveInputMemory();
 }
+/* 26.12.07: 전세대출(코픽스) 스트레스금리는 항상 1.5% */
+(function(){ function fx(){ try{ /* 26.12.07: 파일을 열면 본건 기본값 담보대출 (전세대출계산기 DSR 칸은 제외) */ if(!document.documentElement.classList.contains(&#x27;dsr-embed&#x27;) &amp;&amp; typeof dsrMainType!==&#x27;undefined&#x27; &amp;&amp; dsrMainType===&#x27;전세대출&#x27; &amp;&amp; typeof setMainLoanType===&#x27;function&#x27;){ setMainLoanType(&#x27;담보대출&#x27;); return; } if(typeof dsrMainType!==&#x27;undefined&#x27; &amp;&amp; dsrMainType===&#x27;전세대출&#x27;){ jeonseStress15(); if(typeof updateMainTypeFieldVisibility===&#x27;function&#x27;) updateMainTypeFieldVisibility(); if(typeof renderDsr===&#x27;function&#x27;) renderDsr(); if(typeof saveInputMemory===&#x27;function&#x27;) saveInputMemory(); } }catch(e){} } if(document.readyState===&#x27;complete&#x27;) setTimeout(fx,300); else window.addEventListener(&#x27;load&#x27;,function(){ setTimeout(fx,300); }); })();
+function jeonseStress15(){ try{ if(dsrMainType===&#x27;전세대출&#x27;){ const rp=document.getElementById(&#x27;dsrRepay&#x27;); if(rp &amp;&amp; rp.value!==&#x27;일시상환&#x27;) rp.value=&#x27;일시상환&#x27;; /* 26.12.07: 전세대출 상환방법 기본값 만기일시 */ const c=document.getElementById(&#x27;dsrCofixYn&#x27;), st=document.getElementById(&#x27;dsrStressRate&#x27;); if(c &amp;&amp; st &amp;&amp; c.value===&#x27;코픽스&#x27; &amp;&amp; parseFloat(st.value)!==1.5) st.value=&#x27;1.5&#x27;; } }catch(e){} }
 function syncMainTypeFromHidden(){
   const hidden = document.getElementById(&#x27;dsrMainType&#x27;);
   const type = (hidden &amp;&amp; (hidden.value===&#x27;전세대출&#x27;)) ? &#x27;전세대출&#x27; : &#x27;담보대출&#x27;;
   dsrMainType = type;
+  jeonseStress15();
   document.querySelectorAll(&#x27;.main-type-tab&#x27;).forEach(btn=&gt;btn.classList.remove(&#x27;active&#x27;));
   const btn = document.getElementById(&#x27;dsrMainTypeBtn&#x27;+type);
   if(btn) btn.classList.add(&#x27;active&#x27;);
@@ -12057,6 +12062,10 @@ function updateAddButton(){
 function addOtherLoan(){
   if(otherLoanVisibleCount&gt;=N_OTHER_LOANS) return;
   otherLoanVisibleCount++;
+  /* 26.12.07: 새로 추가한 기타부채 칸은 항상 기본값(이전에 쓰던 값 지움) */
+  { const n=otherLoanVisibleCount, sv=(p,v)=&gt;{ const e=document.getElementById(p+n); if(e) e.value=v; };
+    sv(&#x27;olType&#x27;,&#x27;주택담보대출&#x27;); sv(&#x27;olRepay&#x27;,&#x27;원리금상환&#x27;); sv(&#x27;olAmt&#x27;,&#x27;&#x27;); sv(&#x27;olBal&#x27;,&#x27;&#x27;); sv(&#x27;olRate&#x27;,&#x27;&#x27;); sv(&#x27;olTerm&#x27;, String((typeof OL_TERM_DEFAULT!==&#x27;undefined&#x27; &amp;&amp; OL_TERM_DEFAULT[&#x27;주택담보대출&#x27;])||360)); sv(&#x27;olRem&#x27;,&#x27;&#x27;); sv(&#x27;olGrace&#x27;,&#x27;&#x27;); sv(&#x27;olPartial&#x27;,&#x27;0&#x27;);
+    const pw=document.getElementById(&#x27;olPartialWrap&#x27;+n); if(pw) pw.style.display=&#x27;none&#x27;; }
   document.getElementById(&#x27;olCard&#x27;+otherLoanVisibleCount).style.display = &#x27;block&#x27;;
   updateAddButton();
   renderDsr();
@@ -15700,6 +15709,22 @@ window.addEventListener(&#x27;message&#x27;,function(e){ var d=e.data; if(!d||d.
   var a=document.querySelector(&#x27;.inst.active&#x27;); var cur=a? a.id.replace(&#x27;tab-&#x27;,&#x27;&#x27;) : &#x27;dsr&#x27;;
   if(cur!==&#x27;dsr&#x27;) lastEtc=cur; setMode(cur===&#x27;dsr&#x27;?&#x27;dsr&#x27;:&#x27;etc&#x27;);
 })();
+&lt;/script&gt;&lt;script&gt;/* 26.12.07: 기타부채 종류 「중도금」 선택 시 주의 안내 팝업 */
+(function(){
+  function pop(sel){
+    var old=document.getElementById(&#x27;jdPop&#x27;); if(old) old.remove();
+    var r=sel.getBoundingClientRect(), p=document.createElement(&#x27;div&#x27;); p.id=&#x27;jdPop&#x27;;
+    p.style.cssText=&#x27;position:absolute;z-index:99999;left:&#x27;+Math.max(8,Math.min(r.left+window.scrollX, document.documentElement.clientWidth-288))+&#x27;px;top:&#x27;+(r.bottom+window.scrollY+6)+&#x27;px;width:280px;max-width:calc(100vw - 16px);background:#FFF4E5;border:2px solid #E8A33D;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.22);padding:10px 12px 8px;font-size:12.5px;line-height:1.55;color:#5B3A06;&#x27;;
+    p.innerHTML=&#x27;&lt;div style=&quot;font-weight:900;color:#C62828;margin-bottom:3px;&quot;&gt;⚠ 중도금대출 주의&lt;/div&gt;중도금대출은 현재까지 대출 집행잔액이 아닌 &lt;b&gt;총 중도금 합계&lt;/b&gt;가 잡힐 수도 있습니다.&lt;div style=&quot;text-align:right;margin-top:6px;&quot;&gt;&lt;button type=&quot;button&quot; style=&quot;font:inherit;font-size:12px;font-weight:800;padding:4px 14px;border-radius:6px;border:1px solid #E8A33D;background:#fff;color:#5B3A06;&quot;&gt;확인&lt;/button&gt;&lt;/div&gt;&#x27;;
+    p.querySelector(&#x27;button&#x27;).onclick=function(){ p.remove(); };
+    document.body.appendChild(p);
+  }
+  var last={}, ready=false;
+  function chk(t){ if(!t||!/^olType\d+$/.test(t.id||&#x27;&#x27;)) return; var v=t.value, was=last[t.id]; last[t.id]=v; if(ready &amp;&amp; v===&#x27;중도금및이주비&#x27; &amp;&amp; was!==&#x27;중도금및이주비&#x27;) pop(t); }
+  [&#x27;change&#x27;,&#x27;input&#x27;].forEach(function(ev){ document.addEventListener(ev,function(e){ chk(e.target); },true); });
+  /* 화면에서 값이 바뀌었는데 이벤트가 안 오는 경우까지 확인 */
+  setInterval(function(){ document.querySelectorAll(&#x27;select[id^=&quot;olType&quot;]&#x27;).forEach(chk); ready=true; },700);
+})();
 &lt;/script&gt;&lt;/body&gt;
 
 
@@ -18375,7 +18400,7 @@ renderHistory(0);
             &lt;select id=&quot;ownHouse&quot; style=&quot;font-size:11px; letter-spacing:-.5px; padding-left:6px; padding-right:22px;&quot;&gt;&lt;option value=&quot;미보유&quot;&gt;없음&lt;/option&gt;&lt;option value=&quot;투기3억APT&quot;&gt;투기·투과지역 3억초과 아파트&lt;/option&gt;&lt;option value=&quot;보유&quot;&gt;기타지역&lt;/option&gt;&lt;/select&gt;
             &lt;div class=&quot;help-pop&quot; id=&quot;help-ownloc&quot; style=&quot;font-size:10.5px; line-height:1.5;&quot;&gt;&lt;b&gt;전세대출보증 – 제한 대상 확대&lt;/b&gt;&lt;br&gt;(전세대출 신규취급·만기연장 원칙적 금지)&lt;br&gt;&lt;br&gt;&lt;b&gt;[ 기 존 ]&lt;/b&gt;&lt;br&gt;&lt;b style=&quot;color:#C62828;&quot;&gt;· 다주택자&lt;/b&gt;&lt;br&gt;&lt;b style=&quot;color:#C62828;&quot;&gt;· 투기·투기과열지역 아파트(3억원 초과) 취득자&lt;/b&gt;&lt;br&gt;&amp;nbsp;&amp;nbsp;- 투기·투기과열지역 효력 발생일 이후 아파트에 대한 매매계약을 체결한 자&lt;br&gt;&amp;nbsp;&amp;nbsp;※ 규제지역 지정 효력발생일(&#x27;25.10.16) 이전 취득 증빙시 예외 적용 가능&lt;br&gt;· 기타지역: 그 외 1주택 보유 → 대출한도 임차보증금×80% &amp;amp; &lt;b style=&quot;color:#C62828;&quot;&gt;최대 2억원&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;[ 추 가 27.01.01 ]&lt;/b&gt;&lt;br&gt;&lt;b style=&quot;color:#C62828;&quot;&gt;· 투기 목적의 비거주 1주택자 (아래 모두 해당하는 자)&lt;/b&gt;&lt;br&gt;&amp;nbsp;&amp;nbsp;- 수도권·규제지역 내 아파트 보유 1주택자(부부 합산)&lt;br&gt;&amp;nbsp;&amp;nbsp;- 해당 주택을 임대차 중인 경우(본인 또는 배우자 가족 임대차 제외)&lt;br&gt;&amp;nbsp;&amp;nbsp;- 본인과 배우자가 모두 해당 주택에 실거주한 적이 없을 경우&lt;/div&gt;
           &lt;/div&gt;
-          &lt;div class=&quot;field&quot;&gt;&lt;div class=&quot;field-label-row&quot;&gt;&lt;label style=&quot;font-size:10px; white-space:nowrap; letter-spacing:-.4px;&quot;&gt;세대원 주택보유(DSR대상)&lt;/label&gt;&lt;span class=&quot;help-ico&quot; id=&quot;dsrGoBtn&quot; onclick=&quot;openDsrFromJeonse()&quot; style=&quot;display:none; background:#1B3A6B; color:#fff;&quot;&gt;DSR계산&lt;/span&gt;&lt;/div&gt;
+          &lt;div class=&quot;field&quot;&gt;&lt;div class=&quot;field-label-row&quot;&gt;&lt;label style=&quot;font-size:10px; white-space:nowrap; letter-spacing:-.4px;&quot;&gt;세대원 주택보유(DSR대상)&lt;/label&gt;&lt;span class=&quot;help-ico&quot; id=&quot;dsrGoBtn&quot; onclick=&quot;openDsrFromJeonse()&quot; style=&quot;display:none; background:#fff; color:#D32F2F; border:1.5px solid #D32F2F; font-weight:900;&quot;&gt;DSR대상&lt;/span&gt;&lt;style&gt;#dsrGoBtn{animation:dsrBlink 1s steps(1,end) infinite;} @keyframes dsrBlink{50%{opacity:.15;}}&lt;/style&gt;&lt;/div&gt;
             &lt;select id=&quot;memberOwn&quot;&gt;&lt;option value=&quot;미보유&quot;&gt;미보유&lt;/option&gt;&lt;option value=&quot;보유&quot;&gt;보유&lt;/option&gt;&lt;/select&gt;
           &lt;/div&gt;
         &lt;/div&gt;&lt;/div&gt;
@@ -28453,6 +28478,104 @@ function openDsrFromJeonse(){
   try{ switchTab=window.switchTab; }catch(e){}
   /* 26.12.07: 파일을 열면 항상 전세대출계산기 탭 */
   jsMode(&#x27;calc&#x27;);
+})();
+&lt;/script&gt;&lt;script&gt;/* 26.12.07: DSR 대상(주택보유 또는 세대원 주택보유)이면 할인료 선택 위에 담보대출계산기의 「본건(전세대출)·기타부채·최종결과」를 그대로 표시 */
+(function(){
+  var box=null, fr=null, built=false, lastKey=&#x27;&#x27;;
+  function isDsr(){ var o=document.getElementById(&#x27;ownHouse&#x27;), m=document.getElementById(&#x27;memberOwn&#x27;); return (o &amp;&amp; o.value!==&#x27;미보유&#x27;) || (m &amp;&amp; m.value===&#x27;보유&#x27;); }
+  function g(id){ var e=document.getElementById(id); return e? e.value : &#x27;&#x27;; }
+  function build(){
+    if(built) return true;
+    var src=&#x27;&#x27;; try{ var f1=parent.document.querySelector(&#x27;iframe[title=&quot;담보대출계산기&quot;]&#x27;); src=f1 &amp;&amp; f1.srcdoc; }catch(e){}
+    if(!src) return false;
+    var head=&#x27;&lt;script&gt;window.__wp=(window.parent&amp;&amp;window.parent.parent)||window.parent;document.documentElement.classList.add(&quot;dsr-embed&quot;);&lt;\/script&gt;&#x27;
+      +&#x27;&lt;style&gt;html.dsr-embed:not(#_z),html.dsr-embed:not(#_z) body:not(#_z),html.dsr-embed .wrap{background:transparent!important;background-color:transparent!important;background-image:none!important}html.dsr-embed body{min-height:0!important;padding:0!important;margin:0!important;background:transparent!important}&#x27;
+      +&#x27;html.dsr-embed body&gt;*:not(.wrap):not(#jdPop){display:none!important}&#x27;
+      +&#x27;html.dsr-embed .wrap{padding:0!important;margin:0!important;max-width:none!important}&#x27;
+      +&#x27;html.dsr-embed .wrap&gt;*:not(#tab-dsr){display:none!important}&#x27;
+      +&#x27;html.dsr-embed #tab-dsr{display:block!important}&#x27;
+      +&#x27;html.dsr-embed [id=&quot;dsrMainTypeBtn담보대출&quot;]{display:none!important}&#x27;
+      +&#x27;html.dsr-embed #tab-dsr&gt;*:not(.panel-self-input):not(.panel-other-input):not(.dsr-final){display:none!important}&lt;/style&gt;&#x27;;
+    src=src.replace(/window\.parent/g,&#x27;window.__wp&#x27;).replace(/([^.\w])parent\.postMessage/g,&#x27;$1__wp.postMessage&#x27;).replace(/([^.\w])parent!==window/g,&#x27;$1__wp!==window&#x27;);
+    src=src.replace(&#x27;&lt;head&gt;&#x27;,&#x27;&lt;head&gt;&#x27;+head);
+    box=document.createElement(&#x27;div&#x27;); box.id=&#x27;jsDsrEmbed&#x27;; box.style.cssText=&#x27;display:none; margin:10px 0; padding:8px 8px 6px; background:#FFFBEA; border:2px solid #E8C872; border-radius:14px; box-shadow:0 2px 6px rgba(0,0,0,.08);&#x27;;
+    box.innerHTML=&#x27;&lt;div style=&quot;font-weight:900;font-size:13px;color:#1F3B57;margin:0 2px 4px;&quot;&gt;📊 DSR 대상 — 본건(전세대출) · 기타부채 입력&lt;/div&gt;&lt;div id=&quot;jsDsrInc&quot; style=&quot;display:none;&quot;&gt;&lt;/div&gt;&#x27;;
+    fr=document.createElement(&#x27;iframe&#x27;); fr.title=&#x27;DSR 입력(전세)&#x27;; fr.style.cssText=&#x27;width:100%;border:0;display:block;height:600px;background:transparent;&#x27;;
+    fr.setAttribute(&#x27;scrolling&#x27;,&#x27;no&#x27;);
+    fr.addEventListener(&#x27;load&#x27;,function(){
+      try{ var dd=fr.contentDocument, clr=function(){ [dd.documentElement, dd.body].forEach(function(e){ if(e.style.getPropertyValue(&#x27;background&#x27;)!==&#x27;transparent&#x27;) e.style.setProperty(&#x27;background&#x27;,&#x27;transparent&#x27;,&#x27;important&#x27;); }); };
+        clr(); var mo=new MutationObserver(clr); [dd.documentElement, dd.body].forEach(function(e){ mo.observe(e,{attributes:true,attributeFilter:[&#x27;style&#x27;]}); }); }catch(e){}
+      try{ var d=fr.contentDocument; var fh=d.querySelector(&#x27;#tab-dsr .final-head&#x27;); var p=fh&amp;&amp;fh.closest(&#x27;.panel&#x27;); if(p) p.classList.add(&#x27;dsr-final&#x27;); }catch(e){}
+      /* 26.12.07: 대출기간 옆 「소득금액 (원/년)」 — 기본정보입력 소득금액과 항상 같은 값 */
+      try{ var ed=fr.contentDocument, grid=ed.getElementById(&#x27;dsrTermGraceGrid&#x27;);
+        if(grid &amp;&amp; !ed.getElementById(&#x27;jsIncMirror&#x27;)){
+          var fd=ed.createElement(&#x27;div&#x27;); fd.className=&#x27;field&#x27;; fd.innerHTML=&#x27;&lt;label&gt;소득금액 (원/년)&lt;/label&gt;&lt;input type=&quot;text&quot; inputmode=&quot;numeric&quot; id=&quot;jsIncMirror&quot; autocomplete=&quot;off&quot;&gt;&#x27;;
+          grid.appendChild(fd);
+          var mi=ed.getElementById(&#x27;jsIncMirror&#x27;), src=document.getElementById(&#x27;income&#x27;);
+          var fmtv=function(x){ var n=String(x||&#x27;&#x27;).replace(/[^0-9]/g,&#x27;&#x27;); return n? (+n).toLocaleString(&#x27;ko-KR&#x27;) : &#x27;&#x27;; };
+          mi.value=fmtv(src&amp;&amp;src.value);
+          mi.addEventListener(&#x27;input&#x27;,function(e){ e.stopPropagation(); var v=fmtv(mi.value); mi.value=v; if(src){ src.value=v; src.dispatchEvent(new Event(&#x27;input&#x27;,{bubbles:true})); src.dispatchEvent(new Event(&#x27;change&#x27;,{bubbles:true})); } },true);
+          mi.addEventListener(&#x27;focus&#x27;,function(){ try{ mi.select(); }catch(e){} });
+          if(src){ var back=function(){ if(ed.activeElement!==mi) mi.value=fmtv(src.value); }; src.addEventListener(&#x27;input&#x27;,back); src.addEventListener(&#x27;change&#x27;,back); setInterval(back,1500); }
+        } }catch(e){}
+      push(true); setTimeout(fit,300); setTimeout(fit,1200);
+      /* 여기서 입력한 값을 담보대출계산기 화면에도 반영 */
+      try{ var sy=function(){ clearTimeout(sy.t); sy.t=setTimeout(function(){ patchStore(); try{ var w=parent.document.querySelector(&#x27;iframe[title=&quot;담보대출계산기&quot;]&#x27;).contentWindow; if(w.restoreInputMemory){ w.restoreInputMemory(); if(w.syncMainTypeFromHidden) w.syncMainTypeFromHidden(); if(w.updateMainTypeFieldVisibility) w.updateMainTypeFieldVisibility(); if(w.renderDsr) w.renderDsr(); var ht=w.document.getElementById(&#x27;dsrMainType&#x27;); if(ht &amp;&amp; ht.value===&#x27;전세대출&#x27; &amp;&amp; w.setMainLoanType) w.setMainLoanType(&#x27;담보대출&#x27;); } }catch(e){} },700); };
+        fr.contentDocument.addEventListener(&#x27;change&#x27;,sy,true); fr.contentDocument.addEventListener(&#x27;input&#x27;,sy,true); fr.contentDocument.addEventListener(&#x27;click&#x27;,function(){ setTimeout(fit,200); setTimeout(fit,700); },true); }catch(e){}
+    });
+    box.appendChild(fr);
+    var anchor=document.getElementById(&#x27;p-discount&#x27;); anchor.parentNode.insertBefore(box, anchor);
+    fr.srcdoc=src; built=true; return true;
+  }
+  function push(force){
+    if(!fr||!fr.contentWindow) return;
+    var key=g(&#x27;loanAmount&#x27;)+&#x27;|&#x27;+g(&#x27;loanRate&#x27;)+&#x27;|&#x27;+g(&#x27;income&#x27;);
+    if(!force &amp;&amp; key===lastKey) return; lastKey=key;
+    try{ fr.contentWindow.postMessage({type:&#x27;wdOpenDsr&#x27;, loan:g(&#x27;loanAmount&#x27;), rate:g(&#x27;loanRate&#x27;)},&#x27;*&#x27;); }catch(e){}
+    setTimeout(applyInc,200); setTimeout(applyInc,900);
+    setTimeout(fit,400);
+  }
+  /* 26.12.07: 소득은 전세대출계산기 「소득금액 (원/년)」을 근로소득(상시)으로 사용 — 담보대출계산기에 저장된 소득은 건드리지 않음 */
+  var INC=[&#x27;dsrIncomeType&#x27;,&#x27;dsrWorkNow&#x27;,&#x27;dsrWorkPrev&#x27;,&#x27;dsrWorkPrev2&#x27;,&#x27;dsrWorkMonths&#x27;,&#x27;dsrBizNow&#x27;,&#x27;dsrBizPrev&#x27;,&#x27;dsrBizPrev2&#x27;,&#x27;dsrBizShort&#x27;,&#x27;dsrPension&#x27;,&#x27;dsrHealth&#x27;,&#x27;dsrCard&#x27;,&#x27;dsrKcb&#x27;];
+  function mainWin(){ try{ return parent.document.querySelector(&#x27;iframe[title=&quot;담보대출계산기&quot;]&#x27;).contentWindow; }catch(e){ return null; } }
+  function patchStore(){
+    try{ var mw=mainWin(), md=mw&amp;&amp;mw.document, K=&#x27;damboLoanCalculator_inputMemory_v2&#x27;, o=JSON.parse(localStorage.getItem(K)||&#x27;null&#x27;); if(!o||!o.values||!md) return;
+      INC.forEach(function(id){ var e=md.getElementById(id); if(e) o.values[id]=e.value; }); localStorage.setItem(K, JSON.stringify(o)); }catch(e){}
+  }
+  function applyInc(){
+    if(!fr||!fr.contentWindow) return; var w=fr.contentWindow, d=fr.contentDocument; if(!d) return;
+    var n=String(g(&#x27;income&#x27;)).replace(/[^0-9]/g,&#x27;&#x27;), v=n? (+n).toLocaleString(&#x27;ko-KR&#x27;) : &#x27;&#x27;;
+    var lab=document.getElementById(&#x27;jsDsrInc&#x27;); if(lab) lab.textContent=&#x27;소득: 위 「소득금액 : &#x27;+(v||&#x27;0&#x27;)+&#x27;원」 사용&#x27;;
+    var set=function(id,val){ var e=d.getElementById(id); if(e) e.value=val; };
+    set(&#x27;dsrIncomeType&#x27;,&#x27;상시소득&#x27;); [&#x27;dsrWorkNow&#x27;,&#x27;dsrWorkPrev&#x27;,&#x27;dsrWorkPrev2&#x27;].forEach(function(id){ set(id,v); });
+    [&#x27;dsrWorkMonths&#x27;,&#x27;dsrBizNow&#x27;,&#x27;dsrBizPrev&#x27;,&#x27;dsrBizPrev2&#x27;,&#x27;dsrBizShort&#x27;,&#x27;dsrPension&#x27;,&#x27;dsrHealth&#x27;,&#x27;dsrCard&#x27;,&#x27;dsrKcb&#x27;].forEach(function(id){ set(id,&#x27;&#x27;); });
+    try{ if(w.renderDsr) w.renderDsr(); }catch(e){}
+    patchStore(); setTimeout(fit,200);
+  }
+  function fit(){
+    if(!fr||box.style.display===&#x27;none&#x27;) return;
+    try{ var d=fr.contentDocument, t=d.getElementById(&#x27;tab-dsr&#x27;); if(!t) return;
+      var h=Math.ceil(t.getBoundingClientRect().height)+4; if(h&gt;50 &amp;&amp; Math.abs(h-fr.offsetHeight)&gt;2) fr.style.height=h+&#x27;px&#x27;; }catch(e){}
+  }
+  function upd(){
+    var on=isDsr() &amp;&amp; document.body.classList.contains(&#x27;jsm-calc&#x27;);
+    if(on &amp;&amp; !build()) return;
+    if(box){ var was=box.style.display!==&#x27;none&#x27;; box.style.display=on?&#x27;&#x27;:&#x27;none&#x27;; if(on){ if(!was) push(true); else push(false); fit(); } }
+  }
+  /* 26.12.07: DSR 대상인데 DSR(스트레스 반영) 40% 초과 → 결과창에 대출불가 안내 */
+  function dsrNotice(){
+    var pr=document.getElementById(&#x27;p-result&#x27;), body=pr&amp;&amp;pr.querySelector(&#x27;.panel-body&#x27;); if(!body) return;
+    var nb=document.getElementById(&#x27;jsDsrNotice&#x27;);
+    if(!nb){ nb=document.createElement(&#x27;div&#x27;); nb.id=&#x27;jsDsrNotice&#x27;; nb.style.cssText=&#x27;display:none;margin:8px 8px 4px;padding:9px 10px;border-radius:10px;background:#FDECEC;border:2px solid #E57373;color:#C62828;font-weight:900;font-size:14px;text-align:center;line-height:1.45;&#x27;; body.insertBefore(nb, body.firstChild); }
+    var show=false, txt=&#x27;&#x27;;
+    try{ if(box &amp;&amp; box.style.display!==&#x27;none&#x27; &amp;&amp; fr &amp;&amp; fr.contentDocument){ var d=fr.contentDocument, t=(d.getElementById(&#x27;dsrDsr&#x27;)||{}).textContent||&#x27;&#x27;, v=parseFloat(String(t).replace(/[^0-9.]/g,&#x27;&#x27;));
+      if(isFinite(v) &amp;&amp; v&gt;40){ show=true; txt=&#x27;⛔ 대출불가 — DSR 40% 초과&lt;br&gt;&lt;span style=&quot;font-size:12.5px;font-weight:800;&quot;&gt;DSR 대상 · DSR(스트레스 반영) &lt;b&gt;&#x27;+v.toFixed(2)+&#x27;%&lt;/b&gt; &amp;gt; 40%&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:11.5px;font-weight:700;color:#7A2E2E;&quot;&gt;기타부채 상환·대출금 감액 등으로 40% 이내가 되어야 합니다&lt;/span&gt;&#x27;; } } }catch(e){}
+    nb.style.display=show?&#x27;&#x27;:&#x27;none&#x27;; if(show &amp;&amp; nb.innerHTML!==txt) nb.innerHTML=txt;
+  }
+  setInterval(dsrNotice,1000);
+  function init(){ [&#x27;ownHouse&#x27;,&#x27;memberOwn&#x27;,&#x27;loanAmount&#x27;,&#x27;loanRate&#x27;,&#x27;income&#x27;].forEach(function(id){ var e=document.getElementById(id); if(e){ e.addEventListener(&#x27;change&#x27;,upd); e.addEventListener(&#x27;input&#x27;,function(){ clearTimeout(upd.t); upd.t=setTimeout(upd,400); }); } });
+    setTimeout(upd,1500); setInterval(function(){ upd(); fit(); },1500); }
+  if(document.readyState===&#x27;loading&#x27;) document.addEventListener(&#x27;DOMContentLoaded&#x27;,init); else init();
 })();
 &lt;/script&gt;&lt;/body&gt;
 
