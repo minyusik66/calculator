@@ -1771,9 +1771,9 @@ html.wd-web .tab-bulkadj, html.wd-web label.liquidity-toggle, html.wd-web #bulka
 &lt;!-- 탭 --&gt;
 &lt;div class=&quot;tabs&quot;&gt;
 &lt;button class=&quot;tab active&quot; onclick=&quot;showPanel(&#x27;apt&#x27;, this)&quot;&gt;🏢&lt;span&gt;우리아파트론&lt;/span&gt;&lt;/button&gt;
-&lt;button class=&quot;tab&quot; onclick=&quot;showPanel(&#x27;real&#x27;, this)&quot;&gt;🏠&lt;span&gt;우리부동산론&lt;/span&gt;&lt;/button&gt;
-&lt;button class=&quot;tab&quot; onclick=&quot;showPanel(&#x27;officetel&#x27;, this)&quot;&gt;🏢&lt;span&gt;주거용오피스텔&lt;/span&gt;&lt;/button&gt;
 &lt;button class=&quot;tab&quot; onclick=&quot;showPanel(&#x27;jeonse&#x27;, this)&quot;&gt;🏠&lt;span&gt;우리전세론&lt;/span&gt;&lt;/button&gt;
+&lt;button class=&quot;tab&quot; onclick=&quot;showPanel(&#x27;officetel&#x27;, this)&quot;&gt;🏢&lt;span&gt;주거용오피스텔&lt;/span&gt;&lt;/button&gt;
+&lt;button class=&quot;tab&quot; onclick=&quot;showPanel(&#x27;real&#x27;, this)&quot;&gt;🏠&lt;span&gt;우리부동산론&lt;/span&gt;&lt;/button&gt;
 &lt;button class=&quot;tab&quot; onclick=&quot;showPanel(&#x27;prefer&#x27;, this)&quot;&gt;📋&lt;span&gt;금리우대 상세&lt;/span&gt;&lt;/button&gt;
 &lt;button class=&quot;tab&quot; onclick=&quot;showPanel(&#x27;calc&#x27;, this)&quot;&gt;📖&lt;span&gt;기타 요율&lt;/span&gt;&lt;/button&gt;
 &lt;label class=&quot;liquidity-toggle&quot;&gt;&lt;input id=&quot;liquidity-toggle&quot; onchange=&quot;setLiquidityDisplay(this.checked)&quot; type=&quot;checkbox&quot;/&gt; 유동성반영표시&lt;/label&gt;
@@ -7605,13 +7605,13 @@ table.fee.final-fee.two tr.site-row &gt; *{border-top:2px solid #6A1B9A !importa
   &lt;header&gt;
     &lt;div class=&quot;eyebrow&quot;&gt;WOORI BANK COLLATERAL LOAN SUITE&lt;/div&gt;
     &lt;h1 id=&quot;mcTitle&quot;&gt;담보대출계산기&lt;/h1&gt;
-    &lt;div style=&quot;margin-top:6px; display:flex; align-items:center; gap:6px; flex-wrap:nowrap;&quot;&gt;
+    &lt;div style=&quot;margin-top:6px; display:none; align-items:center; gap:6px; flex-wrap:nowrap;&quot;&gt;
       &lt;span id=&quot;headerBondRate&quot; style=&quot;font-family:&#x27;IBM Plex Mono&#x27;,monospace; font-size:11px; line-height:1.25; color:#E8A15C; font-weight:700; border:1px solid var(--gold-dim); border-radius:4px; padding:2px 8px; white-space:nowrap; flex-shrink:0;&quot;&gt;채권할인율 -&lt;/span&gt;
       &lt;span id=&quot;headerBondRateFetchStatus&quot; style=&quot;font-size:11px; font-weight:700; padding:3px 10px; border-radius:10px; white-space:normal; overflow:visible; text-overflow:clip; min-width:0; flex:1 1 auto; line-height:1.3;&quot;&gt;&lt;/span&gt;
       &lt;span class=&quot;bond-lookup-icon&quot; id=&quot;bondLookupIcon&quot; onclick=&quot;openBondLookupModal()&quot; title=&quot;날짜별 채권할인율 수동조회&quot; style=&quot;flex-shrink:0;&quot;&gt;🔍&lt;/span&gt;
     &lt;/div&gt;
     &lt;div style=&quot;margin-top:1px; display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap;&quot;&gt;
-      &lt;div id=&quot;headerBondFeeRow&quot; style=&quot;display:none; align-items:center; gap:6px; flex-wrap:wrap;&quot;&gt;
+      &lt;style&gt;/* 26.12.07: 헤더 채권할인료·인지대·MCG·합계 표시 삭제 */#headerBondFeeRow{display:none!important}&lt;/style&gt;&lt;div id=&quot;headerBondFeeRow&quot; style=&quot;display:none; align-items:center; gap:6px; flex-wrap:wrap;&quot;&gt;
         &lt;span id=&quot;headerBondFee&quot; style=&quot;font-family:&#x27;IBM Plex Mono&#x27;,monospace; font-size:11px; line-height:1.25; color:#fff; font-weight:700; border:1px solid var(--gold-dim); border-radius:4px; padding:2px 8px;&quot;&gt;채권할인료 -&lt;/span&gt;
         &lt;span id=&quot;headerBondStamp&quot; style=&quot;font-family:&#x27;IBM Plex Mono&#x27;,monospace; font-size:11px; line-height:1.25; color:#fff; font-weight:700; border:1px solid var(--gold-dim); border-radius:4px; padding:2px 8px;&quot;&gt;인지대 -&lt;/span&gt;
         &lt;span id=&quot;headerMcFee&quot; style=&quot;font-family:&#x27;IBM Plex Mono&#x27;,monospace; font-size:11px; line-height:1.25; color:#fff; font-weight:700; border:1px solid var(--gold-dim); border-radius:4px; padding:2px 8px; display:none;&quot;&gt;MCG 보증료 -&lt;/span&gt;
@@ -7622,8 +7622,22 @@ table.fee.final-fee.two tr.site-row &gt; *{border-top:2px solid #6A1B9A !importa
     &lt;p class=&quot;hdr-sign&quot; style=&quot;display:flex; justify-content:flex-end; align-items:center; gap:6px;&quot;&gt;&lt;/p&gt;
   &lt;/header&gt;
 
+  &lt;style&gt;/* 26.12.07: DSR&amp;DTI등 · 일반계산기 · 기타각종계산기 */
+  .tabs-util{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr) !important;}
+  .tabs.tabs-util .tab{min-width:0; overflow:hidden;}
+  .tabs.tabs-util .tab{letter-spacing:-.5px; padding-left:2px !important; padding-right:2px !important;}
+  .tabs.tabs-util .tab.mode-on, .tabs.tabs-util .tab.active{background:linear-gradient(180deg,#7FBFB2 0%,#5FA597 100%) !important; border-color:#4E8F82 !important; box-shadow:0 4px 0 #3E7A6E !important;}
+  .tabs.tabs-util .tab.mode-on, .tabs.tabs-util .tab.mode-on *, .tabs.tabs-util .tab.active, .tabs.tabs-util .tab.active *{color:#06302A !important;}
+  body.mc-dsr .tabs.tabs-primary, body.mc-dsr .tabs.tabs-secondary{display:none !important;}
+  .tabs.tabs-primary .tab[data-tab=&quot;dsr&quot;]{display:none !important;}
+  .mc-hdr-row{display:flex; gap:6px; margin-top:6px;}
+  .mc-hdr-row .tab{flex:1 1 0; display:flex; align-items:center; justify-content:center; gap:4px; white-space:nowrap; font-size:11.5px; font-weight:700; padding:4px 6px; border-radius:6px; cursor:pointer; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.35); color:#fff; box-shadow:none;}
+  .mc-hdr-row .tab *:not(.notice-badge){color:#fff !important;}
+  &lt;/style&gt;
   &lt;div class=&quot;tabs tabs-util&quot;&gt;
-    &lt;div class=&quot;tab&quot; id=&quot;btnGCalc&quot; onclick=&quot;toggleGCalc()&quot;&gt;🧮 계산기&lt;/div&gt;
+    &lt;div class=&quot;tab&quot; id=&quot;btnDsrMode&quot; data-tab=&quot;dsr&quot; onclick=&quot;mcMode(&#x27;dsr&#x27;)&quot;&gt;📊 대출가능여부계산&lt;/div&gt;
+    &lt;div class=&quot;tab&quot; id=&quot;btnEtcMode&quot; onclick=&quot;mcMode(&#x27;etc&#x27;)&quot;&gt;🧰 기타 계산기&lt;/div&gt;
+    &lt;div class=&quot;tab&quot; id=&quot;btnGCalc&quot; onclick=&quot;toggleGCalc()&quot;&gt;🧮 일반계산기&lt;/div&gt;
     &lt;div class=&quot;tab&quot; id=&quot;btnNotice&quot; onclick=&quot;openNoticeModal()&quot;&gt;📢 주요내용 메모&lt;span id=&quot;noticeCountBadge&quot; class=&quot;notice-badge&quot; style=&quot;display:none;&quot;&gt;&lt;/span&gt;&lt;/div&gt;
     &lt;div class=&quot;tab&quot; id=&quot;btnRelatedLinks&quot; onclick=&quot;toggleRelatedLinks()&quot;&gt;🔗 관련링크 &lt;span id=&quot;relatedLinksArrow&quot; style=&quot;font-size:9px;&quot;&gt;▾&lt;/span&gt;&lt;/div&gt;
   &lt;/div&gt;
@@ -9031,11 +9045,11 @@ renderHistory(0);
       var top=fr.top+cr.top, bottom=fr.top+cr.bottom, head=0;
       var el=pw.document.elementFromPoint(pw.innerWidth/2, 3);
       while(el &amp;&amp; el!==pw.document.body){ var st=pw.getComputedStyle(el).position; if(st===&#x27;sticky&#x27;||st===&#x27;fixed&#x27;){ head=el.getBoundingClientRect().bottom; break; } el=el.parentElement; }
-      if(top&gt;=head &amp;&amp; bottom&lt;=pw.innerHeight) return;
+      /* 26.12.07: 일반계산기를 열면 항상 계산기 제목이 고정 메뉴 바로 아래 오도록 맞춤 */
       pw.scrollBy({top: top-head-4, behavior:&#x27;smooth&#x27;});
     }catch(e){}
   }
-  new MutationObserver(function(){ var on=wrap.style.display!==&#x27;none&#x27; &amp;&amp; wrap.offsetParent!==null; if(on &amp;&amp; !was) setTimeout(fit,60); was=on; }).observe(wrap,{attributes:true,attributeFilter:[&#x27;style&#x27;,&#x27;class&#x27;]});
+  new MutationObserver(function(){ var on=wrap.style.display!==&#x27;none&#x27; &amp;&amp; wrap.offsetParent!==null; if(on &amp;&amp; !was){ setTimeout(fit,60); setTimeout(fit,450); setTimeout(fit,900); } was=on; }).observe(wrap,{attributes:true,attributeFilter:[&#x27;style&#x27;,&#x27;class&#x27;]});
 })();
 &lt;/script&gt;
 &lt;/div&gt;
@@ -12662,9 +12676,11 @@ function renderDsr(){
   const newDti = dtiIncome&gt;0? (selfNewDtiPI+otherNewDtiSum)/dtiIncome : null;
   const dsr = dsrIncome&gt;0? (selfDsrPI+otherDsrSum)/dsrIncome : null;
 
-  g(&#x27;dsrDti&#x27;).textContent = dti===null? &#x27;-&#x27; : (dti*100).toFixed(2)+&#x27;%&#x27;;
-  g(&#x27;dsrNewDti&#x27;).textContent = newDti===null? &#x27;-&#x27; : (newDti*100).toFixed(2)+&#x27;%&#x27;;
-  g(&#x27;dsrDsr&#x27;).textContent = dsr===null? &#x27;-&#x27; : (dsr*100).toFixed(2)+&#x27;%&#x27;;
+  /* 26.12.06: 비정상 값 표시 방지 — 숫자가 아니거나 음수면 &#x27;-&#x27;, 999.99% 초과는 &#x27;999.99%↑&#x27; */
+  const pctTxt = v =&gt; (v===null || !isFinite(v) || v&lt;0) ? &#x27;-&#x27; : (v*100&gt;999.99 ? &#x27;999.99%↑&#x27; : (v*100).toFixed(2)+&#x27;%&#x27;);
+  g(&#x27;dsrDti&#x27;).textContent = pctTxt(dti);
+  g(&#x27;dsrNewDti&#x27;).textContent = pctTxt(newDti);
+  g(&#x27;dsrDsr&#x27;).textContent = pctTxt(dsr);
 
   const totalPrincipal = loan + otherAmountSum;
   const dsrExceed = dsr!==null &amp;&amp; ((dsr&gt;0.60 &amp;&amp; totalPrincipal&gt;100000000) || dsr&gt;0.40);
@@ -12839,6 +12855,9 @@ function setBondRateFetchStatus(status, customText){
     el.style.border = s.border;
     el.classList.toggle(&#x27;bond-rate-blink-fail&#x27;, status===&#x27;fail&#x27;);
   });
+  /* 26.12.07: 헤더 채권할인율 줄은 자동조회 실패일 때만 표시 */
+  const hRow=(document.getElementById(&#x27;headerBondRate&#x27;)||{}).parentElement;
+  if(hRow) hRow.style.display = (status===&#x27;fail&#x27;||status===&#x27;warn&#x27;) ? &#x27;flex&#x27; : &#x27;none&#x27;;
 }
 
 // ===================== 기타부채 이율 자동조회 (예금은행 가계대출 잔액기준 금리) =====================
@@ -15654,7 +15673,28 @@ window.addEventListener(&#x27;message&#x27;,function(e){ var d=e.data; if(!d||d.
 #matrixTable{table-layout:fixed; width:100%;} #matrixTable th{font-size:10px; white-space:nowrap; padding:4px 1px;} #matrixTable th:first-child, #matrixTable td.rowlab{width:13%; white-space:nowrap; font-size:9.5px; letter-spacing:-.4px; padding:2px 1px;}
 #matrixTable td{padding:3px 1px;} #matrixTable .rate-input{font-size:11px !important; width:100% !important; min-width:0 !important; padding:2px 0 !important; text-align:center; box-sizing:border-box;} #matrixTable .rate-cap{font-size:9px !important; letter-spacing:-.5px !important;}
 &lt;/style&gt;
-&lt;/body&gt;
+&lt;script&gt;/* 26.12.07: 담보대출계산기 — 주요내용 메모·관련링크는 헤더 안으로, DSR&amp;DTI등 / 기타각종계산기 탭 전환 */
+(function(){
+  var hdr=document.querySelector(&#x27;header&#x27;), bn=document.getElementById(&#x27;btnNotice&#x27;), br=document.getElementById(&#x27;btnRelatedLinks&#x27;), rd=document.getElementById(&#x27;relatedLinksDoc&#x27;);
+  if(hdr &amp;&amp; bn &amp;&amp; br){ var row=document.createElement(&#x27;div&#x27;); row.className=&#x27;mc-hdr-row&#x27;; row.appendChild(bn); row.appendChild(br); var sign=hdr.querySelector(&#x27;.hdr-sign&#x27;); hdr.insertBefore(row, sign||null); if(rd){ rd.style.marginTop=&#x27;6px&#x27;; hdr.insertBefore(rd, sign||null); } }
+  /* 26.12.07: 탭 3개가 화면 폭에 들어가도록 넘치면 글자 자동 축소 */
+  function fitUtil(){ document.querySelectorAll(&#x27;.tabs.tabs-util .tab&#x27;).forEach(function(t){ if(!t.clientWidth) return; t.style.fontSize=&#x27;&#x27;; var fs=parseFloat(getComputedStyle(t).fontSize)||12, n=0; while(t.scrollWidth&gt;t.clientWidth+1 &amp;&amp; fs&gt;7 &amp;&amp; n++&lt;40){ fs-=0.5; t.style.setProperty(&#x27;font-size&#x27;, fs+&#x27;px&#x27;, &#x27;important&#x27;); } }); }
+  window.addEventListener(&#x27;resize&#x27;, fitUtil); window.addEventListener(&#x27;load&#x27;, fitUtil); setTimeout(fitUtil,0); setTimeout(fitUtil,800);
+  if(document.fonts &amp;&amp; document.fonts.ready) document.fonts.ready.then(fitUtil);
+  var lastEtc=&#x27;loancalc&#x27;;
+  function setMode(m){ document.body.classList.toggle(&#x27;mc-dsr&#x27;, m===&#x27;dsr&#x27;); document.body.classList.toggle(&#x27;mc-etc&#x27;, m===&#x27;etc&#x27;);
+    var e=document.getElementById(&#x27;btnEtcMode&#x27;); if(e) e.classList.toggle(&#x27;mode-on&#x27;, m===&#x27;etc&#x27;); var dd=document.getElementById(&#x27;btnDsrMode&#x27;); if(dd) dd.classList.toggle(&#x27;mode-on&#x27;, m===&#x27;dsr&#x27;); }
+  var _sw=window.switchTab;
+  window.switchTab=function(name){ _sw.apply(this, arguments); if(name===&#x27;dsr&#x27;) setMode(&#x27;dsr&#x27;); else { lastEtc=name; setMode(&#x27;etc&#x27;); } };
+  try{ switchTab=window.switchTab; }catch(e){}
+  window.mcMode=function(m){
+    var gw=document.getElementById(&#x27;gcalcWrap&#x27;); if(gw &amp;&amp; gw.style.display!==&#x27;none&#x27; &amp;&amp; typeof toggleGCalc===&#x27;function&#x27;) toggleGCalc();
+    switchTab(m===&#x27;dsr&#x27; ? &#x27;dsr&#x27; : (lastEtc||&#x27;loancalc&#x27;));
+  };
+  var a=document.querySelector(&#x27;.inst.active&#x27;); var cur=a? a.id.replace(&#x27;tab-&#x27;,&#x27;&#x27;) : &#x27;dsr&#x27;;
+  if(cur!==&#x27;dsr&#x27;) lastEtc=cur; setMode(cur===&#x27;dsr&#x27;?&#x27;dsr&#x27;:&#x27;etc&#x27;);
+})();
+&lt;/script&gt;&lt;/body&gt;
 
 
 &lt;/html&gt;"></iframe>
@@ -16850,7 +16890,7 @@ function toggleDetail(id, btn){
 
   &lt;!-- ============ RELATED LINKS + DEBT RATE LOOKUP ============ --&gt;
   &lt;div style=&quot;display:flex; gap:8px; margin:6px 0 8px; align-items:flex-start;&quot;&gt;
-  &lt;div id=&quot;btnGCalc&quot; onclick=&quot;toggleGCalc()&quot; style=&quot;flex:0 0 auto; padding:7px 12px; background:#2F5597; border:1px solid #1F3F78; border-radius:6px; font-size:11.5px; font-weight:700; color:#FFFFFF; letter-spacing:.03em; cursor:pointer; white-space:nowrap;&quot;&gt;🧮 계산기&lt;/div&gt;
+  &lt;div id=&quot;btnGCalc&quot; onclick=&quot;toggleGCalc()&quot; style=&quot;flex:0 0 auto; padding:7px 12px; background:#2F5597; border:1px solid #1F3F78; border-radius:6px; font-size:11.5px; font-weight:700; color:#FFFFFF; letter-spacing:.03em; cursor:pointer; white-space:nowrap;&quot;&gt;🧮 일반계산기&lt;/div&gt;
   &lt;div style=&quot;flex:1; min-width:0; padding:7px 10px; background:#2F5597; border:1px solid #1F3F78; border-radius:6px;&quot;&gt;
     &lt;div onclick=&quot;var b=document.getElementById(&#x27;relatedLinksBody&#x27;); var a=document.getElementById(&#x27;relatedLinksArrow&#x27;); if(b.style.display===&#x27;none&#x27;){b.style.display=&#x27;block&#x27;; a.textContent=&#x27;▲&#x27;;}else{b.style.display=&#x27;none&#x27;; a.textContent=&#x27;▼&#x27;;}&quot; style=&quot;font-size:11.5px; font-weight:700; color:#FFFFFF; letter-spacing:.03em; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:4px;&quot;&gt;
       &lt;span&gt;🔗 관련링크&lt;/span&gt;
@@ -18284,15 +18324,28 @@ renderHistory(0);
       var top=fr.top+cr.top, bottom=fr.top+cr.bottom, head=0;
       var el=pw.document.elementFromPoint(pw.innerWidth/2, 3);
       while(el &amp;&amp; el!==pw.document.body){ var st=pw.getComputedStyle(el).position; if(st===&#x27;sticky&#x27;||st===&#x27;fixed&#x27;){ head=el.getBoundingClientRect().bottom; break; } el=el.parentElement; }
-      if(top&gt;=head &amp;&amp; bottom&lt;=pw.innerHeight) return;
+      /* 26.12.07: 일반계산기를 열면 항상 계산기 제목이 고정 메뉴 바로 아래 오도록 맞춤 */
       pw.scrollBy({top: top-head-4, behavior:&#x27;smooth&#x27;});
     }catch(e){}
   }
-  new MutationObserver(function(){ var on=wrap.style.display!==&#x27;none&#x27; &amp;&amp; wrap.offsetParent!==null; if(on &amp;&amp; !was) setTimeout(fit,60); was=on; }).observe(wrap,{attributes:true,attributeFilter:[&#x27;style&#x27;,&#x27;class&#x27;]});
+  new MutationObserver(function(){ var on=wrap.style.display!==&#x27;none&#x27; &amp;&amp; wrap.offsetParent!==null; if(on &amp;&amp; !was){ setTimeout(fit,60); setTimeout(fit,450); setTimeout(fit,900); } was=on; }).observe(wrap,{attributes:true,attributeFilter:[&#x27;style&#x27;,&#x27;class&#x27;]});
 })();
 &lt;/script&gt;
 &lt;/div&gt;
 
+  &lt;!-- 26.12.07: 전세대출계산 / 기타계산 탭 --&gt;
+  &lt;style&gt;
+  .jsm-bar{display:flex; gap:8px; margin:6px 0 0;}
+  .jsm-bar button{flex:1 1 0; min-width:0; overflow:hidden; white-space:nowrap; font:inherit; font-size:11.5px; font-weight:800; letter-spacing:.03em; height:32px; padding:0 4px; border-radius:6px; border:1px solid #1F3F78; background:#2F5597; color:#FFFFFF; cursor:pointer;}
+  .jsm-bar button.on{background:#14213D; color:#FFC773; border-color:#14213D; box-shadow:0 2px 6px rgba(0,0,0,.18);}
+  /* 26.12.07: 세 탭 기본색·글자색 통일 (선택된 탭만 진한색) */
+  #jsmBar #btnGCalc{background:#2F5597 !important; color:#FFFFFF !important; border:1px solid #1F3F78 !important; border-radius:6px !important; font-weight:800 !important; letter-spacing:.03em;}
+  #jsmBar #btnGCalc.gc-on{background:#14213D !important; color:#FFC773 !important; border-color:#14213D !important; box-shadow:0 2px 6px rgba(0,0,0,.18);}
+  body.jsm-calc .tabs-top-tools{display:none !important;}
+  body.jsm-calc #inst-receiptdate, body.jsm-calc #inst-dagagu, body.jsm-calc #inst-disclosure, body.jsm-calc #inst-cmp3, body.jsm-calc #inst-akkim, body.jsm-calc #inst-mainguide, body.jsm-calc #inst-joint, body.jsm-calc #inst-jshfhouse, body.jsm-calc #inst-jshfstd, body.jsm-calc #inst-jsrenew, body.jsm-calc #inst-jsrate1201, body.jsm-calc #inst-priceguide, body.jsm-calc #inst-incomeguide, body.jsm-calc #inst-jshfincome, body.jsm-calc #inst-writeguide, body.jsm-calc #inst-jeonsedsr, body.jsm-calc #inst-jsrepay, body.jsm-calc #inst-jsprice1030, body.jsm-calc #inst-jsnoret1001, body.jsm-calc #inst-jsrestrict, body.jsm-calc #inst-jshugspouse, body.jsm-calc #inst-jsuser{display:none !important;}
+  body.jsm-etc #p-basic, body.jsm-etc #p-discount, body.jsm-etc #p-result, body.jsm-etc .jsm-calc-only{display:none !important;}
+  &lt;/style&gt;
+  &lt;div class=&quot;jsm-bar&quot; id=&quot;jsmBar&quot;&gt;&lt;button type=&quot;button&quot; data-m=&quot;calc&quot; onclick=&quot;jsMode(&#x27;calc&#x27;,true)&quot;&gt;🧾 대출가능여부계산&lt;/button&gt;&lt;button type=&quot;button&quot; data-m=&quot;etc&quot; onclick=&quot;jsMode(&#x27;etc&#x27;,true)&quot;&gt;🧰 기타계산&lt;/button&gt;&lt;/div&gt;
   &lt;!-- ============ SPECIAL REFERENCE TABS ============ --&gt;
   &lt;div class=&quot;tabs tabs-top-tools&quot;&gt;
     &lt;div class=&quot;tab&quot; data-inst=&quot;receiptdate&quot; onclick=&quot;switchTab(&#x27;receiptdate&#x27;)&quot;&gt;접수가능일&lt;/div&gt;
@@ -28358,7 +28411,44 @@ function openDsrFromJeonse(){
   window.addEventListener(&#x27;resize&#x27;,function(){ var sp=document.getElementById(&#x27;sp27L2&#x27;); if(sp) sp.dataset.fw=&#x27;&#x27;; fit2(); });
 })();
 &lt;/script&gt;
-&lt;/body&gt;
+&lt;script&gt;/* 26.12.07: 전세대출계산 / 기타계산 탭 전환 */
+(function(){
+  /* 26.12.07: 탭 이름이 넘치면 글자 자동 축소 */
+  function fitBar(){ document.querySelectorAll(&#x27;#jsmBar &gt; *&#x27;).forEach(function(t){ if(!t.clientWidth) return; if(!t.dataset.fs0) t.dataset.fs0=parseFloat(getComputedStyle(t).fontSize)||11.5; var fs=+t.dataset.fs0, n=0; t.style.fontSize=fs+&#x27;px&#x27;; while(t.scrollWidth&gt;t.clientWidth+1 &amp;&amp; fs&gt;7 &amp;&amp; n++&lt;40){ fs-=0.5; t.style.fontSize=fs+&#x27;px&#x27;; } }); }
+  window.addEventListener(&#x27;resize&#x27;, fitBar); window.addEventListener(&#x27;load&#x27;, fitBar); setTimeout(fitBar,0); setTimeout(fitBar,800);
+  /* 26.12.07: 탭 줄을 계산기·관련링크 줄 위로 */
+  (function(){ var bar=document.getElementById(&#x27;jsmBar&#x27;), g=document.getElementById(&#x27;btnGCalc&#x27;); var row=g&amp;&amp;g.parentElement; if(bar&amp;&amp;row&amp;&amp;row.parentNode){ row.parentNode.insertBefore(bar,row); bar.appendChild(g); g.style.flex=&#x27;1 1 0&#x27;; g.style.height=&#x27;32px&#x27;; g.style.boxSizing=&#x27;border-box&#x27;; g.style.display=&#x27;flex&#x27;; g.style.alignItems=&#x27;center&#x27;; g.style.justifyContent=&#x27;center&#x27;; g.style.padding=&#x27;0 4px&#x27;; /* 26.12.07: 관련링크는 헤더 안으로 */ var rl=row.firstElementChild, hw=document.querySelector(&#x27;header .wrap&#x27;); if(rl&amp;&amp;hw){ rl.style.marginTop=&#x27;6px&#x27;; rl.style.flex=&#x27;none&#x27;; rl.style.padding=&#x27;3px 10px&#x27;; hw.appendChild(rl); row.style.display=&#x27;none&#x27;; } } })();
+  var ETC=[&#x27;receiptdate&#x27;,&#x27;dagagu&#x27;,&#x27;disclosure&#x27;,&#x27;cmp3&#x27;,&#x27;akkim&#x27;,&#x27;mainguide&#x27;,&#x27;joint&#x27;,&#x27;jshfhouse&#x27;,&#x27;jshfstd&#x27;,&#x27;jsrenew&#x27;,&#x27;jsrate1201&#x27;,&#x27;priceguide&#x27;,&#x27;incomeguide&#x27;,&#x27;jshfincome&#x27;,&#x27;writeguide&#x27;,&#x27;jeonsedsr&#x27;,&#x27;jsrepay&#x27;,&#x27;jsprice1030&#x27;,&#x27;jsnoret1001&#x27;,&#x27;jsrestrict&#x27;,&#x27;jshugspouse&#x27;,&#x27;jsuser&#x27;], lastCalc=&#x27;hug&#x27;, lastEtc=&#x27;&#x27;;
+  /* 상품 탭 2줄(H안심전세·S서울보증 … ) 과 계산용 패널 표시 */
+  var pr=document.getElementById(&#x27;p-result&#x27;); var n=pr&amp;&amp;pr.nextElementSibling, k=0;
+  while(n &amp;&amp; k&lt;2){ if(n.classList.contains(&#x27;tabs&#x27;)){ n.classList.add(&#x27;jsm-calc-only&#x27;); k++; } n=n.nextElementSibling; }
+  document.querySelectorAll(&#x27;.inst-panel&#x27;).forEach(function(p){ var id=p.id.replace(&#x27;inst-&#x27;,&#x27;&#x27;); if(ETC.indexOf(id)&lt;0) p.classList.add(&#x27;jsm-calc-only&#x27;); });
+  function activeInst(){ var t=document.querySelector(&#x27;.tab.active[data-inst]&#x27;); return t? t.dataset.inst : &#x27;&#x27;; }
+  window.jsMode=function(m, user){
+    document.body.classList.toggle(&#x27;jsm-calc&#x27;, m===&#x27;calc&#x27;); document.body.classList.toggle(&#x27;jsm-etc&#x27;, m===&#x27;etc&#x27;);
+    document.querySelectorAll(&#x27;#jsmBar button&#x27;).forEach(function(b){ b.classList.toggle(&#x27;on&#x27;, b.dataset.m===m); });
+    try{ localStorage.setItem(&#x27;jsMode&#x27;, m); }catch(e){}
+    if(!user) return;
+    /* 26.12.07: 탭을 고르면 열려 있던 일반계산기는 닫음 */
+    var gw=document.getElementById(&#x27;gcalcWrap&#x27;); if(gw &amp;&amp; gw.style.display!==&#x27;none&#x27; &amp;&amp; typeof toggleGCalc===&#x27;function&#x27;) toggleGCalc();
+    var a=activeInst(); if(a &amp;&amp; ETC.indexOf(a)&lt;0) lastCalc=a;
+    if(m===&#x27;calc&#x27;){
+      if(ETC.indexOf(a)&gt;=0 || !a){ _sw(lastCalc||&#x27;hug&#x27;); }
+      [&#x27;p-basic&#x27;,&#x27;p-result&#x27;].forEach(function(id){ var e=document.getElementById(id); if(e) e.classList.remove(&#x27;collapsed&#x27;); });
+    } else if(lastEtc &amp;&amp; ETC.indexOf(a)&lt;0){ _sw(lastEtc); }
+  };
+  var _sw=window.switchTab;
+  window.switchTab=function(inst){
+    var a=activeInst(); if(a &amp;&amp; ETC.indexOf(a)&lt;0) lastCalc=a;
+    _sw.apply(this, arguments);
+    if(ETC.indexOf(inst)&gt;=0){ lastEtc=inst; if(!document.body.classList.contains(&#x27;jsm-etc&#x27;)) jsMode(&#x27;etc&#x27;); }
+    else if(!document.body.classList.contains(&#x27;jsm-calc&#x27;)) jsMode(&#x27;calc&#x27;);
+  };
+  try{ switchTab=window.switchTab; }catch(e){}
+  /* 26.12.07: 파일을 열면 항상 전세대출계산기 탭 */
+  jsMode(&#x27;calc&#x27;);
+})();
+&lt;/script&gt;&lt;/body&gt;
 
 
 &lt;/html&gt;"></iframe>
