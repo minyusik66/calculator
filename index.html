@@ -18697,7 +18697,7 @@ renderHistory(0);
         &lt;div class=&quot;result-summary-row&quot;&gt;&lt;span class=&quot;tight-label&quot;&gt;대출가능금액(일반)&lt;/span&gt;&lt;strong class=&quot;num&quot; id=&quot;sumHfLimit&quot;&gt;-&lt;/strong&gt;&lt;/div&gt;
         &lt;div class=&quot;result-summary-row&quot;&gt;&lt;span class=&quot;tight-label&quot;&gt;대출가능금액(우대)&lt;/span&gt;&lt;strong class=&quot;num&quot; id=&quot;sumHfSpecial&quot;&gt;-&lt;/strong&gt;&lt;/div&gt;
         &lt;div class=&quot;result-summary-row&quot;&gt;&lt;span class=&quot;tight-label sum-color-hf blink-highlight&quot;&gt;대출가능금액 채권보전(일반)&lt;/span&gt;&lt;strong class=&quot;num sum-color-hf blink-highlight&quot; id=&quot;sumHfBondGeneral&quot;&gt;-&lt;/strong&gt;&lt;/div&gt;
-        &lt;div class=&quot;result-summary-row&quot;&gt;&lt;span class=&quot;tight-label&quot;&gt;대출가능금액 채권보전(우대)&lt;/span&gt;&lt;strong class=&quot;num&quot; id=&quot;sumHfBondSpecial&quot;&gt;-&lt;/strong&gt;&lt;/div&gt;
+        &lt;div class=&quot;result-summary-row&quot;&gt;&lt;span class=&quot;tight-label&quot;&gt;대출가능금액 채권보전(우대)&lt;/span&gt;&lt;strong class=&quot;num&quot; id=&quot;sumHfBondSpecial&quot;&gt;-&lt;/strong&gt;&lt;small class=&quot;hf-pref-mini&quot; style=&quot;display:block; flex:0 0 100%; width:100%; text-align:right; font-size:9.5px; font-weight:700; color:#2F5597; letter-spacing:-.3px; margin-top:1px;&quot;&gt;보증한도 우대대상&lt;/small&gt;&lt;/div&gt;
         &lt;div class=&quot;result-summary-row&quot;&gt;&lt;span&gt;필요소득(채권보전_일반)&lt;/span&gt;&lt;strong class=&quot;num&quot; id=&quot;sumHfIncome&quot;&gt;-&lt;/strong&gt;&lt;/div&gt;
       &lt;/div&gt;
     &lt;/div&gt;
@@ -18840,7 +18840,7 @@ renderHistory(0);
       &lt;div class=&quot;limit-line hf-loan-limit-row&quot;&gt;&lt;span class=&quot;lab&quot;&gt;대출가능금액(일반)&lt;/span&gt;&lt;span class=&quot;val num&quot; id=&quot;hfLimitGeneral&quot;&gt;-&lt;/span&gt;&lt;/div&gt;
       &lt;div class=&quot;limit-line hf-loan-limit-row&quot;&gt;&lt;span class=&quot;lab&quot;&gt;대출가능금액(우대)&lt;/span&gt;&lt;span class=&quot;val num&quot; id=&quot;hfLimitSpecial&quot;&gt;-&lt;/span&gt;&lt;/div&gt;
       &lt;div class=&quot;limit-line hf-loan-limit-row&quot;&gt;&lt;span class=&quot;lab lab-highlight blink-highlight lab-compact&quot;&gt;대출가능금액 채권보전(일반)&lt;/span&gt;&lt;span class=&quot;val num blink-highlight val-compact&quot; id=&quot;hfLimitBondGeneral&quot;&gt;-&lt;/span&gt;&lt;/div&gt;
-      &lt;div class=&quot;limit-line hf-loan-limit-row&quot;&gt;&lt;span class=&quot;lab lab-compact&quot;&gt;대출가능금액 채권보전(우대)&lt;/span&gt;&lt;span class=&quot;val num val-compact&quot; id=&quot;hfLimitBondSpecial&quot;&gt;-&lt;/span&gt;&lt;/div&gt;
+      &lt;div class=&quot;limit-line hf-loan-limit-row&quot;&gt;&lt;span class=&quot;lab lab-compact&quot;&gt;대출가능금액 채권보전(우대)&lt;/span&gt;&lt;span class=&quot;val num val-compact&quot; id=&quot;hfLimitBondSpecial&quot;&gt;-&lt;/span&gt;&lt;div class=&quot;hf-pref-note&quot; style=&quot;flex:0 0 100%; width:100%; font-size:10.5px; line-height:1.5; color:#475569; margin-top:4px; letter-spacing:-.3px; white-space:normal;&quot;&gt;&lt;b style=&quot;color:#1E5AA8;font-weight:900;&quot;&gt;한도우대 대상&lt;/b&gt; : 신혼·다문화·한부모·장애인·국가유공자·의사상자·재난피해·소상공인·노부모부양 가구 → 채권보전조치(우대) 기준으로 판정&lt;/div&gt;&lt;/div&gt;
       &lt;ul class=&quot;gate-list&quot; id=&quot;hfGates&quot;&gt;&lt;/ul&gt;
     &lt;/div&gt;
     &lt;div class=&quot;panel hf-loan-limit-highlight-panel&quot;&gt;
@@ -23267,6 +23267,8 @@ function calcHF(inp){
   rule27Gate(inp, gates);
   /* 1주택자 최대한도 2억(투기·투과 아파트 외)이 적용되면 &#x27;대출신청한도 2.2억(1주택)&#x27; 판정은 중복이라 제외 */
   if(hfOwn1Cap&lt;Infinity){ const di=gates.findIndex(g=&gt;/대출신청한도/.test(String(g.text))); if(di&gt;=0) gates.splice(di,1); }
+  /* 26.12.07: 한도우대 대상 · 다자녀 정액한도 안내 */
+  gates.push({ok:true, info:true, text:&#x27;&lt;b style=&quot;color:#C2410C;font-weight:900;&quot;&gt;미성년 자녀 2명 이상(태아 포함)&lt;/b&gt; : 소득과 관계없이 정액한도 2.2억원 (1주택 2억원)&#x27;});
   const needIncome = roundup((((loanAmount*0.8)*9/8)+otherDeduct)/4, -3);
 
   // 보증료
@@ -28577,7 +28579,13 @@ function openDsrFromJeonse(){
     setTimeout(upd,1500); setInterval(function(){ upd(); fit(); },1500); }
   if(document.readyState===&#x27;loading&#x27;) document.addEventListener(&#x27;DOMContentLoaded&#x27;,init); else init();
 })();
-&lt;/script&gt;&lt;/body&gt;
+&lt;/script&gt;&lt;style&gt;/* 26.12.07: HF 대출가능금액 채권보전(일반/우대) 외곽테두리 진하게 · 일반=주황 / 우대=파랑 */
+.limit-line.hf-loan-limit-row:has(#hfLimitBondGeneral), .result-summary-row:has(#sumHfBondGeneral){border:2px solid #C8742F !important; border-radius:8px !important; margin:5px 8px !important; box-shadow:none !important;}
+.limit-line.hf-loan-limit-row:has(#hfLimitBondSpecial){flex-wrap:wrap !important;}
+.limit-line.hf-loan-limit-row:has(#hfLimitBondSpecial), .result-summary-row:has(#sumHfBondSpecial){border:2px solid #2F5597 !important; border-radius:8px !important; margin:5px 8px !important; box-shadow:none !important;}
+.result-summary-row:has(#sumHfBondSpecial){flex-wrap:wrap !important;}
+.result-summary-row:has(#sumHfBondGeneral), .result-summary-row:has(#sumHfBondSpecial){padding-left:6px !important; padding-right:6px !important; margin:4px 0 !important;}
+&lt;/style&gt;&lt;/body&gt;
 
 
 &lt;/html&gt;"></iframe>
