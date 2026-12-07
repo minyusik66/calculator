@@ -28522,7 +28522,7 @@ function openDsrFromJeonse(){
     src=src.replace(/window\.parent/g,&#x27;window.__wp&#x27;).replace(/([^.\w])parent\.postMessage/g,&#x27;$1__wp.postMessage&#x27;).replace(/([^.\w])parent!==window/g,&#x27;$1__wp!==window&#x27;);
     src=src.replace(&#x27;&lt;head&gt;&#x27;,&#x27;&lt;head&gt;&#x27;+head);
     box=document.createElement(&#x27;div&#x27;); box.id=&#x27;jsDsrEmbed&#x27;; box.style.cssText=&#x27;display:none; margin:10px 0; padding:8px 8px 6px; background:#FFFBEA; border:2px solid #E8C872; border-radius:14px; box-shadow:0 2px 6px rgba(0,0,0,.08);&#x27;;
-    box.innerHTML=&#x27;&lt;div style=&quot;font-weight:900;font-size:13px;color:#1F3B57;margin:0 2px 4px;&quot;&gt;📊 DSR 대상 — 기타부채 입력&lt;div style=&quot;font-weight:700;color:#5B6B7B;font-size:11px;white-space:nowrap;overflow:hidden;letter-spacing:-.3px;margin-top:2px;&quot;&gt;(본건은 기본정보 입력값 · 스트레스금리 1.5%로 계산)&lt;/div&gt;&lt;/div&gt;&lt;div id=&quot;jsDsrInc&quot; style=&quot;display:none;&quot;&gt;&lt;/div&gt;&#x27;;
+    box.innerHTML=&#x27;&lt;div style=&quot;font-weight:900;font-size:13px;color:#1F3B57;margin:0 2px 4px;&quot;&gt;&lt;div id=&quot;jsDsrTitle&quot; style=&quot;white-space:nowrap;overflow:hidden;letter-spacing:-.4px;&quot;&gt;📊 DSR 대상&lt;span id=&quot;jsDsrWhy&quot;&gt;&lt;/span&gt; — 기타부채 입력창&lt;/div&gt;&lt;div id=&quot;jsDsrSum&quot; style=&quot;font-weight:700;color:#5B6B7B;font-size:11.5px;line-height:1.55;letter-spacing:-.3px;margin-top:3px;&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;div id=&quot;jsDsrInc&quot; style=&quot;display:none;&quot;&gt;&lt;/div&gt;&#x27;;
     fr=document.createElement(&#x27;iframe&#x27;); fr.title=&#x27;DSR 입력(전세)&#x27;; fr.style.cssText=&#x27;width:100%;border:0;display:block;height:600px;background:transparent;&#x27;;
     fr.setAttribute(&#x27;scrolling&#x27;,&#x27;no&#x27;);
     fr.addEventListener(&#x27;load&#x27;,function(){
@@ -28577,6 +28577,8 @@ function openDsrFromJeonse(){
     var rt=parseFloat(String(g(&#x27;loanRate&#x27;)).replace(/[^0-9.]/g,&#x27;&#x27;)); if(isFinite(rt)) set(&#x27;dsrRate&#x27;, String(rt));
     set(&#x27;dsrTerm&#x27;,&#x27;24&#x27;); set(&#x27;dsrRepay&#x27;,&#x27;일시상환&#x27;); set(&#x27;dsrCofixYn&#x27;,&#x27;코픽스&#x27;); set(&#x27;dsrStressRate&#x27;,&#x27;1.5&#x27;);
     try{ if(w.updateMainTypeFieldVisibility) w.updateMainTypeFieldVisibility(); if(w.renderDsr) w.renderDsr(); }catch(e){}
+    var sm=document.getElementById(&#x27;jsDsrSum&#x27;); if(sm){ var w2=function(x){ var n=String(x||&#x27;&#x27;).replace(/[^0-9]/g,&#x27;&#x27;); return (n? (+n).toLocaleString(&#x27;ko-KR&#x27;) : &#x27;0&#x27;)+&#x27;원&#x27;; };
+      sm.innerHTML=&#x27;*본건은 기본정보 입력값 적용*&lt;br&gt;- 대출신청액 : &lt;b style=&quot;color:#1F3B57;&quot;&gt;&#x27;+w2(g(&#x27;loanAmount&#x27;))+&#x27;&lt;/b&gt;, 소득금액 : &lt;b style=&quot;color:#1F3B57;&quot;&gt;&#x27;+w2(g(&#x27;income&#x27;))+&#x27;&lt;/b&gt;&lt;br&gt;- 대출금리 &lt;b style=&quot;color:#1F3B57;&quot;&gt;&#x27;+(isFinite(rt)? rt.toFixed(2) : &#x27;-&#x27;)+&#x27;%&lt;/b&gt; + 스트레스금리 &lt;b style=&quot;color:#C62828;&quot;&gt;1.5%&lt;/b&gt;&#x27;; }
     patchStore(); setTimeout(fit,200);
   }
   /* 상품표 금리가 대출이율을 다시 덮어쓰면 기본정보입력 금리로 되돌림 */
@@ -28590,6 +28592,7 @@ function openDsrFromJeonse(){
   }
   function upd(){
     var on=isDsr() &amp;&amp; document.body.classList.contains(&#x27;jsm-calc&#x27;);
+    try{ var wy=document.getElementById(&#x27;jsDsrWhy&#x27;); if(wy){ var r=[], o=g(&#x27;ownHouse&#x27;); if(o===&#x27;투기3억APT&#x27;) r.push(&#x27;본인·배우자 투기·투과지역 3억초과 아파트 보유&#x27;); else if(o &amp;&amp; o!==&#x27;미보유&#x27;) r.push(&#x27;본인·배우자 주택보유&#x27;); if(g(&#x27;memberOwn&#x27;)===&#x27;보유&#x27;) r.push(&#x27;세대원 주택보유&#x27;); var t=r.length? &#x27;(&#x27;+r.join(&#x27; · &#x27;)+&#x27;)&#x27; : &#x27;&#x27;; if(wy.textContent!==t){ wy.textContent=t; } var tt=document.getElementById(&#x27;jsDsrTitle&#x27;); if(tt &amp;&amp; tt.clientWidth){ var fs=13, n=0; tt.style.fontSize=fs+&#x27;px&#x27;; while(tt.scrollWidth&gt;tt.clientWidth+1 &amp;&amp; fs&gt;8 &amp;&amp; n++&lt;20){ fs-=0.5; tt.style.fontSize=fs+&#x27;px&#x27;; } } } }catch(e){}
     if(on &amp;&amp; !build()) return;
     if(box){ var was=box.style.display!==&#x27;none&#x27;; box.style.display=on?&#x27;&#x27;:&#x27;none&#x27;; if(on){ if(!was) push(true); else push(false); fit(); } }
   }
@@ -38408,5 +38411,6 @@ function openSocialRuleTop(){
 })();
 </script>
 
+<script>/* 26.12.07: 파일을 열면 기본 탭 = 상품별금리 */(function(){ function go(){ try{ if(typeof switchTab==='function') switchTab('wooriDetail'); window.scrollTo(0,0); }catch(e){} } if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go(); })();</script>
 </body>
 </html>
