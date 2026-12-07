@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>다가구 HF 가능여부</title>
+<style>
+:root{--hf:#E07B2E; --hf-d:#A85A1E; --ink:#1B2A3A; --soft:#5B6B7B; --line:#D9E0E7; --bg:#F3F5F8; --card:#fff; --ok:#1B7F3B; --no:#C62828;}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:480px;margin:0 auto;padding:12px 12px 40px}
+header{background:linear-gradient(135deg,#1E3A6E,#2F5597);color:#fff;border-radius:14px;padding:14px 16px;margin-bottom:10px}
+header h1{margin:0;font-size:19px;letter-spacing:-.3px}
+header p{margin:4px 0 0;font-size:11.5px;opacity:.85}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.card h2{margin:0 0 8px;font-size:14px;display:flex;align-items:center;gap:6px}
+.card h2 .n{display:inline-flex;width:20px;height:20px;border-radius:50%;background:var(--hf);color:#fff;font-size:11px;align-items:center;justify-content:center}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.f{display:flex;flex-direction:column;gap:3px;margin-bottom:8px;min-width:0}
+.f label{font-size:11.5px;color:var(--soft);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.f input,.f select{width:100%;font-size:15px;padding:5px 9px;height:36px;border:1.5px solid var(--line);border-radius:8px;background:#FFFBF5;color:var(--ink);font-family:inherit}
+.f input{text-align:right;font-variant-numeric:tabular-nums}
+.f input:focus,.f select:focus{outline:none;border-color:var(--hf)}
+/* 상가주택: 선순위보증금 마스킹 */
+.f.mask{position:relative}
+.f.mask label{color:#A7B1BC}
+.f.mask input{color:transparent;-webkit-text-fill-color:transparent;background:repeating-linear-gradient(135deg,#EEF1F4 0 6px,#E3E8ED 6px 12px);border-style:dashed;border-color:#C5CED8;opacity:1}
+.f.mask::after{content:'상가주택 미적용';position:absolute;left:0;right:0;bottom:0;height:36px;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:800;color:#8492A1;pointer-events:none}
+.f small{font-size:10.5px;color:var(--soft)}
+.btns{display:flex;gap:8px}
+.btns button{flex:1;font:inherit;font-size:13px;font-weight:800;padding:9px;border-radius:8px;border:1.5px solid var(--line);background:#fff;color:var(--ink)}
+.verdict{border-radius:12px;padding:14px;text-align:center;margin-bottom:10px;border:2px solid}
+.verdict.ok{background:#E8F5E9;border-color:#66BB6A;color:var(--ok)}
+.verdict.no{background:#FDECEC;border-color:#E57373;color:var(--no)}
+.verdict .big{font-size:24px;font-weight:900}
+.verdict .sub{font-size:12.5px;margin-top:4px;color:var(--ink);line-height:1.5}
+.verdict.mix{background:#FFF8E1;border-color:#F0B27A}
+.verdict .vl{display:flex;justify-content:center;align-items:baseline;gap:8px;font-size:17px;letter-spacing:-.4px;font-weight:900;padding:2px 0}
+.verdict .vl span{font-size:14px;color:var(--soft);font-weight:800;min-width:34px;text-align:right}
+.verdict .vl b{text-align:center}
+.verdict .vl.ok b{color:var(--ok)} .verdict .vl.no b{color:var(--no)}
+.verdict .vl i{font-style:normal;font-size:11px;font-weight:900;background:#1E3A6E;color:#fff;border-radius:999px;padding:2px 7px;align-self:center}
+.verdict .vl{justify-content:center}
+.kv{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.kv:last-child{border-bottom:0}
+.kv span{color:var(--soft);font-weight:700}
+.kv b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;margin-left:4px}
+.tag.ok{background:#E8F5E9;color:var(--ok)}.tag.no{background:#FDECEC;color:var(--no)}
+ol.steps{margin:0;padding-left:20px;font-size:12.5px;line-height:1.7}
+ol.steps li{margin-bottom:4px}
+ol.steps li.bad{color:var(--no)}
+ol.steps li b{font-variant-numeric:tabular-nums}
+.note{font-size:11px;color:var(--soft);line-height:1.6;margin-top:6px}
+.hl{color:var(--hf-d);font-weight:800}
+.grp{border:1.5px solid var(--line);border-radius:10px;padding:4px 10px 2px;margin:8px 0}
+.grp.g1{border-color:#F0B27A;background:#FFF8F0}
+.grp.g2{border-color:#9DB4C8;background:#F4F8FC}
+.grp .gt{font-size:12.5px;font-weight:900;padding:5px 0 3px;border-bottom:1.5px solid rgba(0,0,0,.08)}
+.grp.g1 .gt{color:var(--hf-d)} .grp.g2 .gt{color:#1E3A6E}
+.grp ol.steps{padding-left:18px;margin:4px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>🏘️ 다가구(HF) 가능여부 계산기</h1>
+</header>
+
+<div class="card">
+  <h2><span class="n">1</span>주택 · 보증금 정보</h2>
+  <div class="grid">
+    <div class="f"><label>주택구분</label><select id="houseType"><option>다가구</option><option>상가주택</option></select></div>
+    <div class="f"><label>임대인구분</label><select id="landlord"><option>개인</option><option>법인</option></select></div>
+  </div>
+  <div class="f"><label style="display:flex;align-items:baseline;gap:6px;">개별주택가격 (공시가, 원)<span id="priceCalc" style="flex:1;min-width:0;text-align:right;font-size:10.5px;font-weight:600;color:#9AA7B4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span></label><input id="price" inputmode="numeric" value="799,000,000"></div>
+  <div class="grid">
+    <div class="f"><label>대출신청금 (원)</label><input id="loan" inputmode="numeric" value="200,000,000"></div>
+    <div class="f"><label>본인 임차보증금 (원)</label><input id="deposit" inputmode="numeric" value="400,000,000"></div>
+  </div>
+  <div class="grid">
+    <div class="f"><label>설정최고액 (원)</label><input id="maxSet" inputmode="numeric" value="0"></div>
+    <div class="f" id="seniorBox"><label>선순위보증금 (원)</label><input id="senior" inputmode="numeric" value="450,000,000"></div>
+  </div>
+</div>
+
+<div class="card">
+  <h2><span class="n">2</span>소득 · 부채 정보</h2>
+  <div class="f"><label>연소득금액 (부부합산, 원)</label><input id="income" inputmode="numeric" value="50,000,000"></div>
+  <div class="grid">
+    <div class="f"><label>기타대출 잔액 (원)</label><input id="otherLoan" inputmode="numeric" value="0"></div>
+    <div class="f"><label>기타대출 금리 (%)</label><input id="otherRate" inputmode="decimal" value="5.65"></div>
+  </div>
+  <div class="grid">
+    <div class="f"><label>주택보유 (본인·배우자)</label><select id="own"><option>무주택</option><option>1주택</option></select></div>
+    <div class="f"><label>상환방식</label><select id="repay"><option>만기일시상환</option><option>분할상환</option></select></div>
+  </div>
+  <div class="grid">
+    <div class="f"><label>미성년 자녀수 (태아 포함)</label><select id="kids"><option value="0">없음</option><option value="1">1명</option><option value="2">2명 이상</option></select></div>
+    <div class="f"><label>한도우대 대상</label><select id="prefer"><option value="N">해당없음</option><option value="Y">해당</option></select></div>
+  </div>
+  <div class="f"><small style="font-size:9.5px;letter-spacing:-.3px;line-height:1.5;"><b style="color:#1E3A6E;font-weight:900;font-size:11px;">한도우대 대상</b>: 신혼·다문화·한부모·장애인·국가유공자·의사상자·재난피해·소상공인·노부모부양 가구 → 채권보전조치(우대) 기준으로 판정</small><small class="fit1" style="white-space:nowrap;overflow:hidden;letter-spacing:-.4px;margin-top:2px;"><b style="color:#A85A1E;font-weight:900;">미성년 자녀 2명 이상(태아 포함)</b>: 소득과 관계없이 정액한도 2.2억원 (1주택 2억원)</small></div>
+  <div class="btns"><button type="button" onclick="resetAll()">초기화</button></div>
+</div>
+
+<div id="verdict" class="verdict"></div>
+
+<div class="card">
+  <h2>📊 결과 요약</h2>
+  <div id="summary"></div>
+</div>
+
+<div class="card">
+  <h2>🧮 계산 근거</h2>
+  <div style="font-weight:800;font-size:13px;margin:2px 0 4px;">① 다가구 담보 판정</div>
+  <ol class="steps" id="stepsA"></ol>
+  <div style="font-weight:800;font-size:13px;margin:10px 0 4px;">② 소득기준 대출한도</div>
+  <div id="stepsB"></div>
+  <div class="note">
+    ※ 다가구: 공시가 × 140% × 임대인 적용률(개인 90% / 법인 80%) ≥ 설정최고액 + 선순위보증금 + 본인보증금<br>
+    ※ 상가주택(선순위배제요건): 공시가 × 150% × 100% ≥ 설정최고액 + 대출신청금<br>
+    ※ 필요소득은 연소득 2,000만원 초과 구간 배수(일반 4배·우대 4.5배) 기준입니다<br>
+    ※ 한도우대 대상이면 채권보전(우대), 아니면 채권보전(일반) 기준으로 판정하고 해당 기준만 표시합니다 (우대: 연소득 2,000만원 초과 × 4.5배, 1,500만원 이하 5,500만원)<br>
+    ※ 대출한도 = 연간인정소득 × 8 ÷ 9 ÷ 80%, 단 대출신청금·보증금×80%·1주택자 2억 중 적은 금액 이내<br>
+    ※ 기타부채 연간상환예상액 = 기타대출 ÷ 5 + 기타대출 × (금리 + 1%p) (연소득 2,000만원 이하는 차감 없음)<br>
+    ※ 전세대출계산기 「다가구 가능여부」·「HF 대출한도」와 같은 계산식입니다. 2027년 이후 개편 기준(보증비율 등)은 반영하지 않았습니다.
+  </div>
+</div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const MONEY=['price','loan','deposit','maxSet','senior','income','otherLoan'];
+const DEF={houseType:'다가구',landlord:'개인',price:'799,000,000',loan:'200,000,000',deposit:'400,000,000',maxSet:'0',senior:'450,000,000',income:'50,000,000',otherLoan:'0',otherRate:'5.65',own:'무주택',repay:'만기일시상환',kids:'0',prefer:'N'};
+const num=id=>{const v=+String($(id).value).replace(/[^0-9.]/g,''); return isFinite(v)&&v>0? v:0;};
+const won=v=>(isFinite(v)? Math.round(v):0).toLocaleString('ko-KR')+'원';
+const man=v=>{v=Math.round(v/10000); return v.toLocaleString('ko-KR')+'만원';};
+
+function calc(){
+  const type=$('houseType').value, landlord=$('landlord').value;
+  const price=num('price'), loan=num('loan'), dep=num('deposit'), maxSet=num('maxSet'), senior=num('senior');
+  const income=num('income'), otherLoan=num('otherLoan'), otherRate=num('otherRate')/100, own=$('own').value, repay=$('repay').value;
+
+  /* ① 다가구 담보 판정 */
+  const isShop=type==='상가주택';
+  const ratio=isShop?1.5:1.4, lr=isShop?1:(landlord==='개인'?0.9:0.8);
+  const housePrice=price*ratio, judge=housePrice*lr;
+  const seniorCalc=isShop? (maxSet+loan) : (maxSet+senior+dep);
+  const passA=price>0 && judge>=seniorCalc;
+  $('seniorBox').classList.toggle('mask',isShop); $('senior').disabled=isShop;
+  $('priceCalc').textContent = price>0? `${won(housePrice)} (공시가×${ratio*100}%)` : '';
+
+  /* ② 소득기준 한도 (채권보전·일반 = 최종 적용) */
+  const otherDeduct = income>20000000? Math.trunc(otherLoan/5 + otherLoan*(otherRate+0.01)) : 0;
+  const pre = income<=15000000? 30000000 : income<=20000000? income*3.5 : income*4;
+  const preRule = income<=15000000? '연소득 1,500만원 이하 → 3,000만원 고정' : income<=20000000? `연소득 ${won(income)} × 3.5배` : `연소득 ${won(income)} × 4배`;
+  const mult = repay==='분할상환'? 1.2 : 1;
+  const recog = Math.max(pre-otherDeduct,0)*mult;
+  const incLimit = recog*8/9/0.8;
+  const own1Cap = own==='1주택'? 200000000 : Infinity;
+  const capBase = Math.min(loan, dep*0.8, own1Cap);
+  const finalLimit = Math.min(incLimit, capBase);
+  /* 채권보전(우대) — 참고 */
+  const preS = income<=0? 0 : income<=15000000? 55000000 : income<=20000000? income*4 : income*4.5;
+  const preSRule = income<=0? '소득 0원 → 0원' : income<=15000000? '소득 1원~1,500만원 이하 → 5,500만원 고정' : income<=20000000? `연소득 ${won(income)} × 4배` : `연소득 ${won(income)} × 4.5배`;
+  const recogS = Math.max(preS-otherDeduct,0)*mult;
+  const incLimitS = recogS*8/9/0.8;
+  const finalLimitS = Math.min(incLimitS, capBase);
+  const appCap = own==='1주택'? 220000000 : 440000000;
+  const passApp = loan<=appCap && !(own==='1주택' && loan>200000000);
+  const passIncome = incLimit>=loan;
+  const passDep = loan<=dep*0.8;
+  const needIncome = Math.ceil((((loan*0.8)*9/8)+otherDeduct)/4/1000)*1000;
+  const needIncomeS = Math.ceil((((loan*0.8)*9/8)+otherDeduct)/4.5/1000)*1000;
+  /* 미성년 자녀 2명 이상 → 소득 무관 정액한도 / 한도우대 대상 → 우대 기준 판정 */
+  const isMulti=$('kids').value==='2', isPref=$('prefer').value==='Y';
+  const flat = own==='1주택'? 200000000 : 220000000;
+  const limG = isMulti? Math.min(flat, capBase) : finalLimit;
+  const limS = isMulti? Math.min(flat, capBase) : finalLimitS;
+  const incOkG = isMulti? flat>=loan : passIncome;
+  const incOkS = isMulti? flat>=loan : incLimitS>=loan;
+  const passAll = passA && passIncome && passDep && passApp;
+
+  /* 판정 — 채권보전조치(일반)·(우대) 각각 */
+  const common=[];
+  if(!passA) common.push('담보부족<small style="font-size:12.5px;font-weight:800;white-space:nowrap;">('+won(seniorCalc-judge)+' 초과)</small>');
+  if(!passDep) common.push('보증금80%초과');
+  if(!passApp) common.push(own==='1주택'?'1주택2억초과':'신청한도초과');
+  const okG = common.length===0 && incOkG, okS = common.length===0 && incOkS;
+  const why=ok=>ok? '' : '_'+common.concat(ok===false && common.length===0 ? ['소득부족'] : (common.length? [] : [])).join('·');
+  const line=(lab,ok,incOk,ap)=>{ const r=common.slice(); if(!incOk) r.push(isMulti?'다자녀한도초과':'소득부족<small style="font-size:12.5px;font-weight:800;white-space:nowrap;">(필요소득 '+won(isPref?needIncomeS:needIncome)+')</small>'); return `<div class="vl ${ok?'ok':'no'}${ap?' ap':''}"><span>${lab}</span><b>${ok?'✅ 대출가능':'⛔ 대출불가_'+r.map(x=>'<span style="white-space:nowrap">'+x+'</span>').join('·')}</b>${ap?'<i>적용</i>':''}</div>`; };
+  const okF = isPref? okS : okG;
+  const v=$('verdict'); v.className='verdict '+(okF?'ok':((okG||okS)?'mix':'no'));
+  const lim=x=>won(passA? x : 0);
+  v.className='verdict '+(okF?'ok':'no');
+  const apLab=isPref?'우대':'일반';
+  v.innerHTML = line(apLab, okF, isPref?incOkS:incOkG, false)
+    + `<div class="sub">채권보전조치(${apLab}) 최대 가능금액 <b>${lim(isPref?limS:limG)}</b>`
+    + `<br><small>${isMulti?'👨‍👩‍👧‍👦 미성년 자녀 2명 이상 — 소득 무관 정액한도 '+won(flat)+' · ':''}${isPref?'한도우대 대상 → 우대 기준 적용':'한도우대 대상 아님 → 일반 기준 적용'}</small></div>`;
+
+  const t=(ok)=>`<span class="tag ${ok?'ok':'no'}">${ok?'충족':'불가'}</span>`;
+  const kv=r=>`<div class="kv"><span>${r[0]}</span><b>${r[1]}</b></div>`;
+  $('summary').innerHTML=[
+    ['다가구 담보 판정', (passA?'가능':'불가')+t(passA)],
+    ['판정기준액(산출된 주택가격)', won(judge)],
+    [isShop?'설정최고액+대출신청금':'선순위채권+본인보증금', won(seniorCalc)],
+  ].map(kv).join('')
+  + (isPref
+    ? `<div class="grp g2"><div class="gt">🔷 채권보전조치(우대)${isMulti?' · 다자녀 정액한도':''}</div>`
+      + (isMulti? [['정액한도', won(flat)], ['대출가능금액', `<span class="hl">${won(limS)}</span>`+t(incOkS)], ['필요소득', '소득 무관']]
+                : [['연간인정소득', won(recogS)], ['대출가능금액', `<span class="hl">${won(limS)}</span>`+t(incOkS)], ['필요소득', won(needIncomeS)+t(income>=needIncomeS)]]).map(kv).join('') + `</div>`
+    : `<div class="grp g1"><div class="gt">🔶 채권보전조치(일반)${isMulti?' · 다자녀 정액한도':''}</div>`
+      + (isMulti? [['정액한도', won(flat)], ['대출가능금액', `<span class="hl">${won(limG)}</span>`+t(incOkG)], ['필요소득', '소득 무관']]
+                : [['연간인정소득', won(recog)], ['대출가능금액', `<span class="hl">${won(limG)}</span>`+t(incOkG)], ['필요소득', won(needIncome)+t(income>=needIncome)]]).map(kv).join('') + `</div>`);
+
+  $('stepsA').innerHTML=[
+    [true, `적용비율: ${type} → 공시가 × <b>${ratio*100}%</b>${isShop?' (선순위배제요건)':''}`],
+    [true, `주택가격 = ${won(price)} × ${ratio*100}% = <b>${won(housePrice)}</b>`],
+    [true, `판정기준액(산출된 주택가격) = ${won(housePrice)} × 임대인 ${isShop?'100%':landlord+' '+(lr*100)+'%'} = <b>${won(judge)}</b>`],
+    [true, isShop? `선순위 계산액 = 설정최고액 ${won(maxSet)} + 대출신청금 ${won(loan)} = <b>${won(seniorCalc)}</b>` : `선순위 계산액 = 설정최고액 ${won(maxSet)} + 선순위보증금 ${won(senior)} + 본인보증금 ${won(dep)} = <b>${won(seniorCalc)}</b>`],
+    [passA, `판정: ${won(judge)} ${passA?'≥':'<'} ${won(seniorCalc)} → <b>${passA?'가능':'불가'}</b>${passA?'':' ('+won(seniorCalc-judge)+' 초과)'}`],
+  ].map(r=>`<li class="${r[0]?'':'bad'}">${r[1]}</li>`).join('');
+
+  const li=rs=>rs.map(r=>`<li class="${r[0]?'':'bad'}">${r[1]}</li>`).join('');
+  const capTxt=`대출신청금 ${man(loan)}, 보증금×80% ${man(dep*0.8)}${own1Cap<Infinity?', 1주택 2억':''}`;
+  $('stepsB').innerHTML='<ol class="steps">'+li([
+    [true, income>20000000? `기타부채 연간상환예상액 = ${won(otherLoan)} ÷ 5 + ${won(otherLoan)} × (${(otherRate*100).toFixed(2)}% + 1%p) = <b>${won(otherDeduct)}</b>` : `기타부채 연간상환예상액: 연소득 2,000만원 이하 → <b>0원</b>`],
+    [passDep, `보증금 기준 = 본인보증금 ${won(dep)} × 80% = <b>${won(dep*0.8)}</b> (대출신청금 ${passDep?'이내':'초과'})`],
+    [passApp, own==='1주택'? `1주택자 최대한도 2억원 (대출신청금 ${won(loan)} ${loan>200000000?'초과':'이내'})` : `무주택 대출신청한도 4.4억원 (대출신청금 ${won(loan)} ${loan>appCap?'초과':'이내'})`],
+  ])
+  + `</ol>` + (isMulti
+    ? `<div class="grp ${isPref?'g2':'g1'}"><div class="gt">${isPref?'🔷 채권보전조치(우대)':'🔶 채권보전조치(일반)'} · 다자녀 정액한도</div><ol class="steps">` + li([
+        [true, `미성년 자녀 2명 이상(태아 포함) → 소득과 관계없이 정액한도 <b>${won(flat)}</b>${own==='1주택'?' (1주택)':''}`],
+        [isPref?incOkS:incOkG, `대출가능금액 = min(정액한도 ${man(flat)}, ${capTxt}) = <b>${won(isPref?limS:limG)}</b>`],
+      ]) + `</ol></div>`
+    : isPref
+    ? `<div class="grp g2"><div class="gt">🔷 채권보전조치(우대)</div><ol class="steps">` + li([
+        [true, `산출 전 금액: ${preSRule} = <b>${won(preS)}</b>`],
+        [true, `연간인정소득 = ${won(preS)} − ${won(otherDeduct)}${mult>1?' → 분할상환 × 120%':''} = <b>${won(recogS)}</b>`],
+        [incLimitS>=loan, `소득기준 한도 = ${won(recogS)} × 8 ÷ 9 ÷ 80% = <b>${won(incLimitS)}</b> (대출신청금 ${won(loan)} ${incLimitS>=loan?'이내':'초과'})`],
+        [true, `대출가능금액 = min(소득기준 ${man(incLimitS)}, ${capTxt}) = <b>${won(finalLimitS)}</b>`],
+        [income>=needIncomeS, `필요소득 = (대출신청금 ${won(loan)} × 80% × 9 ÷ 8 + 기타부채 ${won(otherDeduct)}) ÷ 4.5 = <b>${won(needIncomeS)}</b> (입력 소득 ${income>=needIncomeS?'충족':'부족'})`],
+      ]) + `</ol></div>`
+    : `<div class="grp g1"><div class="gt">🔶 채권보전조치(일반)</div><ol class="steps">` + li([
+        [true, `산출 전 금액: ${preRule} = <b>${won(pre)}</b>`],
+        [true, `연간인정소득 = ${won(pre)} − ${won(otherDeduct)}${mult>1?' → 분할상환 × 120%':''} = <b>${won(recog)}</b>`],
+        [passIncome, `소득기준 한도 = ${won(recog)} × 8 ÷ 9 ÷ 80% = <b>${won(incLimit)}</b> (대출신청금 ${won(loan)} ${passIncome?'이내':'초과'})`],
+        [true, `대출가능금액 = min(소득기준 ${man(incLimit)}, ${capTxt}) = <b>${won(finalLimit)}</b>`],
+        [income>=needIncome, `필요소득 = (대출신청금 ${won(loan)} × 80% × 9 ÷ 8 + 기타부채 ${won(otherDeduct)}) ÷ 4 = <b>${won(needIncome)}</b> (입력 소득 ${income>=needIncome?'충족':'부족'})`],
+      ]) + `</ol></div>`);
+  save();
+}
+
+function fmt(el){ const raw=String(el.value).replace(/[^0-9]/g,''); el.value= raw? (+raw).toLocaleString('ko-KR') : ''; }
+function save(){ try{ const o={}; Object.keys(DEF).forEach(k=>o[k]=$(k).value); o._r565=1; localStorage.setItem('dgHfCalc_v1',JSON.stringify(o)); }catch(e){} }
+function load(){ try{ const o=JSON.parse(localStorage.getItem('dgHfCalc_v1')||'null'); if(o){ if(!o._r565){ o.otherRate='5.65'; } Object.keys(DEF).forEach(k=>{ if(o[k]!=null) $(k).value=o[k]; }); } }catch(e){} }
+function resetAll(){ Object.keys(DEF).forEach(k=>$(k).value=DEF[k]); calc(); }
+
+MONEY.forEach(id=>{ $(id).addEventListener('input',e=>{ fmt(e.target); calc(); }); $(id).addEventListener('focus',e=>e.target.select()); });
+['houseType','landlord','own','repay','kids','prefer'].forEach(id=>$(id).addEventListener('change',calc));
+$('otherRate').addEventListener('input',calc);
+load(); calc();
+/* 한 줄 맞춤: 넘치면 글자 축소 */
+function fit1(){ document.querySelectorAll('.fit1').forEach(function(e){ e.style.fontSize=''; var fs=parseFloat(getComputedStyle(e).fontSize)||10.5, n=0; while(e.scrollWidth>e.clientWidth+1 && fs>7 && n++<30){ fs-=.25; e.style.fontSize=fs+'px'; } }); }
+window.addEventListener('resize',fit1); fit1(); setTimeout(fit1,300);
+</script>
+</body>
+</html>
