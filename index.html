@@ -5690,6 +5690,10 @@ header .badge-row + div, header &gt; div[style*=&quot;margin-top&quot;]{ margin-
     if(!isOwner()){ badge(&#x27;📲 위젯전송 꺼짐&#x27;,false); return; }
     var c=collect(); if(!c.rows.length){ badge(&#x27;📲 금리표 없음&#x27;,false); return; }
     var sig=JSON.stringify(c.data)+&#x27;|&#x27;+c.liq, last=&#x27;&#x27;; try{ last=localStorage.getItem(&#x27;wooriPushSig&#x27;)||&#x27;&#x27;; }catch(e){}
+    /* 26.12.08: 마지막 전송이 오늘 오전 9시 이전 또는 오후 6시 이전이면(그 시각이 지났을 때) 값이 같아도 한 번 더 전송 */
+    if(!force &amp;&amp; sig===last){ try{ var la=localStorage.getItem(&#x27;wooriPushAt&#x27;)||&#x27;&#x27;, n=new Date(), p2=function(x){return String(x).padStart(2,&#x27;0&#x27;);},
+        td=n.getFullYear()+&#x27;-&#x27;+p2(n.getMonth()+1)+&#x27;-&#x27;+p2(n.getDate());
+        [9,18].forEach(function(h){ var th=td+&#x27; &#x27;+p2(h)+&#x27;:00&#x27;; if(n.getHours()&gt;=h &amp;&amp; la &amp;&amp; la&lt;th) force=true; }); }catch(e){} }
     if(!force &amp;&amp; sig===last){ var at=&#x27;&#x27;; try{ at=localStorage.getItem(&#x27;wooriPushAt&#x27;)||&#x27;&#x27;; }catch(e){} if(at) badge(&#x27;📲 &#x27;+at.slice(11),true); return; }
     var body=JSON.stringify({at:nowS(), liq:c.liq, data:c.data, rows:c.rows});
     var post=function(b){ return fetch(URL_,{method:&#x27;POST&#x27;,headers:{&#x27;content-type&#x27;:&#x27;application/json&#x27;,&#x27;x-push-key&#x27;:KEY_},body:b}); };
@@ -18394,7 +18398,7 @@ renderHistory(0);
   #jsmBar #btnGCalc{background:#2F5597 !important; color:#FFFFFF !important; border:1px solid #1F3F78 !important; border-radius:6px !important; font-weight:800 !important; letter-spacing:.03em;}
   #jsmBar #btnGCalc.gc-on{background:#14213D !important; color:#FFC773 !important; border-color:#14213D !important; box-shadow:0 2px 6px rgba(0,0,0,.18);}
   body.jsm-calc .tabs-top-tools{display:none !important;}
-  body.jsm-calc #inst-receiptdate, body.jsm-calc #inst-dagagu, body.jsm-calc #inst-disclosure, body.jsm-calc #inst-cmp3, body.jsm-calc #inst-akkim, body.jsm-calc #inst-mainguide, body.jsm-calc #inst-joint, body.jsm-calc #inst-jshfhouse, body.jsm-calc #inst-jshfstd, body.jsm-calc #inst-jsrenew, body.jsm-calc #inst-jsrate1201, body.jsm-calc #inst-priceguide, body.jsm-calc #inst-incomeguide, body.jsm-calc #inst-jshfincome, body.jsm-calc #inst-writeguide, body.jsm-calc #inst-jeonsedsr, body.jsm-calc #inst-jsrepay, body.jsm-calc #inst-jsprice1030, body.jsm-calc #inst-jsnoret1001, body.jsm-calc #inst-jsrestrict, body.jsm-calc #inst-jshugspouse, body.jsm-calc #inst-jsuser{display:none !important;}
+  body.jsm-calc #inst-receiptdate, body.jsm-calc #inst-dagagu, body.jsm-calc #inst-disclosure, body.jsm-calc #inst-cmp3, body.jsm-calc #inst-akkim, body.jsm-calc #inst-sgicalc, body.jsm-calc #inst-mainguide, body.jsm-calc #inst-joint, body.jsm-calc #inst-jshfhouse, body.jsm-calc #inst-jshfstd, body.jsm-calc #inst-jsrenew, body.jsm-calc #inst-jsrate1201, body.jsm-calc #inst-priceguide, body.jsm-calc #inst-incomeguide, body.jsm-calc #inst-jshfincome, body.jsm-calc #inst-writeguide, body.jsm-calc #inst-jeonsedsr, body.jsm-calc #inst-jsrepay, body.jsm-calc #inst-jsprice1030, body.jsm-calc #inst-jsnoret1001, body.jsm-calc #inst-jsrestrict, body.jsm-calc #inst-jshugspouse, body.jsm-calc #inst-jsuser{display:none !important;}
   body.jsm-etc #p-basic, body.jsm-etc #p-discount, body.jsm-etc #p-result, body.jsm-etc .jsm-calc-only{display:none !important;}
   &lt;/style&gt;
   &lt;div class=&quot;jsm-bar&quot; id=&quot;jsmBar&quot;&gt;&lt;button type=&quot;button&quot; data-m=&quot;calc&quot; onclick=&quot;jsMode(&#x27;calc&#x27;,true)&quot;&gt;🧾 대출가능여부계산&lt;/button&gt;&lt;button type=&quot;button&quot; data-m=&quot;etc&quot; onclick=&quot;jsMode(&#x27;etc&#x27;,true)&quot;&gt;🧰 기타계산&lt;/button&gt;&lt;/div&gt;
@@ -18404,6 +18408,7 @@ renderHistory(0);
     &lt;div class=&quot;tab&quot; data-inst=&quot;dagagu&quot; onclick=&quot;switchTab(&#x27;dagagu&#x27;)&quot;&gt;다가구 가능여부&lt;/div&gt;
     &lt;div class=&quot;tab&quot; data-inst=&quot;disclosure&quot; onclick=&quot;switchTab(&#x27;disclosure&#x27;)&quot;&gt;공시가계산&lt;/div&gt;
       &lt;div class=&quot;tab&quot; data-inst=&quot;cmp3&quot; onclick=&quot;switchTab(&#x27;cmp3&#x27;)&quot;&gt;3사비교표&lt;/div&gt;
+      &lt;div class=&quot;tab&quot; data-inst=&quot;sgicalc&quot; onclick=&quot;switchTab(&#x27;sgicalc&#x27;)&quot;&gt;SGI보증&lt;/div&gt;
   &lt;/div&gt;
   &lt;div class=&quot;tabs tabs-top-tools second-row&quot;&gt;
     &lt;div class=&quot;tab&quot; data-inst=&quot;akkim&quot; onclick=&quot;switchTab(&#x27;akkim&#x27;)&quot;&gt;아낌e보증&lt;/div&gt;
@@ -19867,6 +19872,437 @@ mark.cxm.on{background:#ff9800;color:#fff;}
 &lt;/script&gt;
 &lt;/div&gt;
 &lt;!-- ============ 아낌e보증(HF 전세지킴보증) ============ --&gt;
+  &lt;!-- 26.12.08: SGI 전세금보장보험 간이 계산기 (기타계산) --&gt;
+  &lt;div class=&quot;inst-panel&quot; id=&quot;inst-sgicalc&quot;&gt;
+  &lt;iframe id=&quot;sgiCalcFrame&quot; title=&quot;SGI 전세금보장보험 간이 계산기&quot; scrolling=&quot;no&quot; style=&quot;width:100%;height:1800px;border:0;display:block;border-radius:10px;background:transparent;&quot; srcdoc=&quot;&amp;lt;!doctype html&amp;gt;
+&amp;lt;html lang=&amp;quot;ko&amp;quot;&amp;gt;
+&amp;lt;head&amp;gt;
+&amp;lt;meta charset=&amp;quot;utf-8&amp;quot;&amp;gt;
+&amp;lt;meta name=&amp;quot;viewport&amp;quot; content=&amp;quot;width=device-width,initial-scale=1,viewport-fit=cover&amp;quot;&amp;gt;
+&amp;lt;meta name=&amp;quot;theme-color&amp;quot; content=&amp;quot;#12345a&amp;quot;&amp;gt;
+&amp;lt;title&amp;gt;SGI 전세금보장보험 간이 계산기&amp;lt;/title&amp;gt;
+&amp;lt;style&amp;gt;
+:root{--navy:#12345a;--blue:#1769aa;--pale:#edf5fc;--line:#d9e2ec;--ink:#182536;--muted:#5f7084;--green:#087e62;--amber:#99530a;--red:#bd3434;--r:14px}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#f3f6fa;color:var(--ink);font-family:system-ui,-apple-system,&amp;quot;Noto Sans KR&amp;quot;,sans-serif;font-size:15px}
+header{background:linear-gradient(135deg,#102b4c,#1b568b);color:#fff;padding:20px 16px 22px;padding-top:calc(20px + env(safe-area-inset-top))}
+header .tag{font-size:12px;opacity:.85;letter-spacing:.04em}
+h1{font-size:clamp(17px,5vw,24px);line-height:1.35;margin:0 0 6px;white-space:nowrap;letter-spacing:-.3px}
+header p{font-size:clamp(10.5px,2.95vw,13px);line-height:1.55;margin:4px 0 0;opacity:.9;letter-spacing:-.2px;word-break:keep-all}
+main{max-width:560px;margin:0 auto;padding:12px 10px 32px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px 14px;margin:0 0 12px;box-shadow:0 3px 12px #142c4610}
+h2{font-size:17px;margin:0 0 14px;color:var(--navy)}
+h3{font-size:14px;margin:16px 0 8px;color:var(--navy)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{min-width:0}.full{grid-column:1/-1}
+label.lb,.lb{display:block;font-size:13px;font-weight:700;margin:0 0 6px}
+input,select{width:100%;height:48px;border:1px solid #cbd6e2;border-radius:10px;padding:0 11px;background:#fff;color:var(--ink);font:inherit;font-size:16px;font-variant-numeric:tabular-nums}
+input:focus,select:focus{outline:2px solid #8fc4f3;border-color:var(--blue)}
+.hint{font-size:12px;color:var(--muted);line-height:1.5;margin-top:5px;text-wrap:pretty}
+.unit{font-size:12px;color:var(--blue);font-weight:700;margin-top:4px;min-height:16px;font-variant-numeric:tabular-nums}
+.seg{display:flex;gap:6px}.seg label{flex:1;margin:0;position:relative}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg span{display:flex;align-items:center;justify-content:center;min-height:46px;text-align:center;border:1px solid var(--line);border-radius:10px;padding:6px 4px;font-size:14px;transition:background-color .15s,border-color .15s}
+.seg input:checked+span{border:2px solid var(--blue);background:var(--pale);color:var(--navy);font-weight:800}
+.seg input:focus-visible+span{outline:2px solid #8fc4f3}
+button{border:0;border-radius:12px;background:var(--blue);color:#fff;font:inherit;font-size:16px;font-weight:800;padding:15px;width:100%;margin-top:14px;cursor:pointer;min-height:48px;transition:transform .12s}
+button:active{transform:scale(.97)}
+.light{background:#e8eef5;color:var(--navy)}
+.actions{display:flex;gap:8px}.actions button{font-size:14px;padding:12px;margin-top:10px}
+details{border:1px solid var(--line);border-radius:12px;margin-top:12px;background:#fafcfe}
+summary{cursor:pointer;padding:13px 12px;font-size:14px;font-weight:800;color:var(--navy);min-height:46px;list-style-position:inside}
+details .inner{padding:0 12px 12px}
+.calcout{font-size:13px;line-height:1.6;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:10px;font-variant-numeric:tabular-nums}
+/* 심사 문항 */
+.q{border-top:1px solid var(--line);padding:12px 0}.q:first-of-type{border-top:0;padding-top:0}
+.q .t{font-size:14px;font-weight:700;line-height:1.45;margin-bottom:4px}
+.q .d{font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:8px}
+.q .seg span{font-size:13px;min-height:44px}
+.q.yes .seg input[value=&amp;quot;y&amp;quot;]:checked+span{border-color:var(--red);background:#fff0f0;color:var(--red)}
+.q.hide{display:none}
+.mini{display:inline-block;width:auto;font-size:13px;padding:9px 12px;margin:0 0 12px;min-height:40px}
+/* 결과 */
+.result{margin-top:14px}
+.verdict{border-radius:var(--r);padding:16px 14px;color:#fff}
+.verdict .k{font-size:12px;opacity:.9}.verdict .v{font-size:24px;font-weight:850;margin-top:2px}
+.verdict .s{font-size:13px;line-height:1.5;margin-top:6px;opacity:.95}
+.v-ok{background:linear-gradient(135deg,#066b53,#0b8f6e)}.v-warn{background:linear-gradient(135deg,#8a4a08,#b8660f)}.v-bad{background:linear-gradient(135deg,#9d2626,#c63c3c)}
+.box{background:#f0f6fc;border:1px solid #cfe0f1;border-radius:var(--r);padding:14px;margin-top:10px}
+.big{font-size:28px;font-weight:850;color:var(--navy);letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.sub{font-size:12px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px}
+.stat small{display:block;color:var(--muted);font-size:11px}
+.stat strong{font-size:15px;display:block;margin-top:4px;font-variant-numeric:tabular-nums;word-break:keep-all}
+.reasons{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.reasons li{font-size:13px;line-height:1.5;padding:9px 10px;border-radius:9px;border-left:4px solid}
+.r-bad{background:#fff0f0;border-color:var(--red)}.r-warn{background:#fff6ea;border-color:#d0821f}.r-ok{background:#ecf7f3;border-color:var(--green)}
+.reasons b{display:block;font-size:12px;margin-bottom:2px}
+.r-bad b{color:var(--red)}.r-warn b{color:var(--amber)}.r-ok b{color:var(--green)}
+.formula{font-size:12px;color:var(--muted);line-height:1.6;margin-top:10px;word-break:break-all;font-variant-numeric:tabular-nums}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px;margin-top:8px}
+th,td{border-bottom:1px solid var(--line);padding:9px 6px;text-align:left;vertical-align:top}
+th{background:#f5f8fb;color:#42566b;font-size:12px}
+.note{font-size:13px;line-height:1.65;color:var(--muted);text-wrap:pretty}.note strong{color:var(--ink)}
+.note ul{padding-left:18px;margin:6px 0}
+a{color:var(--blue)}
+footer{text-align:center;color:var(--muted);font-size:11px;line-height:1.6;padding:6px 12px calc(24px + env(safe-area-inset-bottom))}
+@media(max-width:380px){.big{font-size:25px}}
+input[type=date]{padding:0 8px;font-size:15px;min-width:0}
+input[type=date]::-webkit-calendar-picker-indicator{margin-left:2px;padding:0}
+@media print{header{background:#12345a;-webkit-print-color-adjust:exact;print-color-adjust:exact}.actions,#calc,.mini,details:not([open]){display:none}.panel{box-shadow:none;break-inside:avoid}}
+body{background:transparent}main{padding:8px 0 16px}footer{padding-bottom:12px}
+&amp;lt;/style&amp;gt;
+&amp;lt;/head&amp;gt;
+&amp;lt;body&amp;gt;
+&amp;lt;header&amp;gt;
+ &amp;lt;h1&amp;gt;SGI 전세금보장보험 간이 계산기&amp;lt;/h1&amp;gt;
+ &amp;lt;p&amp;gt;보증금·주택가격·선순위채권과 심사 문항을 입력하면 &amp;lt;b&amp;gt;가입 가능 · 추가 확인 · 가입 불가&amp;lt;/b&amp;gt;를 자동으로 판정하고 예상 보험료를 계산합니다.&amp;lt;/p&amp;gt;
+&amp;lt;/header&amp;gt;
+&amp;lt;main&amp;gt;
+
+&amp;lt;section class=&amp;quot;panel&amp;quot;&amp;gt;
+&amp;lt;h2&amp;gt;① 계약 및 가입자 정보&amp;lt;/h2&amp;gt;
+&amp;lt;div class=&amp;quot;grid&amp;quot;&amp;gt;
+ &amp;lt;div class=&amp;quot;field full&amp;quot;&amp;gt;&amp;lt;span class=&amp;quot;lb&amp;quot;&amp;gt;가입자 구분&amp;lt;/span&amp;gt;&amp;lt;div class=&amp;quot;seg&amp;quot;&amp;gt;
+  &amp;lt;label&amp;gt;&amp;lt;input type=&amp;quot;radio&amp;quot; name=&amp;quot;type&amp;quot; value=&amp;quot;person&amp;quot; checked&amp;gt;&amp;lt;span&amp;gt;개인 임차인&amp;lt;/span&amp;gt;&amp;lt;/label&amp;gt;
+  &amp;lt;label&amp;gt;&amp;lt;input type=&amp;quot;radio&amp;quot; name=&amp;quot;type&amp;quot; value=&amp;quot;corp&amp;quot;&amp;gt;&amp;lt;span&amp;gt;법인 임차인&amp;lt;/span&amp;gt;&amp;lt;/label&amp;gt;&amp;lt;/div&amp;gt;&amp;lt;/div&amp;gt;
+ &amp;lt;div class=&amp;quot;field full&amp;quot;&amp;gt;&amp;lt;span class=&amp;quot;lb&amp;quot;&amp;gt;가입 유형&amp;lt;/span&amp;gt;&amp;lt;div class=&amp;quot;seg&amp;quot;&amp;gt;
+  &amp;lt;label&amp;gt;&amp;lt;input type=&amp;quot;radio&amp;quot; name=&amp;quot;renew&amp;quot; value=&amp;quot;new&amp;quot; checked&amp;gt;&amp;lt;span&amp;gt;신규 가입&amp;lt;/span&amp;gt;&amp;lt;/label&amp;gt;
+  &amp;lt;label&amp;gt;&amp;lt;input type=&amp;quot;radio&amp;quot; name=&amp;quot;renew&amp;quot; value=&amp;quot;renew&amp;quot;&amp;gt;&amp;lt;span&amp;gt;갱신 가입&amp;lt;/span&amp;gt;&amp;lt;/label&amp;gt;&amp;lt;/div&amp;gt;&amp;lt;/div&amp;gt;
+ &amp;lt;div class=&amp;quot;field&amp;quot;&amp;gt;&amp;lt;label class=&amp;quot;lb&amp;quot; for=&amp;quot;house&amp;quot;&amp;gt;주택 유형&amp;lt;/label&amp;gt;
+  &amp;lt;select id=&amp;quot;house&amp;quot;&amp;gt;
+   &amp;lt;option value=&amp;quot;apt&amp;quot;&amp;gt;아파트&amp;lt;/option&amp;gt;
+   &amp;lt;option value=&amp;quot;off&amp;quot;&amp;gt;오피스텔&amp;lt;/option&amp;gt;
+   &amp;lt;option value=&amp;quot;row&amp;quot;&amp;gt;연립·다세대&amp;lt;/option&amp;gt;
+   &amp;lt;option value=&amp;quot;det&amp;quot;&amp;gt;단독·다가구&amp;lt;/option&amp;gt;
+  &amp;lt;/select&amp;gt;&amp;lt;/div&amp;gt;
+ &amp;lt;div class=&amp;quot;field&amp;quot;&amp;gt;&amp;lt;label class=&amp;quot;lb&amp;quot; for=&amp;quot;deposit&amp;quot;&amp;gt;임차보증금&amp;lt;/label&amp;gt;&amp;lt;input id=&amp;quot;deposit&amp;quot; inputmode=&amp;quot;numeric&amp;quot; autocomplete=&amp;quot;off&amp;quot; value=&amp;quot;300,000,000&amp;quot;&amp;gt;&amp;lt;div class=&amp;quot;unit&amp;quot; data-for=&amp;quot;deposit&amp;quot;&amp;gt;&amp;lt;/div&amp;gt;&amp;lt;/div&amp;gt;
+ &amp;lt;div class=&amp;quot;field&amp;quot;&amp;gt;&amp;lt;label class=&amp;quot;lb&amp;quot; for=&amp;quot;price&amp;quot;&amp;gt;주택가격&amp;lt;/label&amp;gt;&amp;lt;input id=&amp;quot;price&amp;quot; inputmode=&amp;quot;numeric&amp;quot; autocomplete=&amp;quot;off&amp;quot; value=&amp;quot;500,000,000&amp;quot;&amp;gt;&amp;lt;div class=&amp;quot;unit&amp;quot; data-for=&amp;quot;price&amp;quot;&amp;gt;&amp;lt;/div&amp;gt;
+&amp;lt;/div&amp;gt;
+ &amp;lt;div class=&amp;quot;field&amp;quot;&amp;gt;&amp;lt;label class=&amp;quot;lb&amp;quot; for=&amp;quot;basis&amp;quot;&amp;gt;주택가격 근거&amp;lt;/label&amp;gt;
+  &amp;lt;select id=&amp;quot;basis&amp;quot;&amp;gt;
+   &amp;lt;option value=&amp;quot;trade&amp;quot;&amp;gt;실거래·시세&amp;lt;/option&amp;gt;
+   &amp;lt;option value=&amp;quot;public&amp;quot;&amp;gt;공시가 130%&amp;lt;/option&amp;gt;
+   &amp;lt;option value=&amp;quot;presale&amp;quot;&amp;gt;분양가&amp;lt;/option&amp;gt;
+   &amp;lt;option value=&amp;quot;broker&amp;quot;&amp;gt;중개사 확인서&amp;lt;/option&amp;gt;
+   &amp;lt;option value=&amp;quot;appraisal&amp;quot;&amp;gt;감정평가&amp;lt;/option&amp;gt;
+   &amp;lt;option value=&amp;quot;unknown&amp;quot;&amp;gt;미확인&amp;lt;/option&amp;gt;
+  &amp;lt;/select&amp;gt;&amp;lt;/div&amp;gt;
+&amp;lt;/div&amp;gt;
+
+&amp;lt;details id=&amp;quot;helper&amp;quot;&amp;gt;
+ &amp;lt;summary&amp;gt;주택가격 산정 도우미 (SGI 적용순서)&amp;lt;/summary&amp;gt;
+ &amp;lt;div class=&amp;quot;inner&amp;quot;&amp;gt;
+  &amp;lt;p class=&amp;quot;hint&amp;quot; id=&amp;quot;hOrder&amp;quot;&amp;gt;&amp;lt;/p&amp;gt;
+  &amp;lt;div class=&amp;quot;grid&amp;quot;&amp;gt;
+   &amp;lt;div class=&amp;quot;field&amp;quot;&amp;gt;&amp;lt;label class=&amp;quot;lb&amp;quot; for=&amp;quot;hTrade&amp;quot; id=&amp;quot;lTrade&amp;quot;&amp;gt;실거래가 평균&amp;lt;/label&amp;gt;&amp;lt;input id=&amp;quot;hTrade&amp;quot; inputmode=&amp;quot;numeric&amp;quot; autocomplete=&amp;quot;off&amp;quot;&amp;gt;&amp;lt;div class=&amp;quot;unit&amp;quot; data-for=&amp;quot;hTrade&amp;quot;&amp;gt;&amp;lt;/div&amp;gt;&amp;lt;/div&amp;gt;
+   &amp;lt;div class=&amp;quot;field&amp;quot; id=&amp;quot;wMarket&amp;quot;&amp;gt;&amp;lt;label class=&amp;quot;lb&amp;quot; for=&amp;quot;hMarket&amp;quot; id=&amp;quot;lMarket&amp;quot;&amp;gt;인터넷 시세&amp;lt;/label&amp;gt;&amp;lt;input id=&amp;quot;hMarket&amp;quot; inputmode=&amp;quot;numeric&amp;quot; autocomplete=&amp;quot;off&amp;quot;&amp;gt;&amp;lt;div class=&amp;quot;unit&amp;quot; data-for=&amp;quot;hMarket&amp;quot;&amp;gt;&amp;lt;/div&amp;gt;&amp;lt;/div&amp;gt;
+   &amp;lt;div class=&amp;quot;field&amp;quot; id=&amp;quot;wPublic&amp;quot;&amp;gt;&amp;lt;label class=&amp;quot;lb&amp;quot; for=&amp;quot;hPublic&amp;quot; id=&amp;quot;lPublic&amp;quot;&amp;gt;공시가격&amp;lt;/label&amp;gt;&amp;lt;input id=&amp;quot;hPublic&amp;quot; inputmode=&amp;quot;numeric&amp;quot; autocomplete=&amp;quot;off&amp;quot;&amp;gt;&amp;lt;div class=&amp;quot;unit&amp;quot; data-for=&amp;quot;hPublic&amp;quot;&amp;gt;&amp;lt;/div&amp;gt;&amp;lt;/div&amp;gt;
+   &amp;lt;div class=&amp;quot;field&amp;quot; id=&amp;quot;wPresale&amp;quot;&amp;gt;&amp;lt;label class=&amp;quot;lb&amp;quot; for=&amp;quot;hPresale&amp;quot;&amp;gt;분양가&amp;lt;/label&amp;gt;&amp;lt;input id=&amp;quot;hPresale&amp;quot; inputmode=&amp;quot;numeric&amp;quot; autocomplete=&amp;quot;off&amp;quot;&amp;gt;&amp;lt;div class=&amp;quot;unit&amp;quot; data-for=&amp;quot;hPresale&amp;quot;&amp;gt;&amp;lt;/div&amp;gt;&amp;lt;/div&amp;gt;
+  &amp;lt;/div&amp;gt;
+  &amp;lt;div class=&amp;quot;calcout&amp;quot; id=&amp;quot;hOut&amp;quot;&amp;gt;값을 입력하면 적용 주택가격이 계산됩니다.&amp;lt;/div&amp;gt;
+  &amp;lt;button type=&amp;quot;button&amp;quot; class=&amp;quot;light&amp;quot; id=&amp;quot;hApply&amp;quot;&amp;gt;이 금액을 주택가격에 적용&amp;lt;/button&amp;gt;
+ &amp;lt;/div&amp;gt;
+&amp;lt;/details&amp;gt;
+
+&amp;lt;div class=&amp;quot;grid&amp;quot; style=&amp;quot;margin-top:12px&amp;quot;&amp;gt;
+ &amp;lt;div class=&amp;quot;field&amp;quot;&amp;gt;&amp;lt;label class=&amp;quot;lb&amp;quot; for=&amp;quot;senior&amp;quot;&amp;gt;선순위채권 등&amp;lt;/label&amp;gt;&amp;lt;input id=&amp;quot;senior&amp;quot; inputmode=&amp;quot;numeric&amp;quot; autocomplete=&amp;quot;off&amp;quot; value=&amp;quot;0&amp;quot;&amp;gt;&amp;lt;div class=&amp;quot;unit&amp;quot; data-for=&amp;quot;senior&amp;quot;&amp;gt;&amp;lt;/div&amp;gt;&amp;lt;/div&amp;gt;
+ &amp;lt;div class=&amp;quot;field&amp;quot; id=&amp;quot;wTenant&amp;quot;&amp;gt;&amp;lt;label class=&amp;quot;lb&amp;quot; for=&amp;quot;seniorTenant&amp;quot;&amp;gt;선순위 임차보증금&amp;lt;/label&amp;gt;&amp;lt;input id=&amp;quot;seniorTenant&amp;quot; inputmode=&amp;quot;numeric&amp;quot; autocomplete=&amp;quot;off&amp;quot; placeholder=&amp;quot;다가구만&amp;quot;&amp;gt;&amp;lt;div class=&amp;quot;unit&amp;quot; data-for=&amp;quot;seniorTenant&amp;quot;&amp;gt;&amp;lt;/div&amp;gt;&amp;lt;/div&amp;gt;
+ &amp;lt;div class=&amp;quot;field full hint&amp;quot; style=&amp;quot;margin-top:-6px&amp;quot;&amp;gt;금액 단위: 원 · 선순위채권은 근저당 설정최고액 등. 단독·다가구는 앞선 세대의 임차보증금 합계도 입력하세요(LTV에 합산).&amp;lt;/div&amp;gt;
+ &amp;lt;div class=&amp;quot;field&amp;quot;&amp;gt;&amp;lt;label class=&amp;quot;lb&amp;quot; for=&amp;quot;start&amp;quot; id=&amp;quot;lStart&amp;quot;&amp;gt;임대차 시작일&amp;lt;/label&amp;gt;&amp;lt;input id=&amp;quot;start&amp;quot; type=&amp;quot;date&amp;quot;&amp;gt;&amp;lt;/div&amp;gt;
+ &amp;lt;div class=&amp;quot;field&amp;quot;&amp;gt;&amp;lt;label class=&amp;quot;lb&amp;quot; for=&amp;quot;end&amp;quot;&amp;gt;임대차 종료일&amp;lt;/label&amp;gt;&amp;lt;input id=&amp;quot;end&amp;quot; type=&amp;quot;date&amp;quot;&amp;gt;&amp;lt;/div&amp;gt;
+ &amp;lt;div class=&amp;quot;field&amp;quot;&amp;gt;&amp;lt;label class=&amp;quot;lb&amp;quot; for=&amp;quot;apply&amp;quot;&amp;gt;보험 신청 예정일&amp;lt;/label&amp;gt;&amp;lt;input id=&amp;quot;apply&amp;quot; type=&amp;quot;date&amp;quot;&amp;gt;&amp;lt;/div&amp;gt;
+ &amp;lt;div class=&amp;quot;field&amp;quot;&amp;gt;&amp;lt;label class=&amp;quot;lb&amp;quot; for=&amp;quot;rateOv&amp;quot;&amp;gt;SGI 확인 요율(%)&amp;lt;/label&amp;gt;&amp;lt;input id=&amp;quot;rateOv&amp;quot; inputmode=&amp;quot;decimal&amp;quot; autocomplete=&amp;quot;off&amp;quot; placeholder=&amp;quot;예: 0.229&amp;quot;&amp;gt;&amp;lt;div class=&amp;quot;hint&amp;quot;&amp;gt;선택 입력&amp;lt;/div&amp;gt;&amp;lt;/div&amp;gt;
+&amp;lt;/div&amp;gt;
+&amp;lt;/section&amp;gt;
+
+&amp;lt;section class=&amp;quot;panel&amp;quot;&amp;gt;
+&amp;lt;h2&amp;gt;② 가입 심사 문항&amp;lt;/h2&amp;gt;
+&amp;lt;p class=&amp;quot;note&amp;quot; style=&amp;quot;margin-top:-6px&amp;quot;&amp;gt;해당하면 &amp;lt;b&amp;gt;예&amp;lt;/b&amp;gt;, 아니면 &amp;lt;b&amp;gt;아니오&amp;lt;/b&amp;gt;. 확인하지 못한 문항은 「추가 확인」으로 판정합니다.&amp;lt;/p&amp;gt;
+&amp;lt;button type=&amp;quot;button&amp;quot; class=&amp;quot;light mini&amp;quot; id=&amp;quot;allNo&amp;quot;&amp;gt;전부 &amp;#x27;아니오&amp;#x27;로 설정&amp;lt;/button&amp;gt;
+&amp;lt;div id=&amp;quot;qs&amp;quot;&amp;gt;&amp;lt;/div&amp;gt;
+&amp;lt;/section&amp;gt;
+
+&amp;lt;section class=&amp;quot;panel&amp;quot; id=&amp;quot;resultPanel&amp;quot;&amp;gt;
+&amp;lt;h2&amp;gt;③ 판정 결과&amp;lt;/h2&amp;gt;
+&amp;lt;button id=&amp;quot;calc&amp;quot; type=&amp;quot;button&amp;quot;&amp;gt;판정 및 보험료 계산&amp;lt;/button&amp;gt;
+&amp;lt;div id=&amp;quot;result&amp;quot; class=&amp;quot;result&amp;quot; aria-live=&amp;quot;polite&amp;quot; hidden&amp;gt;&amp;lt;/div&amp;gt;
+&amp;lt;div class=&amp;quot;actions&amp;quot;&amp;gt;&amp;lt;button class=&amp;quot;light&amp;quot; id=&amp;quot;reset&amp;quot; type=&amp;quot;button&amp;quot;&amp;gt;입력값 초기화&amp;lt;/button&amp;gt;&amp;lt;button class=&amp;quot;light&amp;quot; id=&amp;quot;print&amp;quot; type=&amp;quot;button&amp;quot;&amp;gt;결과 인쇄&amp;lt;/button&amp;gt;&amp;lt;/div&amp;gt;
+&amp;lt;/section&amp;gt;
+
+&amp;lt;section class=&amp;quot;panel&amp;quot;&amp;gt;
+&amp;lt;h2&amp;gt;④ 판정·요율 기준&amp;lt;/h2&amp;gt;
+&amp;lt;h3&amp;gt;LTV 기준 (LTV = (보증금 + 선순위채권 등) ÷ 주택가격)&amp;lt;/h3&amp;gt;
+&amp;lt;div class=&amp;quot;tbl&amp;quot;&amp;gt;&amp;lt;table&amp;gt;&amp;lt;thead&amp;gt;&amp;lt;tr&amp;gt;&amp;lt;th&amp;gt;LTV&amp;lt;/th&amp;gt;&amp;lt;th&amp;gt;개인 보험료&amp;lt;/th&amp;gt;&amp;lt;th&amp;gt;배수&amp;lt;/th&amp;gt;&amp;lt;th&amp;gt;판정&amp;lt;/th&amp;gt;&amp;lt;/tr&amp;gt;&amp;lt;/thead&amp;gt;&amp;lt;tbody&amp;gt;
+&amp;lt;tr&amp;gt;&amp;lt;td&amp;gt;50% 이하&amp;lt;/td&amp;gt;&amp;lt;td&amp;gt;30% 할인&amp;lt;/td&amp;gt;&amp;lt;td&amp;gt;0.70&amp;lt;/td&amp;gt;&amp;lt;td&amp;gt;가능&amp;lt;/td&amp;gt;&amp;lt;/tr&amp;gt;
+&amp;lt;tr&amp;gt;&amp;lt;td&amp;gt;50% 초과 ~ 60%&amp;lt;/td&amp;gt;&amp;lt;td&amp;gt;20% 할인&amp;lt;/td&amp;gt;&amp;lt;td&amp;gt;0.80&amp;lt;/td&amp;gt;&amp;lt;td&amp;gt;가능&amp;lt;/td&amp;gt;&amp;lt;/tr&amp;gt;
+&amp;lt;tr&amp;gt;&amp;lt;td&amp;gt;60% 초과 ~ 80%&amp;lt;/td&amp;gt;&amp;lt;td&amp;gt;없음&amp;lt;/td&amp;gt;&amp;lt;td&amp;gt;1.00&amp;lt;/td&amp;gt;&amp;lt;td&amp;gt;가능&amp;lt;/td&amp;gt;&amp;lt;/tr&amp;gt;
+&amp;lt;tr&amp;gt;&amp;lt;td&amp;gt;80% 초과 ~ 90%&amp;lt;/td&amp;gt;&amp;lt;td&amp;gt;20% 할증&amp;lt;/td&amp;gt;&amp;lt;td&amp;gt;1.20&amp;lt;/td&amp;gt;&amp;lt;td&amp;gt;가능&amp;lt;/td&amp;gt;&amp;lt;/tr&amp;gt;
+&amp;lt;tr&amp;gt;&amp;lt;td&amp;gt;90% 초과 ~ 100%&amp;lt;/td&amp;gt;&amp;lt;td&amp;gt;30% 할증&amp;lt;/td&amp;gt;&amp;lt;td&amp;gt;1.30&amp;lt;/td&amp;gt;&amp;lt;td&amp;gt;신규 불가 · 갱신 추가 확인&amp;lt;/td&amp;gt;&amp;lt;/tr&amp;gt;
+&amp;lt;tr&amp;gt;&amp;lt;td&amp;gt;100% 초과&amp;lt;/td&amp;gt;&amp;lt;td&amp;gt;—&amp;lt;/td&amp;gt;&amp;lt;td&amp;gt;—&amp;lt;/td&amp;gt;&amp;lt;td&amp;gt;불가&amp;lt;/td&amp;gt;&amp;lt;/tr&amp;gt;
+&amp;lt;/tbody&amp;gt;&amp;lt;/table&amp;gt;&amp;lt;/div&amp;gt;
+&amp;lt;h3&amp;gt;기본 요율 (연)&amp;lt;/h3&amp;gt;
+&amp;lt;div class=&amp;quot;tbl&amp;quot;&amp;gt;&amp;lt;table&amp;gt;&amp;lt;thead&amp;gt;&amp;lt;tr&amp;gt;&amp;lt;th&amp;gt;주택유형&amp;lt;/th&amp;gt;&amp;lt;th&amp;gt;개인&amp;lt;/th&amp;gt;&amp;lt;th&amp;gt;법인&amp;lt;/th&amp;gt;&amp;lt;/tr&amp;gt;&amp;lt;/thead&amp;gt;&amp;lt;tbody&amp;gt;
+&amp;lt;tr&amp;gt;&amp;lt;td&amp;gt;아파트&amp;lt;/td&amp;gt;&amp;lt;td&amp;gt;0.229%&amp;lt;/td&amp;gt;&amp;lt;td&amp;gt;0.291%&amp;lt;/td&amp;gt;&amp;lt;/tr&amp;gt;
+&amp;lt;tr&amp;gt;&amp;lt;td&amp;gt;기타주택&amp;lt;/td&amp;gt;&amp;lt;td&amp;gt;0.260%&amp;lt;/td&amp;gt;&amp;lt;td&amp;gt;0.331%&amp;lt;/td&amp;gt;&amp;lt;/tr&amp;gt;
+&amp;lt;/tbody&amp;gt;&amp;lt;/table&amp;gt;&amp;lt;/div&amp;gt;
+&amp;lt;h3&amp;gt;주택가격 적용순서&amp;lt;/h3&amp;gt;
+&amp;lt;div class=&amp;quot;tbl&amp;quot;&amp;gt;&amp;lt;table&amp;gt;&amp;lt;thead&amp;gt;&amp;lt;tr&amp;gt;&amp;lt;th&amp;gt;유형&amp;lt;/th&amp;gt;&amp;lt;th&amp;gt;① → ② → ③&amp;lt;/th&amp;gt;&amp;lt;/tr&amp;gt;&amp;lt;/thead&amp;gt;&amp;lt;tbody&amp;gt;
+&amp;lt;tr&amp;gt;&amp;lt;td&amp;gt;아파트&amp;lt;/td&amp;gt;&amp;lt;td&amp;gt;실거래가 평균·인터넷 평균시세 중 낮은 값 → 공시가격 130% → 분양가 90%&amp;lt;/td&amp;gt;&amp;lt;/tr&amp;gt;
+&amp;lt;tr&amp;gt;&amp;lt;td&amp;gt;오피스텔&amp;lt;/td&amp;gt;&amp;lt;td&amp;gt;실거래가 80%·인터넷 평균시세 70% 중 낮은 값 → 분양가 80%&amp;lt;/td&amp;gt;&amp;lt;/tr&amp;gt;
+&amp;lt;tr&amp;gt;&amp;lt;td&amp;gt;연립·다세대&amp;lt;/td&amp;gt;&amp;lt;td&amp;gt;실거래가 80% → 공시가격 130% → 분양가 80%&amp;lt;/td&amp;gt;&amp;lt;/tr&amp;gt;
+&amp;lt;tr&amp;gt;&amp;lt;td&amp;gt;단독·다가구&amp;lt;/td&amp;gt;&amp;lt;td&amp;gt;1년 이내 매매가 → 개별단독주택가격 130% → 중개사 시세확인서&amp;lt;/td&amp;gt;&amp;lt;/tr&amp;gt;
+&amp;lt;/tbody&amp;gt;&amp;lt;/table&amp;gt;&amp;lt;/div&amp;gt;
+&amp;lt;p class=&amp;quot;note&amp;quot;&amp;gt;시세를 확인할 수 없는 경우에만 3개월 이내 감정평가액을 쓸 수 있습니다. 분양가 기준은 1년 이내 준공 주택에 한합니다.&amp;lt;/p&amp;gt;
+&amp;lt;h3&amp;gt;그 밖의 판정 기준&amp;lt;/h3&amp;gt;
+&amp;lt;p class=&amp;quot;note&amp;quot;&amp;gt;
+&amp;lt;strong&amp;gt;보험가입금액&amp;lt;/strong&amp;gt; 아파트 보증금 전액 · 기타주택 보증금 10억원 이내&amp;lt;br&amp;gt;
+&amp;lt;strong&amp;gt;신청기한&amp;lt;/strong&amp;gt; 계약기간 1/2 경과 전 (24개월 초과 계약은 12개월 경과 전). 갱신 가입은 갱신 계약 기간 기준&amp;lt;br&amp;gt;
+&amp;lt;strong&amp;gt;보험료 산식&amp;lt;/strong&amp;gt; 보증금 × 연 요율 × (계약일수 ÷ 365) × LTV 배수. 보험기간은 임대차 계약기간 전체로 가정합니다.&amp;lt;br&amp;gt;
+&amp;lt;strong&amp;gt;법인 임차인&amp;lt;/strong&amp;gt; 기본요율만 반영하며 LTV 할인·할증과 법인 가입조건(전세권 설정 등)은 SGI 확인이 필요해 항상 「추가 확인」으로 판정합니다.
+&amp;lt;/p&amp;gt;
+&amp;lt;p class=&amp;quot;note&amp;quot;&amp;gt;&amp;lt;strong&amp;gt;중요&amp;lt;/strong&amp;gt; 판정 기준은 SGI 상품 안내를 정리한 공개 자료(2026년 10월 기준)를 바탕으로 했습니다. SGI 공식 홈페이지 원문과 대조하지 못한 항목(갱신 가입의 LTV 한도, 다가구 선순위 임차보증금 인정범위, 법인 LTV 조정, 보험기간 산정)은 「추가 확인」으로 표시합니다. 최종 가입 여부와 보험료는 SGI 심사로 정해집니다.&amp;lt;/p&amp;gt;
+&amp;lt;p class=&amp;quot;note&amp;quot;&amp;gt;공식 상품 페이지: &amp;lt;a href=&amp;quot;https://www.sgic.co.kr/biz/ccp/index.html?p=CCPPRD040101F01&amp;quot; target=&amp;quot;_blank&amp;quot; rel=&amp;quot;noopener&amp;quot;&amp;gt;SGI서울보증 전세금보장신용보험&amp;lt;/a&amp;gt; · 고객센터 1670-7000&amp;lt;/p&amp;gt;
+&amp;lt;/section&amp;gt;
+&amp;lt;/main&amp;gt;
+&amp;lt;footer&amp;gt;본 파일은 사전 상담·추정용이며 SGI서울보증의 공식 심사·견적 시스템이 아닙니다.&amp;lt;/footer&amp;gt;
+
+&amp;lt;script&amp;gt;
+&amp;#x27;use strict&amp;#x27;;
+const $=id=&amp;gt;document.getElementById(id);
+const won=n=&amp;gt;Math.round(n).toLocaleString(&amp;#x27;ko-KR&amp;#x27;)+&amp;#x27;원&amp;#x27;;
+const raw=id=&amp;gt;String($(id).value).replace(/[^\d]/g,&amp;#x27;&amp;#x27;);
+const num=id=&amp;gt;Number(raw(id))||0;
+const has=id=&amp;gt;raw(id)!==&amp;#x27;&amp;#x27;;
+const radio=n=&amp;gt;document.querySelector(&amp;#x27;input[name=&amp;quot;&amp;#x27;+n+&amp;#x27;&amp;quot;]:checked&amp;#x27;).value;
+const iso=d=&amp;gt;{const x=new Date(d.getTime()-d.getTimezoneOffset()*60000);return x.toISOString().slice(0,10)};
+const day=v=&amp;gt;new Date(v+&amp;#x27;T00:00:00&amp;#x27;);
+const addMonths=(d,n)=&amp;gt;{const x=new Date(d);const dd=x.getDate();x.setDate(1);x.setMonth(x.getMonth()+n);const last=new Date(x.getFullYear(),x.getMonth()+1,0).getDate();x.setDate(Math.min(dd,last));return x};
+const fmtDate=d=&amp;gt;d.getFullYear()+&amp;#x27;.&amp;#x27;+String(d.getMonth()+1).padStart(2,&amp;#x27;0&amp;#x27;)+&amp;#x27;.&amp;#x27;+String(d.getDate()).padStart(2,&amp;#x27;0&amp;#x27;);
+function korUnit(n){if(!n)return&amp;#x27;&amp;#x27;;const eok=Math.floor(n/1e8),man=Math.floor(n%1e8/1e4),rest=n%1e4;let s=[];if(eok)s.push(eok.toLocaleString(&amp;#x27;ko-KR&amp;#x27;)+&amp;#x27;억&amp;#x27;);if(man)s.push(man.toLocaleString(&amp;#x27;ko-KR&amp;#x27;)+&amp;#x27;만&amp;#x27;);let t=s.join(&amp;#x27; &amp;#x27;);if(rest)t+=(t?&amp;#x27; &amp;#x27;:&amp;#x27;&amp;#x27;)+rest.toLocaleString(&amp;#x27;ko-KR&amp;#x27;);return t+&amp;#x27;원&amp;#x27;}
+
+/* 금액 입력: 콤마·한글단위 표시 */
+const moneyIds=[&amp;#x27;deposit&amp;#x27;,&amp;#x27;price&amp;#x27;,&amp;#x27;senior&amp;#x27;,&amp;#x27;seniorTenant&amp;#x27;,&amp;#x27;hTrade&amp;#x27;,&amp;#x27;hMarket&amp;#x27;,&amp;#x27;hPublic&amp;#x27;,&amp;#x27;hPresale&amp;#x27;];
+function fmtMoney(id){const r=raw(id);$(id).value=r?Number(r).toLocaleString(&amp;#x27;ko-KR&amp;#x27;):&amp;#x27;&amp;#x27;;const u=document.querySelector(&amp;#x27;.unit[data-for=&amp;quot;&amp;#x27;+id+&amp;#x27;&amp;quot;]&amp;#x27;);if(u)u.textContent=r&amp;amp;&amp;amp;Number(r)&amp;gt;=10000?korUnit(Number(r)):&amp;#x27;&amp;#x27;}
+moneyIds.forEach(id=&amp;gt;{$(id).addEventListener(&amp;#x27;input&amp;#x27;,()=&amp;gt;{fmtMoney(id);if(id.startsWith(&amp;#x27;h&amp;#x27;))helper();hide()});fmtMoney(id)});
+
+/* 심사 문항 */
+const QS=[
+ {id:&amp;#x27;q1&amp;#x27;,t:&amp;#x27;등기부에 압류·가압류·가처분·가등기·경매신청 등이 있나요?&amp;#x27;,d:&amp;#x27;갑구·을구 권리침해 사항&amp;#x27;,bad:&amp;#x27;등기부 권리침해(압류·가압류·가처분·가등기·경매신청 등)는 가입 제외 사유입니다.&amp;#x27;},
+ {id:&amp;#x27;q2&amp;#x27;,t:&amp;#x27;토지와 건물 소유자가 다르거나 미등기 건물인가요?&amp;#x27;,d:&amp;#x27;신규 분양 아파트로 건물만 등기된 경우는 「아니오」&amp;#x27;,bad:&amp;#x27;토지·건물 소유자 불일치 또는 미등기 건물은 가입 제외 사유입니다.&amp;#x27;},
+ {id:&amp;#x27;q3&amp;#x27;,t:&amp;#x27;임대인이 법인, 금융회사 신용관리대상자, 주택건설업체인가요?&amp;#x27;,d:&amp;#x27;&amp;#x27;,bad:&amp;#x27;임대인이 법인·신용관리대상자·주택건설업체이면 가입 제외 사유입니다.&amp;#x27;},
+ {id:&amp;#x27;q4&amp;#x27;,t:&amp;#x27;같은 임대인으로 이미 발급된 SGI 증권이 있나요?&amp;#x27;,d:&amp;#x27;동일 임대인 기준 1건까지만 발급&amp;#x27;,bad:&amp;#x27;동일 임대인에 대해서는 증권이 1건까지만 발급됩니다.&amp;#x27;},
+ {id:&amp;#x27;q5&amp;#x27;,t:&amp;#x27;전전세(전대차) 계약인가요?&amp;#x27;,d:&amp;#x27;&amp;#x27;,bad:&amp;#x27;전전세(전대차) 계약은 가입 제외 사유입니다.&amp;#x27;},
+ {id:&amp;#x27;q6&amp;#x27;,t:&amp;#x27;묵시적 갱신된 계약인가요?&amp;#x27;,d:&amp;#x27;예외: 직전 계약이 이 보험 가입분이거나, LTV 80% 이하 아파트&amp;#x27;,bad:null},
+ {id:&amp;#x27;q7&amp;#x27;,t:&amp;#x27;건축물대장에 위반건축물로 기재돼 있나요?&amp;#x27;,d:&amp;#x27;아파트는 해당 없음&amp;#x27;,bad:null,show:h=&amp;gt;h!==&amp;#x27;apt&amp;#x27;},
+ {id:&amp;#x27;q8&amp;#x27;,t:&amp;#x27;주택의 일부(방 일부 등)만 임차했나요?&amp;#x27;,d:&amp;#x27;단독·다가구는 해당 없음&amp;#x27;,bad:&amp;#x27;단독·다가구가 아닌 주택의 일부만 임차한 경우는 가입 제외 사유입니다.&amp;#x27;,show:h=&amp;gt;h!==&amp;#x27;det&amp;#x27;},
+ {id:&amp;#x27;q9&amp;#x27;,t:&amp;#x27;계약서에 보증금 반환채권 양도·담보제공 금지 특약이 있나요?&amp;#x27;,d:&amp;#x27;&amp;#x27;,bad:&amp;#x27;반환채권 양도·담보 금지 특약이 있으면 가입 요건에 맞지 않습니다.&amp;#x27;},
+ {id:&amp;#x27;q10&amp;#x27;,t:&amp;#x27;전입신고·확정일자를 아직 마치지 않았나요?&amp;#x27;,d:&amp;#x27;신청 전 완료 필요&amp;#x27;,warn:&amp;#x27;전입신고·확정일자를 마친 뒤 신청할 수 있습니다.&amp;#x27;},
+ {id:&amp;#x27;q11&amp;#x27;,t:&amp;#x27;공인중개사 중개 없이 직거래한 계약인가요?&amp;#x27;,d:&amp;#x27;&amp;#x27;,warn:&amp;#x27;공인중개사 중개계약 여부를 SGI에 확인하세요. 직거래는 가입이 제한될 수 있습니다.&amp;#x27;}
+];
+$(&amp;#x27;qs&amp;#x27;).innerHTML=QS.map(q=&amp;gt;`&amp;lt;div class=&amp;quot;q&amp;quot; id=&amp;quot;w_${q.id}&amp;quot;&amp;gt;&amp;lt;div class=&amp;quot;t&amp;quot;&amp;gt;${q.t}&amp;lt;/div&amp;gt;${q.d?`&amp;lt;div class=&amp;quot;d&amp;quot;&amp;gt;${q.d}&amp;lt;/div&amp;gt;`:&amp;#x27;&amp;#x27;}&amp;lt;div class=&amp;quot;seg&amp;quot;&amp;gt;
+&amp;lt;label&amp;gt;&amp;lt;input type=&amp;quot;radio&amp;quot; name=&amp;quot;${q.id}&amp;quot; value=&amp;quot;y&amp;quot;&amp;gt;&amp;lt;span&amp;gt;예&amp;lt;/span&amp;gt;&amp;lt;/label&amp;gt;
+&amp;lt;label&amp;gt;&amp;lt;input type=&amp;quot;radio&amp;quot; name=&amp;quot;${q.id}&amp;quot; value=&amp;quot;n&amp;quot;&amp;gt;&amp;lt;span&amp;gt;아니오&amp;lt;/span&amp;gt;&amp;lt;/label&amp;gt;
+&amp;lt;label&amp;gt;&amp;lt;input type=&amp;quot;radio&amp;quot; name=&amp;quot;${q.id}&amp;quot; value=&amp;quot;u&amp;quot; checked&amp;gt;&amp;lt;span&amp;gt;미확인&amp;lt;/span&amp;gt;&amp;lt;/label&amp;gt;&amp;lt;/div&amp;gt;&amp;lt;/div&amp;gt;`).join(&amp;#x27;&amp;#x27;);
+QS.forEach(q=&amp;gt;document.querySelectorAll(`input[name=&amp;quot;${q.id}&amp;quot;]`).forEach(r=&amp;gt;r.addEventListener(&amp;#x27;change&amp;#x27;,()=&amp;gt;{$(&amp;#x27;w_&amp;#x27;+q.id).classList.toggle(&amp;#x27;yes&amp;#x27;,radio(q.id)===&amp;#x27;y&amp;#x27;);hide()})));
+$(&amp;#x27;allNo&amp;#x27;).addEventListener(&amp;#x27;click&amp;#x27;,()=&amp;gt;{QS.forEach(q=&amp;gt;{document.querySelector(`input[name=&amp;quot;${q.id}&amp;quot;][value=&amp;quot;n&amp;quot;]`).checked=true;$(&amp;#x27;w_&amp;#x27;+q.id).classList.remove(&amp;#x27;yes&amp;#x27;)});hide()});
+
+/* 주택유형에 따른 화면 */
+const ORDER={
+ apt:&amp;#x27;아파트: ① 실거래가 평균·인터넷 평균시세 중 낮은 값 → ② 공동주택 공시가격 130% → ③ 분양가 90%(1년 이내 준공)&amp;#x27;,
+ off:&amp;#x27;오피스텔: ① 실거래가 80%·인터넷 평균시세 70% 중 낮은 값 → ② 분양가 80%(1년 이내 준공)&amp;#x27;,
+ row:&amp;#x27;연립·다세대: ① 실거래가 평균 80% → ② 공동주택 공시가격 130% → ③ 분양가 80%(1년 이내 준공)&amp;#x27;,
+ det:&amp;#x27;단독·다가구: ① 1년 이내 매매가(등기부) → ② 개별단독주택가격 130% → ③ 중개사 시세확인서(SGI 양식)&amp;#x27;
+};
+function syncHouse(){
+ const h=$(&amp;#x27;house&amp;#x27;).value;
+ $(&amp;#x27;wTenant&amp;#x27;).style.display=h===&amp;#x27;det&amp;#x27;?&amp;#x27;&amp;#x27;:&amp;#x27;none&amp;#x27;;
+ $(&amp;#x27;senior&amp;#x27;).parentElement.classList.toggle(&amp;#x27;full&amp;#x27;,h!==&amp;#x27;det&amp;#x27;);
+ QS.forEach(q=&amp;gt;$(&amp;#x27;w_&amp;#x27;+q.id).classList.toggle(&amp;#x27;hide&amp;#x27;,!!q.show&amp;amp;&amp;amp;!q.show(h)));
+ $(&amp;#x27;hOrder&amp;#x27;).textContent=ORDER[h];
+ $(&amp;#x27;lTrade&amp;#x27;).textContent=h===&amp;#x27;det&amp;#x27;?&amp;#x27;1년 내 매매가&amp;#x27;:&amp;#x27;실거래가 평균&amp;#x27;;
+ $(&amp;#x27;wMarket&amp;#x27;).style.display=h===&amp;#x27;row&amp;#x27;?&amp;#x27;none&amp;#x27;:&amp;#x27;&amp;#x27;;
+ $(&amp;#x27;lMarket&amp;#x27;).textContent=h===&amp;#x27;det&amp;#x27;?&amp;#x27;중개사 확인서&amp;#x27;:&amp;#x27;인터넷 시세&amp;#x27;;
+ $(&amp;#x27;wPublic&amp;#x27;).style.display=h===&amp;#x27;off&amp;#x27;?&amp;#x27;none&amp;#x27;:&amp;#x27;&amp;#x27;;
+ $(&amp;#x27;lPublic&amp;#x27;).textContent=h===&amp;#x27;det&amp;#x27;?&amp;#x27;개별주택 공시가&amp;#x27;:&amp;#x27;공시가격&amp;#x27;;
+ $(&amp;#x27;wPresale&amp;#x27;).style.display=h===&amp;#x27;det&amp;#x27;?&amp;#x27;none&amp;#x27;:&amp;#x27;&amp;#x27;;
+ helper();
+}
+$(&amp;#x27;house&amp;#x27;).addEventListener(&amp;#x27;change&amp;#x27;,()=&amp;gt;{syncHouse();hide()});
+function syncRenew(){$(&amp;#x27;lStart&amp;#x27;).textContent=radio(&amp;#x27;renew&amp;#x27;)===&amp;#x27;renew&amp;#x27;?&amp;#x27;갱신 계약 시작일&amp;#x27;:&amp;#x27;임대차 시작일&amp;#x27;}
+document.querySelectorAll(&amp;#x27;input[name=&amp;quot;renew&amp;quot;]&amp;#x27;).forEach(r=&amp;gt;r.addEventListener(&amp;#x27;change&amp;#x27;,()=&amp;gt;{syncRenew();hide()}));
+
+/* 주택가격 도우미 */
+let helperResult=null;
+function helper(){
+ const h=$(&amp;#x27;house&amp;#x27;).value,T=num(&amp;#x27;hTrade&amp;#x27;),M=num(&amp;#x27;hMarket&amp;#x27;),P=num(&amp;#x27;hPublic&amp;#x27;),S=num(&amp;#x27;hPresale&amp;#x27;);
+ let v=0,b=&amp;#x27;&amp;#x27;,how=&amp;#x27;&amp;#x27;;
+ const minOf=(a,b)=&amp;gt;a&amp;amp;&amp;amp;b?Math.min(a,b):(a||b);
+ if(h===&amp;#x27;apt&amp;#x27;){
+  if(T||M){v=minOf(T,M);b=&amp;#x27;trade&amp;#x27;;how=T&amp;amp;&amp;amp;M?`실거래가 ${won(T)}, 시세 ${won(M)} 중 낮은 값`:(T?&amp;#x27;실거래가 평균&amp;#x27;:&amp;#x27;인터넷 평균시세&amp;#x27;)}
+  else if(P){v=P*1.3;b=&amp;#x27;public&amp;#x27;;how=`공시가격 ${won(P)} × 130%`}
+  else if(S){v=S*0.9;b=&amp;#x27;presale&amp;#x27;;how=`분양가 ${won(S)} × 90%`}
+ }else if(h===&amp;#x27;off&amp;#x27;){
+  if(T||M){const a=T*0.8,c=M*0.7;v=minOf(a,c);b=&amp;#x27;trade&amp;#x27;;how=T&amp;amp;&amp;amp;M?`실거래가×80% ${won(a)}, 시세×70% ${won(c)} 중 낮은 값`:(T?`실거래가 ${won(T)} × 80%`:`시세 ${won(M)} × 70%`)}
+  else if(S){v=S*0.8;b=&amp;#x27;presale&amp;#x27;;how=`분양가 ${won(S)} × 80%`}
+ }else if(h===&amp;#x27;row&amp;#x27;){
+  if(T){v=T*0.8;b=&amp;#x27;trade&amp;#x27;;how=`실거래가 ${won(T)} × 80%`}
+  else if(P){v=P*1.3;b=&amp;#x27;public&amp;#x27;;how=`공시가격 ${won(P)} × 130%`}
+  else if(S){v=S*0.8;b=&amp;#x27;presale&amp;#x27;;how=`분양가 ${won(S)} × 80%`}
+ }else{
+  if(T){v=T;b=&amp;#x27;trade&amp;#x27;;how=&amp;#x27;1년 이내 매매가&amp;#x27;}
+  else if(P){v=P*1.3;b=&amp;#x27;public&amp;#x27;;how=`개별단독주택가격 ${won(P)} × 130%`}
+  else if(M){v=M;b=&amp;#x27;broker&amp;#x27;;how=&amp;#x27;중개사 시세확인서&amp;#x27;}
+ }
+ v=Math.round(v);
+ helperResult=v?{v,b}:null;
+ $(&amp;#x27;hOut&amp;#x27;).innerHTML=v?`&amp;lt;b&amp;gt;적용 주택가격 ${won(v)}&amp;lt;/b&amp;gt; (${korUnit(v)})&amp;lt;br&amp;gt;${how}`:&amp;#x27;값을 입력하면 적용 주택가격이 계산됩니다.&amp;#x27;;
+}
+$(&amp;#x27;hApply&amp;#x27;).addEventListener(&amp;#x27;click&amp;#x27;,()=&amp;gt;{if(!helperResult){$(&amp;#x27;hOut&amp;#x27;).innerHTML=&amp;#x27;&amp;lt;b style=&amp;quot;color:var(--red)&amp;quot;&amp;gt;먼저 가격 정보를 입력하세요.&amp;lt;/b&amp;gt;&amp;#x27;;return}$(&amp;#x27;price&amp;#x27;).value=String(helperResult.v);fmtMoney(&amp;#x27;price&amp;#x27;);$(&amp;#x27;basis&amp;#x27;).value=helperResult.b;hide();$(&amp;#x27;price&amp;#x27;).scrollIntoView({behavior:&amp;#x27;smooth&amp;#x27;,block:&amp;#x27;center&amp;#x27;})});
+
+/* 판정 엔진 */
+function evaluate(inp){
+ const R={bad:[],warn:[],ok:[]};
+ const {type,renew,house,dep,price,senior,tenant,tenantGiven,basis,s,e,a,rateOv,ans}=inp;
+ const apt=house===&amp;#x27;apt&amp;#x27;;
+ const seniorAll=senior+(house===&amp;#x27;det&amp;#x27;?tenant:0);
+ const ltv=(dep+seniorAll)/price*100;
+ const lt=Math.round(ltv*100)/100;
+
+ // LTV
+ if(lt&amp;gt;100)R.bad.push([&amp;#x27;LTV 초과&amp;#x27;,`LTV ${lt.toFixed(2)}%로 100%를 넘어 가입할 수 없습니다.`]);
+ else if(renew===&amp;#x27;new&amp;#x27;&amp;amp;&amp;amp;lt&amp;gt;90)R.bad.push([&amp;#x27;LTV 초과&amp;#x27;,`신규 가입은 LTV 90% 이하만 가능합니다. 현재 ${lt.toFixed(2)}%. 보증금을 ${won(Math.max(0,dep-(price*0.9-seniorAll)))} 이상 낮춰야 합니다.`]);
+ else if(renew===&amp;#x27;renew&amp;#x27;&amp;amp;&amp;amp;lt&amp;gt;90)R.warn.push([&amp;#x27;갱신 LTV&amp;#x27;,`LTV ${lt.toFixed(2)}%. 갱신 가입의 90% 초과 허용 여부는 SGI 확인이 필요합니다(허용 시 30% 할증).`]);
+ else R.ok.push([&amp;#x27;LTV&amp;#x27;,`${lt.toFixed(2)}% · 90% 이내`]);
+
+ // 보험가입금액 한도
+ if(!apt&amp;amp;&amp;amp;dep&amp;gt;1e9)R.bad.push([&amp;#x27;보증금 한도&amp;#x27;,&amp;#x27;아파트 외 주택은 보증금 10억원 이내만 가입할 수 있습니다.&amp;#x27;]);
+ else R.ok.push([&amp;#x27;보증금 한도&amp;#x27;,apt?&amp;#x27;아파트: 보증금 전액 가입 가능&amp;#x27;:&amp;#x27;기타주택 10억원 이내&amp;#x27;]);
+
+ // 주택가격 근거
+ if(basis===&amp;#x27;appraisal&amp;#x27;)R.warn.push([&amp;#x27;주택가격 근거&amp;#x27;,&amp;#x27;감정평가액은 시세를 확인할 수 없을 때만 인정됩니다. 3개월 이내 평가서인지, 시세 부재 여부를 확인하세요.&amp;#x27;]);
+ else if(basis===&amp;#x27;unknown&amp;#x27;)R.warn.push([&amp;#x27;주택가격 근거&amp;#x27;,&amp;#x27;주택가격 근거가 확인되지 않았습니다. SGI 적용순서(실거래가·시세 → 공시가격 130% 등)로 다시 산정하세요.&amp;#x27;]);
+ else if(basis===&amp;#x27;presale&amp;#x27;)R.warn.push([&amp;#x27;주택가격 근거&amp;#x27;,&amp;#x27;분양가 기준은 1년 이내 준공 주택이고, 실거래가·시세·공시가격이 없을 때만 적용됩니다.&amp;#x27;]);
+ else if(basis===&amp;#x27;broker&amp;#x27;&amp;amp;&amp;amp;house!==&amp;#x27;det&amp;#x27;)R.warn.push([&amp;#x27;주택가격 근거&amp;#x27;,&amp;#x27;중개사 시세확인서는 단독·다가구 기준입니다.&amp;#x27;]);
+ else R.ok.push([&amp;#x27;주택가격 근거&amp;#x27;,&amp;#x27;SGI 적용순서 기준 근거&amp;#x27;]);
+
+ // 다가구 선순위 임차보증금
+ if(house===&amp;#x27;det&amp;#x27;){
+  if(!tenantGiven)R.warn.push([&amp;#x27;선순위 임차보증금&amp;#x27;,&amp;#x27;단독·다가구는 다른 세대의 선순위 임차보증금을 확인해 입력하세요(확정일자 부여현황·전입세대 열람).&amp;#x27;]);
+  else R.warn.push([&amp;#x27;선순위 인정범위&amp;#x27;,`선순위 임차보증금 ${won(tenant)}을 선순위채권에 합산했습니다. SGI 인정범위(최우선변제금 포함 여부 등)는 확인이 필요합니다.`]);
+ }
+
+ // 기간·신청기한
+ const total=Math.round((e-s)/864e5);
+ if(e&amp;lt;addMonths(s,12))R.warn.push([&amp;#x27;계약기간&amp;#x27;,`계약기간이 1년 미만(${total}일)입니다. 가입 가능 여부를 SGI에 확인하세요.`]);
+ const over24=e&amp;gt;addMonths(s,24);
+ const deadline=over24?addMonths(s,12):new Date(s.getTime()+Math.floor(total/2)*864e5);
+ const label=renew===&amp;#x27;renew&amp;#x27;?&amp;#x27;갱신 계약&amp;#x27;:&amp;#x27;계약&amp;#x27;;
+ if(a&amp;gt;=deadline)R.bad.push([&amp;#x27;신청기한&amp;#x27;,`${label}기간 ${over24?&amp;#x27;12개월&amp;#x27;:&amp;#x27;1/2&amp;#x27;} 경과 전(${fmtDate(new Date(deadline-864e5))}까지) 신청해야 합니다. 입력한 신청일 ${fmtDate(a)}은 기한을 넘었습니다.`]);
+ else if(a&amp;lt;s)R.warn.push([&amp;#x27;신청시점&amp;#x27;,`신청일이 ${label} 시작일보다 앞섭니다. 입주·전입신고·확정일자를 마친 뒤 신청하세요.`]);
+ else R.ok.push([&amp;#x27;신청기한&amp;#x27;,`${fmtDate(new Date(deadline-864e5))}까지 신청 가능 (${over24?&amp;#x27;24개월 초과 계약: 12개월&amp;#x27;:&amp;#x27;계약기간 1/2&amp;#x27;} 기준)`]);
+ if(a&amp;gt;=e)R.bad.push([&amp;#x27;신청일&amp;#x27;,&amp;#x27;신청일이 계약 종료일 이후입니다.&amp;#x27;]);
+
+ // 심사 문항
+ let unk=0,hit=0;
+ QS.forEach(q=&amp;gt;{
+  if(q.show&amp;amp;&amp;amp;!q.show(house))return;
+  const v=ans[q.id];
+  if(v===&amp;#x27;u&amp;#x27;){unk++;return}
+  if(v!==&amp;#x27;y&amp;#x27;)return;
+  hit++;
+  if(q.id===&amp;#x27;q6&amp;#x27;){
+   if(apt&amp;amp;&amp;amp;lt&amp;lt;=80)R.ok.push([&amp;#x27;묵시적 갱신&amp;#x27;,&amp;#x27;LTV 80% 이하 아파트는 묵시적 갱신 계약도 가입 가능합니다.&amp;#x27;]);
+   else R.warn.push([&amp;#x27;묵시적 갱신&amp;#x27;,&amp;#x27;묵시적 갱신 계약은 직전 계약을 이 보험에 가입했던 경우에만 가능합니다(LTV 80% 이하 아파트 예외). 직전 가입 여부를 확인하세요.&amp;#x27;]);
+   return;
+  }
+  if(q.id===&amp;#x27;q7&amp;#x27;){R.bad.push([&amp;#x27;위반건축물&amp;#x27;,&amp;#x27;건축물대장상 위반건축물(아파트 제외)은 가입 제외 사유입니다.&amp;#x27;]);return}
+  if(q.bad)R.bad.push([&amp;#x27;가입 제외&amp;#x27;,q.bad]);else if(q.warn)R.warn.push([&amp;#x27;확인 필요&amp;#x27;,q.warn]);
+ });
+ if(unk)R.warn.push([&amp;#x27;미확인 문항&amp;#x27;,`심사 문항 ${unk}개가 미확인입니다. 등기부·건축물대장·계약서로 확인하세요.`]);
+ else if(!hit)R.ok.push([&amp;#x27;심사 문항&amp;#x27;,&amp;#x27;제외 사유 없음&amp;#x27;]);
+
+ // 법인
+ if(type===&amp;#x27;corp&amp;#x27;)R.warn.push([&amp;#x27;법인 임차인&amp;#x27;,&amp;#x27;법인 요율(아파트 0.291%·기타 0.331%)만 반영했습니다. LTV 할인·할증과 법인 가입조건(전세권 설정 등)은 SGI 확인이 필요합니다.&amp;#x27;]);
+
+ // 요율·보험료
+ const baseRate=type===&amp;#x27;corp&amp;#x27;?(apt?0.00291:0.00331):(apt?0.00229:0.00260);
+ const rate=rateOv&amp;gt;0?rateOv/100:baseRate;
+ let adj=1,adjLabel=&amp;#x27;할인·할증 없음&amp;#x27;;
+ if(type===&amp;#x27;person&amp;#x27;){
+  if(lt&amp;lt;=50){adj=.7;adjLabel=&amp;#x27;30% 할인&amp;#x27;}else if(lt&amp;lt;=60){adj=.8;adjLabel=&amp;#x27;20% 할인&amp;#x27;}else if(lt&amp;lt;=80){adj=1;adjLabel=&amp;#x27;할인·할증 없음&amp;#x27;}else if(lt&amp;lt;=90){adj=1.2;adjLabel=&amp;#x27;20% 할증&amp;#x27;}else{adj=1.3;adjLabel=&amp;#x27;30% 할증&amp;#x27;}
+ }else adjLabel=&amp;#x27;법인: 미적용(확인 필요)&amp;#x27;;
+ const premium=dep*rate*(total/365)*adj;
+ const verdict=R.bad.length?&amp;#x27;bad&amp;#x27;:R.warn.length?&amp;#x27;warn&amp;#x27;:&amp;#x27;ok&amp;#x27;;
+ return {R,verdict,ltv:lt,seniorAll,rate,baseRate,adj,adjLabel,premium,total,deadline};
+}
+
+function readInputs(){
+ const ans={};QS.forEach(q=&amp;gt;ans[q.id]=radio(q.id));
+ return {type:radio(&amp;#x27;type&amp;#x27;),renew:radio(&amp;#x27;renew&amp;#x27;),house:$(&amp;#x27;house&amp;#x27;).value,dep:num(&amp;#x27;deposit&amp;#x27;),price:num(&amp;#x27;price&amp;#x27;),senior:num(&amp;#x27;senior&amp;#x27;),tenant:num(&amp;#x27;seniorTenant&amp;#x27;),tenantGiven:has(&amp;#x27;seniorTenant&amp;#x27;),basis:$(&amp;#x27;basis&amp;#x27;).value,
+  s:day($(&amp;#x27;start&amp;#x27;).value),e:day($(&amp;#x27;end&amp;#x27;).value),a:day($(&amp;#x27;apply&amp;#x27;).value),rateOv:Number(String($(&amp;#x27;rateOv&amp;#x27;).value).replace(/[^\d.]/g,&amp;#x27;&amp;#x27;))||0,ans};
+}
+
+function calc(scroll){
+ const out=$(&amp;#x27;result&amp;#x27;);out.hidden=false;
+ moneyIds.forEach(fmtMoney);
+ const inp=readInputs();
+ const errs=[];
+ if(!inp.dep)errs.push(&amp;#x27;임차보증금&amp;#x27;);if(!inp.price)errs.push(&amp;#x27;주택가격&amp;#x27;);
+ if(!$(&amp;#x27;start&amp;#x27;).value||!$(&amp;#x27;end&amp;#x27;).value||!$(&amp;#x27;apply&amp;#x27;).value)errs.push(&amp;#x27;날짜&amp;#x27;);
+ else if(inp.e&amp;lt;=inp.s)errs.push(&amp;#x27;종료일(시작일 이후)&amp;#x27;);
+ if(inp.rateOv&amp;amp;&amp;amp;(inp.rateOv&amp;gt;2))errs.push(&amp;#x27;요율(연 % 단위, 예: 0.229)&amp;#x27;);
+ if(errs.length){out.innerHTML=`&amp;lt;div class=&amp;quot;verdict v-bad&amp;quot;&amp;gt;&amp;lt;div class=&amp;quot;k&amp;quot;&amp;gt;입력 확인&amp;lt;/div&amp;gt;&amp;lt;div class=&amp;quot;v&amp;quot;&amp;gt;입력값 오류&amp;lt;/div&amp;gt;&amp;lt;div class=&amp;quot;s&amp;quot;&amp;gt;${errs.join(&amp;#x27;, &amp;#x27;)}을(를) 올바르게 입력해 주세요.&amp;lt;/div&amp;gt;&amp;lt;/div&amp;gt;`;return}
+ const r=evaluate(inp);
+ const V={ok:[&amp;#x27;v-ok&amp;#x27;,&amp;#x27;가입 가능 (예상)&amp;#x27;,&amp;#x27;입력값 기준으로 제외 사유가 없습니다. 최종 승인은 SGI 심사로 정해집니다.&amp;#x27;],
+          warn:[&amp;#x27;v-warn&amp;#x27;,&amp;#x27;추가 확인 필요&amp;#x27;,`불가 사유는 없지만 확인할 항목이 ${r.R.warn.length}개 있습니다.`],
+          bad:[&amp;#x27;v-bad&amp;#x27;,&amp;#x27;가입 불가 (예상)&amp;#x27;,`가입 제외·한도 초과 사유 ${r.R.bad.length}개가 있습니다.`]}[r.verdict];
+ const li=(cls,arr)=&amp;gt;arr.map(([t,m])=&amp;gt;`&amp;lt;li class=&amp;quot;${cls}&amp;quot;&amp;gt;&amp;lt;b&amp;gt;${t}&amp;lt;/b&amp;gt;${m}&amp;lt;/li&amp;gt;`).join(&amp;#x27;&amp;#x27;);
+ const months=r.total/30.4375;
+ out.innerHTML=`&amp;lt;div class=&amp;quot;verdict ${V[0]}&amp;quot;&amp;gt;&amp;lt;div class=&amp;quot;k&amp;quot;&amp;gt;자동 판정&amp;lt;/div&amp;gt;&amp;lt;div class=&amp;quot;v&amp;quot;&amp;gt;${V[1]}&amp;lt;/div&amp;gt;&amp;lt;div class=&amp;quot;s&amp;quot;&amp;gt;${V[2]}&amp;lt;/div&amp;gt;&amp;lt;/div&amp;gt;
+ &amp;lt;ul class=&amp;quot;reasons&amp;quot;&amp;gt;${li(&amp;#x27;r-bad&amp;#x27;,r.R.bad)}${li(&amp;#x27;r-warn&amp;#x27;,r.R.warn)}&amp;lt;/ul&amp;gt;
+ &amp;lt;div class=&amp;quot;box&amp;quot;&amp;gt;&amp;lt;div class=&amp;quot;sub&amp;quot;&amp;gt;예상 총 보험료 · ${r.total.toLocaleString()}일 (${months.toFixed(1)}개월)${r.verdict===&amp;#x27;bad&amp;#x27;?&amp;#x27; · 참고용&amp;#x27;:&amp;#x27;&amp;#x27;}&amp;lt;/div&amp;gt;&amp;lt;div class=&amp;quot;big&amp;quot;&amp;gt;${won(r.premium)}&amp;lt;/div&amp;gt;
+ &amp;lt;div class=&amp;quot;stats&amp;quot;&amp;gt;
+  &amp;lt;div class=&amp;quot;stat&amp;quot;&amp;gt;&amp;lt;small&amp;gt;적용 연 요율${inp.rateOv?&amp;#x27; (직접 입력)&amp;#x27;:&amp;#x27;&amp;#x27;}&amp;lt;/small&amp;gt;&amp;lt;strong&amp;gt;${(r.rate*100).toFixed(3)}%&amp;lt;/strong&amp;gt;&amp;lt;/div&amp;gt;
+  &amp;lt;div class=&amp;quot;stat&amp;quot;&amp;gt;&amp;lt;small&amp;gt;LTV&amp;lt;/small&amp;gt;&amp;lt;strong&amp;gt;${r.ltv.toFixed(2)}%&amp;lt;/strong&amp;gt;&amp;lt;/div&amp;gt;
+  &amp;lt;div class=&amp;quot;stat&amp;quot;&amp;gt;&amp;lt;small&amp;gt;LTV 조정&amp;lt;/small&amp;gt;&amp;lt;strong&amp;gt;${r.adjLabel}&amp;lt;/strong&amp;gt;&amp;lt;/div&amp;gt;
+  &amp;lt;div class=&amp;quot;stat&amp;quot;&amp;gt;&amp;lt;small&amp;gt;연 환산 보험료&amp;lt;/small&amp;gt;&amp;lt;strong&amp;gt;${won(inp.dep*r.rate*r.adj)}&amp;lt;/strong&amp;gt;&amp;lt;/div&amp;gt;
+  &amp;lt;div class=&amp;quot;stat&amp;quot;&amp;gt;&amp;lt;small&amp;gt;보증금+선순위&amp;lt;/small&amp;gt;&amp;lt;strong&amp;gt;${won(inp.dep+r.seniorAll)}&amp;lt;/strong&amp;gt;&amp;lt;/div&amp;gt;
+  &amp;lt;div class=&amp;quot;stat&amp;quot;&amp;gt;&amp;lt;small&amp;gt;신청 마감일&amp;lt;/small&amp;gt;&amp;lt;strong&amp;gt;${fmtDate(new Date(r.deadline-864e5))}&amp;lt;/strong&amp;gt;&amp;lt;/div&amp;gt;
+ &amp;lt;/div&amp;gt;
+ &amp;lt;div class=&amp;quot;formula&amp;quot;&amp;gt;&amp;lt;b&amp;gt;산식&amp;lt;/b&amp;gt; ${won(inp.dep)} × ${(r.rate*100).toFixed(3)}% × (${r.total}/365) × ${r.adj.toFixed(2)} = ${won(r.premium)}&amp;lt;/div&amp;gt;&amp;lt;/div&amp;gt;
+ ${r.R.ok.length?`&amp;lt;details style=&amp;quot;margin-top:10px&amp;quot;&amp;gt;&amp;lt;summary&amp;gt;통과한 항목 ${r.R.ok.length}개&amp;lt;/summary&amp;gt;&amp;lt;div class=&amp;quot;inner&amp;quot;&amp;gt;&amp;lt;ul class=&amp;quot;reasons&amp;quot;&amp;gt;${li(&amp;#x27;r-ok&amp;#x27;,r.R.ok)}&amp;lt;/ul&amp;gt;&amp;lt;/div&amp;gt;&amp;lt;/details&amp;gt;`:&amp;#x27;&amp;#x27;}`;
+ if(scroll)out.scrollIntoView({behavior:&amp;#x27;smooth&amp;#x27;,block:&amp;#x27;start&amp;#x27;});
+}
+function hide(){$(&amp;#x27;result&amp;#x27;).hidden=true}
+
+/* 초기값·버튼 */
+function setDates(){const t=new Date();$(&amp;#x27;start&amp;#x27;).value=iso(t);$(&amp;#x27;end&amp;#x27;).value=iso(addMonths(t,24));$(&amp;#x27;apply&amp;#x27;).value=iso(t)}
+setDates();
+$(&amp;#x27;calc&amp;#x27;).addEventListener(&amp;#x27;click&amp;#x27;,()=&amp;gt;calc(true));
+$(&amp;#x27;reset&amp;#x27;).addEventListener(&amp;#x27;click&amp;#x27;,()=&amp;gt;{
+ moneyIds.forEach(id=&amp;gt;{$(id).value=&amp;#x27;&amp;#x27;});$(&amp;#x27;senior&amp;#x27;).value=&amp;#x27;0&amp;#x27;;moneyIds.forEach(fmtMoney);
+ $(&amp;#x27;house&amp;#x27;).value=&amp;#x27;apt&amp;#x27;;$(&amp;#x27;basis&amp;#x27;).value=&amp;#x27;trade&amp;#x27;;$(&amp;#x27;rateOv&amp;#x27;).value=&amp;#x27;&amp;#x27;;
+ document.querySelector(&amp;#x27;input[name=&amp;quot;type&amp;quot;][value=&amp;quot;person&amp;quot;]&amp;#x27;).checked=true;
+ document.querySelector(&amp;#x27;input[name=&amp;quot;renew&amp;quot;][value=&amp;quot;new&amp;quot;]&amp;#x27;).checked=true;
+ QS.forEach(q=&amp;gt;{document.querySelector(`input[name=&amp;quot;${q.id}&amp;quot;][value=&amp;quot;u&amp;quot;]`).checked=true;$(&amp;#x27;w_&amp;#x27;+q.id).classList.remove(&amp;#x27;yes&amp;#x27;)});
+ setDates();syncHouse();syncRenew();hide();window.scrollTo({top:0,behavior:&amp;#x27;smooth&amp;#x27;});
+});
+$(&amp;#x27;print&amp;#x27;).addEventListener(&amp;#x27;click&amp;#x27;,()=&amp;gt;{if($(&amp;#x27;result&amp;#x27;).hidden)calc(false);window.print()});
+[&amp;#x27;basis&amp;#x27;,&amp;#x27;start&amp;#x27;,&amp;#x27;end&amp;#x27;,&amp;#x27;apply&amp;#x27;,&amp;#x27;rateOv&amp;#x27;].forEach(id=&amp;gt;$(id).addEventListener(&amp;#x27;input&amp;#x27;,hide));
+document.querySelectorAll(&amp;#x27;input[name=&amp;quot;type&amp;quot;]&amp;#x27;).forEach(x=&amp;gt;x.addEventListener(&amp;#x27;change&amp;#x27;,hide));
+syncHouse();syncRenew();
+window.__sgi={evaluate,addMonths};
+&amp;lt;/script&amp;gt;
+&amp;lt;/body&amp;gt;&amp;lt;/html&amp;gt;
+&quot;&gt;&lt;/iframe&gt;
+  &lt;script&gt;(function(){ var f=document.getElementById(&#x27;sgiCalcFrame&#x27;); function fit(){ try{ var d=f.contentDocument; if(!d||!d.body) return; var h=Math.max(d.documentElement.scrollHeight, d.body.scrollHeight); if(h&gt;200) f.style.height=(h+4)+&#x27;px&#x27;; }catch(e){} }
+    f.addEventListener(&#x27;load&#x27;, function(){ fit(); try{ var d=f.contentDocument; if(window.ResizeObserver) new ResizeObserver(fit).observe(d.body); d.addEventListener(&#x27;click&#x27;, function(){ setTimeout(fit,60); setTimeout(fit,400); }); d.addEventListener(&#x27;toggle&#x27;, function(){ setTimeout(fit,30); }, true); }catch(e){} });
+    new MutationObserver(function(){ setTimeout(fit,50); }).observe(document.getElementById(&#x27;inst-sgicalc&#x27;),{attributes:true,attributeFilter:[&#x27;class&#x27;]}); })();&lt;/script&gt;
+  &lt;/div&gt;
   &lt;div class=&quot;inst-panel&quot; id=&quot;inst-akkim&quot;&gt;
   &lt;iframe title=&quot;HF 전세지킴보증 가입판정기&quot; style=&quot;width:100%;height:1600px;border:0;display:block;border-radius:10px;background:transparent;&quot; srcdoc=&quot;&amp;lt;!doctype html&amp;gt;
 &amp;lt;html lang=&amp;quot;ko&amp;quot;&amp;gt;
@@ -23086,7 +23522,11 @@ function calcHUG(inp){
   if(rentConvertedDeposit!==null){
     gates.push({ok: rentConvertedDeposit&lt;=700000000, text: &#x27;환산보증금(보증금+월세×12÷&#x27;+pct(rentConvRate,1)+&#x27;) &#x27;+won(rentConvertedDeposit)+(rentConvertedDeposit&gt;700000000?&#x27; — 7억원 초과&#x27;:&#x27; — 7억원 이내&#x27;)});
   }
-  gates.push({ok: creditCap!==null, text: creditCap!==null? &#x27;신용점수 한도 &#x27;+won(creditCap)+&#x27; (&#x27;+creditTier+&#x27; 구간 · 현재 NICE &#x27;+nice+&#x27; / KCB &#x27;+kcb+&#x27;)&#x27;:creditMsg, cls: limitedByCredit?&#x27;credit-bind&#x27;:&#x27;&#x27;});
+  /* 26.12.08: HUG 신용평점표를 넣고 해당 구간 칸 표시 */
+  const hugTier = (nice&gt;=820||kcb&gt;=805)?0 : (nice&gt;=740||kcb&gt;=655)?1 : (nice&gt;=545||kcb&gt;=550)?2 : -1;
+  const hugRows=[[&#x27;NICE 820점 이상,&lt;br&gt;KCB 805점 이상&#x27;,&#x27;지역별 한도 적용&#x27;],[&#x27;NICE 740점 이상,&lt;br&gt;KCB 655점 이상&#x27;,&#x27;최고 1억 5천만원&#x27;],[&#x27;NICE 545점 이상,&lt;br&gt;KCB 550점 이상&#x27;,&#x27;최고 7천만원&#x27;]];
+  const hugTbl=&#x27;&lt;table style=&quot;width:100%; border-collapse:collapse; margin:4px 0 2px; font-size:11.5px; line-height:1.35;&quot;&gt;&#x27;+hugRows.map((r,i)=&gt;{ const on=i===hugTier; const st=&#x27;border:1px solid &#x27;+(on?&#x27;#2E7D32&#x27;:&#x27;#C9D3E0&#x27;)+&#x27;; padding:4px 6px; &#x27;+(on?&#x27;background:#E8F5E9; font-weight:900; color:#1B5E20;&#x27;:&#x27;color:#475569;&#x27;); return &#x27;&lt;tr&gt;&lt;td style=&quot;&#x27;+st+&#x27; width:52%;&quot;&gt;&#x27;+r[0]+&#x27;&lt;/td&gt;&lt;td style=&quot;&#x27;+st+&#x27; text-align:center;&quot;&gt;&#x27;+(on?&#x27;✔ &#x27;:&#x27;&#x27;)+r[1]+&#x27;&lt;/td&gt;&lt;/tr&gt;&#x27;; }).join(&#x27;&#x27;)+&#x27;&lt;/table&gt;&#x27;;
+  gates.push({ok: creditCap!==null, text: (creditCap!==null? &#x27;신용점수 한도 &#x27;+won(creditCap) : creditMsg)+&#x27; &lt;span style=&quot;font-size:11px; color:#64748B;&quot;&gt;(현재 NICE &#x27;+nice+&#x27; / KCB &#x27;+kcb+&#x27; · 둘 중 하나 충족)&lt;/span&gt;&#x27;+hugTbl, cls: limitedByCredit?&#x27;credit-bind&#x27;:&#x27;&#x27;});
   gates.push({ok: debtRatio&lt;=0.9, text: &#x27;부채비율 &#x27;+pct(debtRatio,1)+&#x27; (기준 90% 이하)&#x27;+(debtRatio&gt;0.9? &#x27; = (선순위채권 &#x27;+won(seniorClaims)+&#x27; + 임차보증금 &#x27;+won(deposit)+&#x27;) ÷ KB/감정가 &#x27;+won(appraisal):&#x27;&#x27;)});
   gates.push({ok: financialRatio&lt;=0.4, text: finRatioText(financialRatio, loanAmount, loanRate, otherLoan, otherRate, income)});
   gates.push((inp.ownHouseLoc===&#x27;투기3억APT&#x27; ? {ok:false, text:&#x27;투기·투과지역 3억원 초과 아파트 보유 — 대출불가&#x27;} : {ok: !(ownHouse===&#x27;보유&#x27; &amp;&amp; loanAmount&gt;200000000), text: (ownHouse===&#x27;보유&#x27; &amp;&amp; !dsr) ? (&#x27;1주택자 최대한도 2억원 (투기·투과지역 아파트 외 보유) · 대출신청금액 &#x27;+won(loanAmount)+(loanAmount&gt;200000000?&#x27; — 2억원 초과로 한도초과&#x27;:&#x27; — 2억원 이내&#x27;)) : !dsr? ((inp.memberOwn===&#x27;보유&#x27;) &amp;&amp; inp.leaseRegion===&#x27;그 외&#x27; ? &#x27;DSR 비대상 (임차목적물 수도권·규제지역 外)&#x27; : &#x27;DSR 비대상&#x27;) : (ownHouse===&#x27;보유&#x27;? (&#x27;DSR 대상 · 1주택자 최대한도 2억원 (투기·투과지역 아파트 외 보유) · 대출신청금액 &#x27;+won(loanAmount)+(loanAmount&gt;200000000?&#x27; — 2억원 초과로 한도초과&#x27;:&#x27; — 2억원 이내&#x27;)) : &#x27;DSR 대상(세대원 주택보유 · 수도권·규제지역)&#x27;)}));
@@ -23131,7 +23571,16 @@ function calcSGI(inp){
     {ok: notGeunrin, text: notGeunrin? &#x27;단독·다가구·근린주택 아님&#x27;:&#x27;단독·다가구·근린주택은 SGI 취급 제한&#x27;},
     (inp.ownHouseLoc===&#x27;투기3억APT&#x27; ? {ok:false, text:&#x27;투기·투과지역 3억원 초과 아파트 보유 — 대출불가&#x27;} : {ok: !(ownHouse===&#x27;보유&#x27; &amp;&amp; loanAmount&gt;200000000), text: (ownHouse===&#x27;보유&#x27; &amp;&amp; !dsr) ? (&#x27;1주택자 최대한도 2억원 (투기·투과지역 아파트 외 보유) · 대출신청금액 &#x27;+won(loanAmount)+(loanAmount&gt;200000000?&#x27; — 2억원 초과로 한도초과&#x27;:&#x27; — 2억원 이내&#x27;)) : !dsr? ((inp.memberOwn===&#x27;보유&#x27;) &amp;&amp; inp.leaseRegion===&#x27;그 외&#x27; ? &#x27;DSR 비대상 (임차목적물 수도권·규제지역 外)&#x27; : &#x27;DSR 비대상&#x27;) : (ownHouse===&#x27;보유&#x27;? (&#x27;DSR 대상 · 1주택자 최대한도 2억원 (투기·투과지역 아파트 외 보유) · 대출신청금액 &#x27;+won(loanAmount)+(loanAmount&gt;200000000?&#x27; — 2억원 초과로 한도초과&#x27;:&#x27; — 2억원 이내&#x27;)) : &#x27;DSR 대상(세대원 주택보유 · 수도권·규제지역)&#x27;)}),
     {ok: financialRatio&lt;=0.4, text: finRatioText(financialRatio, loanAmount, loanRate, otherLoan, otherRate, income)},
-    {ok: creditCap!==null, text: creditCap!==null? &#x27;신용점수 한도 &#x27;+won(creditCap)+&#x27; (&#x27;+creditTier+&#x27; 구간 · 현재 NICE &#x27;+nice+&#x27; / KCB &#x27;+kcb+&#x27;)&#x27;:creditMsg, cls: limitedByCredit?&#x27;credit-bind&#x27;:&#x27;&#x27;},
+    {ok: creditCap!==null, text: (creditCap!==null? &#x27;신용점수 한도 &#x27;+won(creditCap) : creditMsg)+&#x27; &lt;span style=&quot;font-size:11px; color:#64748B;&quot;&gt;(현재 NICE &#x27;+nice+&#x27; / KCB &#x27;+kcb+&#x27;)&lt;/span&gt;&#x27;+(function(){ /* 26.12.08: SGI 신용평점표 + 해당 칸 표시 */
+      const t={500000000:0,400000000:1,300000000:2,200000000:3}[creditCap]; const tier=(t===undefined)?-1:t;
+      const cs=(i,ex)=&gt;{ const on=i===tier; return &#x27;border:1px solid &#x27;+(on?&#x27;#2E7D32&#x27;:&#x27;#C9D3E0&#x27;)+&#x27;; padding:4px 6px; &#x27;+(on?&#x27;background:#E8F5E9; font-weight:900; color:#1B5E20;&#x27;:&#x27;color:#475569;&#x27;)+(ex||&#x27;&#x27;); };
+      const ls=&#x27;border:1px solid #C9D3E0; padding:4px 6px; color:#475569; text-align:center; font-size:11px;&#x27;;
+      return &#x27;&lt;table style=&quot;width:100%; border-collapse:collapse; margin:4px 0 2px; font-size:11.5px; line-height:1.35;&quot;&gt;&#x27;
+        +&#x27;&lt;tr&gt;&lt;td colspan=&quot;2&quot; style=&quot;&#x27;+cs(0)+&#x27;&quot;&gt;NICE 820점 이상, KCB 805점 이상 모두 충족 시&lt;/td&gt;&lt;td style=&quot;&#x27;+cs(0,&#x27; text-align:center; white-space:nowrap;&#x27;)+&#x27;&quot;&gt;&#x27;+(tier===0?&#x27;✔ &#x27;:&#x27;&#x27;)+&#x27;5억원 이내&lt;/td&gt;&lt;/tr&gt;&#x27;
+        +&#x27;&lt;tr&gt;&lt;td colspan=&quot;2&quot; style=&quot;&#x27;+cs(1)+&#x27;&quot;&gt;NICE 775점 이상, KCB 710점 이상 모두 충족 시&lt;/td&gt;&lt;td style=&quot;&#x27;+cs(1,&#x27; text-align:center; white-space:nowrap;&#x27;)+&#x27;&quot;&gt;&#x27;+(tier===1?&#x27;✔ &#x27;:&#x27;&#x27;)+&#x27;4억원 이내&lt;/td&gt;&lt;/tr&gt;&#x27;
+        +&#x27;&lt;tr&gt;&lt;td rowspan=&quot;2&quot; style=&quot;&#x27;+ls+&#x27; width:24%;&quot;&gt;NICE, KCB 신용평점 중 &lt;b&gt;우량평점 적용 시&lt;/b&gt;&lt;/td&gt;&lt;td style=&quot;&#x27;+cs(2)+&#x27;&quot;&gt;NICE 820점 이상 or KCB 805점 이상&lt;/td&gt;&lt;td style=&quot;&#x27;+cs(2,&#x27; text-align:center; white-space:nowrap;&#x27;)+&#x27;&quot;&gt;&#x27;+(tier===2?&#x27;✔ &#x27;:&#x27;&#x27;)+&#x27;3억원 이내&lt;/td&gt;&lt;/tr&gt;&#x27;
+        +&#x27;&lt;tr&gt;&lt;td style=&quot;&#x27;+cs(3)+&#x27;&quot;&gt;NICE 740점 이상 or KCB 655점 이상&lt;/td&gt;&lt;td style=&quot;&#x27;+cs(3,&#x27; text-align:center; white-space:nowrap;&#x27;)+&#x27;&quot;&gt;&#x27;+(tier===3?&#x27;✔ &#x27;:&#x27;&#x27;)+&#x27;2억원 이내&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&#x27;;
+    })(), cls: limitedByCredit?&#x27;credit-bind&#x27;:&#x27;&#x27;},
     {ok: appraisalOK, text: &#x27;(선순위채권+대출금) ≤ 감정가×80% : &#x27;+ (appraisalOK?&#x27;충족&#x27;:(&#x27;초과 — 선순위채권 &#x27;+won(seniorClaims)+&#x27; + 대출신청금액 &#x27;+won(loanAmount)+&#x27; = &#x27;+won(seniorClaims+loanAmount)+&#x27; &gt; 감정가×80% &#x27;+won(appraisal*0.8)+&#x27; (&#x27;+won(seniorClaims+loanAmount-appraisal*0.8)+&#x27; 초과)&#x27;))},
     {ok: dupleksOK, text: isDupleks? &#x27;연립·다세대 90%비율 &#x27;+(dupleksOK?&#x27;충족&#x27;:(&#x27;초과 — 선순위채권 &#x27;+won(seniorClaims)+&#x27; + 임차보증금 &#x27;+won(deposit)+&#x27; = &#x27;+won(seniorClaims+deposit)+&#x27; &gt; 감정가×90% &#x27;+won(appraisal*0.9))) : &#x27;해당없음(연립·다세대 아님)&#x27;},
   ];
@@ -23767,7 +24216,7 @@ function renderDisclosure(){
   put(&#x27;dcHfSkipJ&#x27;, line(&#x27;&#x27;,f(hfs&lt;=senior+loan,&#x27;공시가×&#x27;+Math.round(pctVal(&#x27;dcHfSkipMult&#x27;)*100)+&#x27;% ≤ 설정+대출&#x27;,[])));
 }
 
-const REF_TABS_AUTO_COLLAPSE = [&#x27;dagagu&#x27;,&#x27;akkim&#x27;,&#x27;priceguide&#x27;,&#x27;joint&#x27;,&#x27;disclosure&#x27;,&#x27;receiptdate&#x27;,&#x27;incomeguide&#x27;,&#x27;writeguide&#x27;,&#x27;eduguide&#x27;,&#x27;mainguide&#x27;];
+const REF_TABS_AUTO_COLLAPSE = [&#x27;dagagu&#x27;,&#x27;akkim&#x27;,&#x27;sgicalc&#x27;,&#x27;priceguide&#x27;,&#x27;joint&#x27;,&#x27;disclosure&#x27;,&#x27;receiptdate&#x27;,&#x27;incomeguide&#x27;,&#x27;writeguide&#x27;,&#x27;eduguide&#x27;,&#x27;mainguide&#x27;];
 function switchTab(inst){
   document.querySelectorAll(&#x27;.tab&#x27;).forEach(t=&gt;t.classList.toggle(&#x27;active&#x27;, t.dataset.inst===inst));
   document.querySelectorAll(&#x27;.inst-panel&#x27;).forEach(p=&gt;p.classList.toggle(&#x27;active&#x27;, p.id===&#x27;inst-&#x27;+inst));
@@ -23868,12 +24317,12 @@ switchTab=(function(orig){ return function(inst){
   if(inst!==&#x27;mainguide&#x27;) mgOpen(false);
   const _siv=Element.prototype.scrollIntoView; Element.prototype.scrollIntoView=function(){};
   try{ orig(inst); } finally { Element.prototype.scrollIntoView=_siv; }
-  if(![&#x27;receiptdate&#x27;,&#x27;dagagu&#x27;,&#x27;disclosure&#x27;,&#x27;akkim&#x27;,&#x27;mainguide&#x27;].includes(inst)){ const ap=document.getElementById(&#x27;inst-&#x27;+inst); if(ap) ap.scrollIntoView({behavior:&#x27;smooth&#x27;, block:&#x27;start&#x27;}); }
+  if(![&#x27;receiptdate&#x27;,&#x27;dagagu&#x27;,&#x27;disclosure&#x27;,&#x27;akkim&#x27;,&#x27;sgicalc&#x27;,&#x27;mainguide&#x27;].includes(inst)){ const ap=document.getElementById(&#x27;inst-&#x27;+inst); if(ap) ap.scrollIntoView({behavior:&#x27;smooth&#x27;, block:&#x27;start&#x27;}); }
   document.querySelectorAll(&#x27;.wg-subtab&#x27;).forEach(t=&gt;t.classList.toggle(&#x27;active&#x27;, !!document.querySelector(&#x27;#writeguide-&#x27;+t.dataset.wgsub+&#x27;.active&#x27;)));
   if(inst===&#x27;mainguide&#x27;){ mgApply(); const bx=document.getElementById(&#x27;inst-mainguide&#x27;); if(bx) mgScrollToContent(60); if(fromTab) setTimeout(()=&gt;mgOpen(true), 700); }
   else if(window.mgFixUpdate) setTimeout(window.mgFixUpdate,50);
   /* 참고 탭(접수가능일·다가구HF가능·공시가계산·아낌e보증): 내용 제목이 고정된 탭 두 줄 바로 아래 보이도록 */
-  if([&#x27;receiptdate&#x27;,&#x27;dagagu&#x27;,&#x27;disclosure&#x27;,&#x27;akkim&#x27;,&#x27;cmp3&#x27;].includes(inst)){ setTimeout(()=&gt;{ pinScrollTo(document.getElementById(&#x27;inst-&#x27;+inst), ()=&gt; window.mgRowsOffset? window.mgRowsOffset() : 0); }, 60); }
+  if([&#x27;receiptdate&#x27;,&#x27;dagagu&#x27;,&#x27;disclosure&#x27;,&#x27;akkim&#x27;,&#x27;sgicalc&#x27;,&#x27;cmp3&#x27;].includes(inst)){ setTimeout(()=&gt;{ pinScrollTo(document.getElementById(&#x27;inst-&#x27;+inst), ()=&gt; window.mgRowsOffset? window.mgRowsOffset() : 0); }, 60); }
 }; })(switchTab);
 
 
@@ -27566,7 +28015,7 @@ header{padding:5px 14px 5px !important} header h1{margin:1px 0 0 !important; lin
 &lt;script&gt;
 /* 참고 탭(접수가능일·다가구HF가능·공시가계산·아낌e보증·주택가격 등): 한 번 누르면 선택, 다시 누르면 해제 */
 (function(){
-  var REF=[&#x27;receiptdate&#x27;,&#x27;dagagu&#x27;,&#x27;disclosure&#x27;,&#x27;akkim&#x27;,&#x27;cmp3&#x27;,&#x27;mainguide&#x27;];
+  var REF=[&#x27;receiptdate&#x27;,&#x27;dagagu&#x27;,&#x27;disclosure&#x27;,&#x27;akkim&#x27;,&#x27;sgicalc&#x27;,&#x27;cmp3&#x27;,&#x27;mainguide&#x27;];
   var MG=[&#x27;jshfhouse&#x27;,&#x27;jshfstd&#x27;,&#x27;jsrenew&#x27;,&#x27;jsrate1201&#x27;,&#x27;priceguide&#x27;,&#x27;incomeguide&#x27;,&#x27;jshfincome&#x27;,&#x27;joint&#x27;,&#x27;writeguide&#x27;,&#x27;jeonsedsr&#x27;,&#x27;jsrepay&#x27;,&#x27;jsprice1030&#x27;,&#x27;jsnoret1001&#x27;,&#x27;jsrestrict&#x27;,&#x27;jshugspouse&#x27;,&#x27;jsuser&#x27;];
   var lastMain=&#x27;hug&#x27;;
   var orig=window.switchTab;
@@ -28472,7 +28921,7 @@ function openDsrFromJeonse(){
   window.addEventListener(&#x27;resize&#x27;, fitBar); window.addEventListener(&#x27;load&#x27;, fitBar); setTimeout(fitBar,0); setTimeout(fitBar,800);
   /* 26.12.07: 탭 줄을 계산기·관련링크 줄 위로 */
   (function(){ var bar=document.getElementById(&#x27;jsmBar&#x27;), g=document.getElementById(&#x27;btnGCalc&#x27;); var row=g&amp;&amp;g.parentElement; if(bar&amp;&amp;row&amp;&amp;row.parentNode){ row.parentNode.insertBefore(bar,row); bar.appendChild(g); g.style.flex=&#x27;1 1 0&#x27;; g.style.height=&#x27;32px&#x27;; g.style.boxSizing=&#x27;border-box&#x27;; g.style.display=&#x27;flex&#x27;; g.style.alignItems=&#x27;center&#x27;; g.style.justifyContent=&#x27;center&#x27;; g.style.padding=&#x27;0 4px&#x27;; /* 26.12.07: 관련링크는 헤더 안으로 */ var rl=row.firstElementChild, hw=document.querySelector(&#x27;header .wrap&#x27;); if(rl&amp;&amp;hw){ rl.style.marginTop=&#x27;6px&#x27;; rl.style.flex=&#x27;none&#x27;; rl.style.padding=&#x27;3px 10px&#x27;; hw.appendChild(rl); row.style.display=&#x27;none&#x27;; } } })();
-  var ETC=[&#x27;receiptdate&#x27;,&#x27;dagagu&#x27;,&#x27;disclosure&#x27;,&#x27;cmp3&#x27;,&#x27;akkim&#x27;,&#x27;mainguide&#x27;,&#x27;joint&#x27;,&#x27;jshfhouse&#x27;,&#x27;jshfstd&#x27;,&#x27;jsrenew&#x27;,&#x27;jsrate1201&#x27;,&#x27;priceguide&#x27;,&#x27;incomeguide&#x27;,&#x27;jshfincome&#x27;,&#x27;writeguide&#x27;,&#x27;jeonsedsr&#x27;,&#x27;jsrepay&#x27;,&#x27;jsprice1030&#x27;,&#x27;jsnoret1001&#x27;,&#x27;jsrestrict&#x27;,&#x27;jshugspouse&#x27;,&#x27;jsuser&#x27;], lastCalc=&#x27;hug&#x27;, lastEtc=&#x27;&#x27;;
+  var ETC=[&#x27;receiptdate&#x27;,&#x27;dagagu&#x27;,&#x27;disclosure&#x27;,&#x27;cmp3&#x27;,&#x27;akkim&#x27;,&#x27;sgicalc&#x27;,&#x27;mainguide&#x27;,&#x27;joint&#x27;,&#x27;jshfhouse&#x27;,&#x27;jshfstd&#x27;,&#x27;jsrenew&#x27;,&#x27;jsrate1201&#x27;,&#x27;priceguide&#x27;,&#x27;incomeguide&#x27;,&#x27;jshfincome&#x27;,&#x27;writeguide&#x27;,&#x27;jeonsedsr&#x27;,&#x27;jsrepay&#x27;,&#x27;jsprice1030&#x27;,&#x27;jsnoret1001&#x27;,&#x27;jsrestrict&#x27;,&#x27;jshugspouse&#x27;,&#x27;jsuser&#x27;], lastCalc=&#x27;hug&#x27;, lastEtc=&#x27;&#x27;;
   /* 상품 탭 2줄(H안심전세·S서울보증 … ) 과 계산용 패널 표시 */
   var pr=document.getElementById(&#x27;p-result&#x27;); var n=pr&amp;&amp;pr.nextElementSibling, k=0;
   while(n &amp;&amp; k&lt;2){ if(n.classList.contains(&#x27;tabs&#x27;)){ n.classList.add(&#x27;jsm-calc-only&#x27;); k++; } n=n.nextElementSibling; }
