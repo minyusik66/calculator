@@ -289,6 +289,7 @@ header.top{position:sticky;top:0;z-index:20;background:var(--pri);color:#fff;pad
 .chips{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:calc(96px + env(safe-area-inset-top));z-index:15;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 12px;font-size:14px;font-weight:600;color:var(--sub)}
+.selpick{width:100%}.selnew{margin-top:6px}
 .pq{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.pqb{border:1.5px solid var(--line);background:#fff;border-radius:16px;padding:6px 11px;font-size:13.5px;font-weight:600;color:var(--sub)}.pqb.on{background:var(--pri);border-color:var(--pri);color:#fff}
 .chip.on{background:var(--pri);border-color:var(--pri);color:#fff}
 .chip .n{font-size:11px;opacity:.75;margin-left:3px}
@@ -533,7 +534,7 @@ function download(name,blob){
 
 /* ---------- 상태 ---------- */
 let cur=(()=>{const k=ymd(new Date()).slice(0,7);if(DB.months[k])return k;return monthKeys()[0]})();
-let tab='month';let FEEF='';let UNOPEN=false;
+let tab='month';let FEEF='';let KINDF='';const kindOf=r=>/ods/i.test(r.kind||'')?'ODS':/서면/.test(r.kind||'')?'서면':'';let UNOPEN=false;
 document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('uld')){UNOPEN=d.open;document.querySelectorAll('details.uld').forEach(x=>{if(x.open!==UNOPEN)x.open=UNOPEN;const su=x.querySelector('summary');if(su)su.textContent=UNOPEN?'접기':'펼치기'})}},true);
 
 /* ---------- 계산 ---------- */
@@ -577,9 +578,9 @@ function renderMonth(){
     ${limRow('사용예정',c.pd,c.pj)}
     ${limRow('잔여잔액',ad==null?null:ad-c.pd,aj==null?null:aj-c.pj,false,'rest')}</tbody></table>`;
   }
-  const recs=sortedRecs(m).filter(({r})=>FEEF==='x'?!r.fee:FEEF==='o'?!!r.fee:true);
+  const recs=sortedRecs(m).filter(({r})=>(FEEF==='x'?!r.fee:FEEF==='o'?!!r.fee:true)&&(!KINDF||kindOf(r)===KINDF));
   let list;
-  if(!recs.length) list=FEEF?`<div class="empty">${FEEF==='x'?'미지급':'지급'} 건이 없습니다</div>`:'<div class="empty">신청 건이 없습니다. 아래 ＋ 버튼으로 추가하세요.</div>';
+  if(!recs.length) list=(FEEF||KINDF)?`<div class="empty">조건에 맞는 건이 없습니다</div>`:'<div class="empty">신청 건이 없습니다. 아래 ＋ 버튼으로 추가하세요.</div>';
   else if(CFG.view==='table') list=gridHtml(recs,recs.reduce((a,{r})=>a+(Number(r.amt)||0),0));
   else list=recs.map(({r,i},n)=>recCard(r,i,n+1)).join('');
   const plans=m.plan.map((p,i)=>`<div class="plan" data-plan="${i}"><div class="m">${esc(p.memo)||'<span class="mini">(메모 없음)</span>'}</div><div class="a">${p.d?`<div style="color:var(--d)">담보 ${eok(p.d)}</div>`:''}${p.j?`<div style="color:var(--j)">전세 ${eok(p.j)}</div>`:''}</div></div>`).join('')||'<div class="empty">사용예정 건이 없습니다</div>';
@@ -600,11 +601,12 @@ function renderMonth(){
     ${limHtml}
   </div>
   <div class="card">
-    <h2 id="recList" style="scroll-margin-top:150px">신청명세 <span class="mini">${FEEF?`${recs.length}/${c.cnt}건 (${FEEF==='x'?'미지급':'지급'})`:c.cnt+'건'}</span><span class="sp"></span>
+    <h2 id="recList" style="scroll-margin-top:150px">신청명세 <span class="mini">${(FEEF||KINDF)?`${recs.length}/${c.cnt}건 (${[FEEF==='x'?'미지급':FEEF==='o'?'지급':'',KINDF].filter(Boolean).join('·')})`:c.cnt+'건'}</span><span class="sp"></span>
       <span class="seg" id="viewSeg"><button data-v="card" class="${CFG.view!=='table'?'on':''}">카드</button><button data-v="table" class="${CFG.view==='table'?'on':''}">표</button></span></h2>
     <div style="display:flex;justify-content:space-between;gap:6px;margin:-4px 0 8px"><span class="seg" id="feeSeg">
       <button data-ff="" class="${!FEEF?'on':''}">전체</button><button data-ff="x" class="${FEEF==='x'?'on':''}">미지급</button><button data-ff="o" class="${FEEF==='o'?'on':''}">지급</button></span><span class="seg" id="sortSeg">
       <button data-s="input" class="${CFG.sort==='input'?'on':''}">입력순</button><button data-s="date" class="${CFG.sort==='date'?'on':''}">취합일</button><button data-s="exe" class="${CFG.sort==='exe'?'on':''}">실행일</button></span></div>
+    <div style="display:flex;align-items:center;gap:6px;margin:-2px 0 8px"><span class="mini">접수구분</span><span class="seg" id="kindSeg">${[['','전체'],['ODS','ODS'],['서면','서면']].map(([v,l])=>`<button data-kf="${v}" class="${KINDF===v?'on':''}">${l} ${v?m.recs.filter(r=>kindOf(r)===v).length:m.recs.length}</button>`).join('')}</span></div>
     ${list}
   </div>
   <div class="card">
@@ -714,6 +716,11 @@ function openSheet(html){$('#sheet').innerHTML=html;$('#mask').classList.add('sh
 function closeSheet(){$('#mask').classList.remove('show');}
 $('#mask').addEventListener('click',e=>{if(e.target.id==='mask')closeSheet()});
 function datalist(id,vals){return `<datalist id="${id}">${[...new Set(vals.filter(Boolean))].map(v=>`<option value="${esc(v)}">`).join('')}</datalist>`}
+function topVals(base,k,n){const c={};base.forEach((v,i)=>c[v]=(c[v]||0)+1000-i);allVals(k).forEach(v=>c[v]=(c[v]||0)+1);return Object.keys(c).filter(Boolean).sort((a,b)=>c[b]-c[a]).slice(0,n||8)}
+function uniqVals(base,k,norm){const seen={},out=[];base.concat(topVals(base,k,99)).forEach(v=>{v=String(v||'').trim();if(!v)return;const key=norm?norm(v):v;if(seen[key])return;seen[key]=1;out.push(v)});return out}
+function selField(id,list,cur,fixed){cur=String(cur||'').trim();if(fixed&&!list.includes(cur))cur='';const inList=!cur||list.includes(cur);
+ return `<select id="${id}_s" class="selpick" data-for="${id}"><option value="">선택</option>${list.map(v=>`<option${v===cur?' selected':''}>${esc(v)}</option>`).join('')}${fixed?'':`<option value="__new"${!inList?' selected':''}>✏️ 직접입력</option>`}</select><input id="${id}" value="${esc(cur)}" placeholder="직접 입력" class="selnew"${inList?' hidden':''}>`}
+function pqHtml(id,list,cur){return `<div class="pq">${list.map(p=>`<button type="button" class="pqb${p===cur?' on':''}" data-for="${id}" data-pq="${esc(p)}">${esc(p)}</button>`).join('')}</div>`}
 function allVals(k){const a=[];Object.values(DB.months).forEach(m=>m.recs.forEach(r=>{if(r[k])a.push(String(r[k]).trim())}));return a}
 
 function editRec(mk,i){
@@ -726,16 +733,16 @@ function editRec(mk,i){
     <div class="f w"><label style="display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink);font-weight:700"><input type="checkbox" id="e_fee" ${r.fee?'checked':''} style="width:22px;height:22px;accent-color:#16865a"> 수수료 지급</label></div>
     <div class="f"><label>차주명</label><input id="e_name" value="${esc(r.name)}"></div>
     <div class="f"><label>차주생년월일</label><input id="e_birth" inputmode="numeric" maxlength="8" value="${esc(r.birth)}" placeholder="예: 830812"></div>
-    <div class="f w"><label>상품명</label><input id="e_prod" value="${esc(r.prod)}" placeholder="아래에서 고르거나 직접 입력"><div class="pq">${[...new Set(PRODS.concat(allVals('prod')))].filter(Boolean).map(p=>`<button type="button" class="pqb${p===r.prod?' on':''}" data-pq="${esc(p)}">${esc(p)}</button>`).join('')}</div></div>
+    <div class="f w"><label>상품명</label>${selField('e_prod',uniqVals(PRODS,'prod'),r.prod)}</div>
     <div class="f w"><label>신청금액(원) — 5.88억, 7600만 처럼 입력해도 됩니다</label><input id="e_amt" inputmode="text" value="${r.amt==null?'':won(r.amt)}"><div class="hint" id="amtHint">${r.amt!=null?eok(r.amt)+'원':''}</div></div>
     <div class="f"><label>취합일자</label><input id="e_date" type="date" value="${esc(r.date)}"></div>
     <div class="f"><label>접수(예정)일</label><input id="e_rcv" type="date" value="${esc(r.rcv)}"></div>
     <div class="f"><label>실행예정일</label><input id="e_exe" type="date" value="${esc(r.exe)}"></div>
     <div class="f"><label>소속 월(시트)</label><select id="e_month">${mopts}</select></div>
-    <div class="f"><label>영업점명</label><input id="e_branch" list="dl_branch" value="${esc(r.branch)}"></div>
-    <div class="f"><label>접수구분</label><input id="e_kind" list="dl_kind" value="${esc(r.kind)}"></div>
+    <div class="f"><label>영업점명</label>${selField('e_branch',(()=>{const a=uniqVals([],'branch'),m={};a.forEach(v=>{const k=v.replace(/지점$/,'');if(!m[k]||/지점$/.test(v))m[k]=v});return [...new Set(a.map(v=>m[v.replace(/지점$/,'')]))]})(),r.branch)}</div>
+    <div class="f"><label>접수구분</label>${selField('e_kind',['ODS','서면'],/ods/i.test(r.kind||'')?'ODS':/서면/.test(r.kind||'')?'서면':'',true)}</div>
     <div class="f"><label>팀장</label><input id="e_lead" value="${esc(r.lead)}"></div>
-    <div class="f"><label>모집인명</label><input id="e_agent" list="dl_agent" value="${esc(r.agent)}"></div>
+    <div class="f"><label>모집인명</label>${selField('e_agent',uniqVals([],'agent').filter(v=>!/^(ods|서면)$/i.test(v)),r.agent)}</div>
     <div class="f w"><label>비고 ("취소"가 들어가면 취소 건으로 표시)</label><textarea id="e_note">${esc(r.note)}</textarea></div>
   </div>
   ${datalist('dl_prod',PRODS.concat(allVals('prod')))}${datalist('dl_branch',allVals('branch'))}${datalist('dl_kind',['ods','서면'].concat(allVals('kind')))}${datalist('dl_agent',allVals('agent'))}
@@ -816,6 +823,7 @@ $('#monthBody').addEventListener('click',e=>{
   const ed=t.closest('td.ed'); if(ed){editLimit(ed.dataset.ed||'d');return}
   const mg=t.closest('[data-mg]'); if(mg){const L=DB.months[cur].lim,v=mg.dataset.mg==='1';if(L.merged!==v){L.merged=v;if(v){L.d=(L.d||0)+(L.j||0)||null;L.j=null;}commit();render();}return}
   const vw=t.closest('[data-v]'); if(vw){CFG.view=vw.dataset.v;saveCfg();render();return}
+  const kf=t.closest('[data-kf]'); if(kf){KINDF=kf.dataset.kf;render();return}
   const ff=t.closest('[data-ff]'); if(ff){FEEF=FEEF===ff.dataset.ff&&ff.dataset.ff?'':ff.dataset.ff;render();if(ff.classList.contains('fbx')){const l=document.getElementById('recList');if(l)l.scrollIntoView({block:'start',behavior:'smooth'})}return}
   const so=t.closest('[data-s]'); if(so){CFG.sort=so.dataset.s;saveCfg();render();return}
   if(t.id==='addPlan'){editPlan(cur);return}
@@ -1015,8 +1023,9 @@ window.__test={exportXlsx,zip,monthSheet,parseMoney,calc,get DB(){return DB}};
 
 render();
 if(!snaps().length)takeSnap('최초 실행',true);
-document.addEventListener('click',e=>{const b=e.target.closest('[data-pq]');if(!b)return;const i=document.getElementById('e_prod');if(!i)return;i.value=b.dataset.pq;i.dispatchEvent(new Event('input',{bubbles:true}));b.parentNode.querySelectorAll('.pqb').forEach(x=>x.classList.toggle('on',x===b))});
-document.addEventListener('input',e=>{if(e.target.id!=='e_prod')return;const v=e.target.value.trim();e.target.parentNode.querySelectorAll('.pqb').forEach(x=>x.classList.toggle('on',x.dataset.pq===v))});
+document.addEventListener('change',e=>{const sl=e.target.closest('select.selpick');if(!sl)return;const i=document.getElementById(sl.dataset.for);if(sl.value==='__new'){i.hidden=false;i.value='';i.focus()}else{i.hidden=true;i.value=sl.value}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pq]');if(!b)return;const i=document.getElementById(b.dataset.for||'e_prod');if(!i)return;i.value=b.dataset.pq;i.dispatchEvent(new Event('input',{bubbles:true}));b.parentNode.querySelectorAll('.pqb').forEach(x=>x.classList.toggle('on',x===b))});
+document.addEventListener('input',e=>{if(!/^e_(prod|branch|kind|agent)$/.test(e.target.id))return;const v=e.target.value.trim();e.target.parentNode.querySelectorAll('.pqb').forEach(x=>x.classList.toggle('on',x.dataset.pq===v))});
 <\/script>
 </body>
 </html>
