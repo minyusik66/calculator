@@ -128,7 +128,7 @@ body.tab-app .search{display:none}body.tab-app .fab{display:none}body.tab-app .w
    <div class="fl"><b>접수여부</b><div class="chips" id="cSt"></div></div>
    <div style="display:flex;justify-content:flex-end;margin-top:6px"><button class="btn ghost" id="reset">필터 초기화</button></div>
    <div class="legend"><b style="font-weight:600">접수여부 칸:</b>
-    <span style="--c:var(--c-sang)">상담</span><span style="--c:var(--c-done)">자서완료</span><span style="--c:var(--c-gray)">취소·타행</span>
+    <span style="--c:var(--c-sang)">상담</span><span style="--c:var(--c-done)">접수완료</span><span style="--c:var(--c-gray)">취소·타행</span>
     <span style="--c:var(--c-today)">오늘 자서</span><span style="--c:var(--c-week)">7일 내 자서</span><span style="--c:var(--c-over)">자서일 경과</span><span style="--c:var(--c-nocon)">연락안됨</span></div>
   </div>
  </div>
@@ -219,6 +219,22 @@ body.tab-app .search{display:none}body.tab-app .fab{display:none}body.tab-app .w
  </div>
  <datalist id="lFrm"></datalist><datalist id="lTo"></datalist><datalist id="lDoc"></datalist>
  <div class="act"><button class="btn red" value="del" id="sDel">삭제</button><button class="btn ghost" value="cancel">취소</button><button class="btn pri" value="ok">저장</button></div>
+</form></dialog>
+<dialog id="dToApp"><form class="dlg" method="dialog" id="fToApp">
+ <h2>신청명세에 추가할까요?</h2>
+ <div id="taSum" style="background:#f3f6fb;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.6;margin-bottom:8px"></div>
+ <div class="form">
+  <label class="full" id="taNameL">차주명 <b style="color:#c0392b">(비어 있어요 · 입력해 주세요)</b><input name="name" placeholder="차주명"></label>
+  <label class="full" id="taProdL">상품명 <b style="color:#c0392b">(종류가 비어 있어요)</b><select name="prod"><option>우리아파트론</option><option>우리전세론</option><option>우리부동산론</option></select></label>
+  <label class="full" id="taAmtL">신청금액 <b style="color:#c0392b">(비어 있어요)</b><input name="amt" inputmode="numeric" placeholder="예: 300000000 또는 3억"></label>
+  <label id="taRcvL">접수일 <b style="color:#c0392b">(비어 있어요)</b><input type="date" name="rcv"></label>
+  <label id="taExL">실행예정일 <b style="color:#c0392b">(비어 있어요)</b><input type="date" name="ex"></label>
+  <label>차주생년월일<input name="birth" inputmode="numeric" maxlength="8" placeholder="예: 830812"></label>
+  <label>접수구분<select name="kind"><option value="">선택</option><option>ODS</option><option>서면</option></select></label>
+  <label class="full">영업점명<select name="branchSel"></select><input name="branch" placeholder="영업점명 직접 입력" hidden style="margin-top:6px"></label>
+ </div>
+ <div id="taWarn" style="color:#c0392b;font-size:12.5px;font-weight:700;margin-top:6px"></div>
+ <div class="act"><button class="btn ghost" value="cancel">추가 안 함</button><button class="btn pri" value="ok">신청명세에 추가</button></div>
 </form></dialog>
 <dialog id="dMiss"><form class="dlg" method="dialog" id="fMiss">
  <h2 id="mTitle">미비서류 추가</h2>
@@ -1034,12 +1050,15 @@ document.addEventListener('input',e=>{if(!/^e_(prod|branch|kind|agent)$/.test(e.
 const SEED=[];
 const SSEED=[];
 const MSEED=[];const ASEED=[];const MA_VER='26.11.24';const SSEED_VER='26.11.24';
-const STATUS=['미입력','상담','자서예정','자서완료','취소','타행접수','연락안됨','실행예정일경과','기타'];
+const STATUS=['미입력','상담','자서예정','접수완료','취소','타행접수','연락안됨','실행예정일경과','기타'];
 const KEY='loanLog.v1';const SEED_VER='26.11.02';
 let DATA;try{DATA=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 let VER=null;try{VER=localStorage.getItem(KEY+'.ver')}catch(e){}
 if(Array.isArray(DATA)&&VER!==SEED_VER){try{localStorage.setItem(KEY+'.prev',JSON.stringify(DATA))}catch(e){}DATA=null}
 if(!Array.isArray(DATA))DATA=JSON.parse(JSON.stringify(SEED));
+// 자서완료 상태 폐지 → 접수완료로 통합
+function fixSt(){let n=0;DATA.forEach(r=>{if(r.st==='자서완료'){r.st='접수완료';n++}});return n}
+if(fixSt())try{localStorage.setItem(KEY,JSON.stringify(DATA))}catch(e){}
 try{localStorage.setItem(KEY+'.ver',SEED_VER)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DATA))}catch(e){}};
 let TAB='log';
@@ -1101,10 +1120,10 @@ function pass(r){
 const MCOL=['#dbe9ff','#fff0c2','#eadcff','#d6f2ef','#ffe0c7','#e4f0cc','#f9dcef','#d9eefc','#f3e7d3','#e0e4ff','#ffdfe3','#ddf3d6'];
 const mbg=r=>{const m=mon(r);return m?MCOL[(+m.slice(5,7)-1)%12]:'#ffffff'};
 const jsTxt=r=>r.jaseo?short(r.jaseo)+(r.jtime?' '+r.jtime:''):(r.jtime||'');
-const STRIKE=['자서완료','타행접수','취소'];
+const STRIKE=['자서완료','접수완료','타행접수','취소'];
 function cls(r){const x=_cls(r);return STRIKE.includes(r.st)?x+' strike':x}
 function _cls(r){
- if(r.st==='자서완료')return'k-done';if(r.st==='취소'||r.st==='타행접수')return'k-gray';if(r.st==='연락안됨')return'k-nocon';
+ if(r.st==='자서완료'||r.st==='접수완료')return'k-done';if(r.st==='취소'||r.st==='타행접수')return'k-gray';if(r.st==='연락안됨')return'k-nocon';
  const j=dd(r.jaseo);if(j!==null){if(j===0)return'k-today';if(j<0)return'k-over';if(j<=7)return'k-week'}
  return'k-sang'}
 function sorted(arr){const k=$('#sort').value,Z='9999';
@@ -1129,7 +1148,7 @@ const COLS=[
 let HIDE=new Set();try{HIDE=new Set(JSON.parse(localStorage.getItem(KEY+'.hide'))||[])}catch(e){}HIDE.delete('no');
 function drawCols(){$('#colList').innerHTML=COLS.map(c=>`<label class="ck"><input type="checkbox" data-k="${c.k}"${HIDE.has(c.k)?'':' checked'}> ${c.l}${c.f?' <small>(고정)</small>':''}</label>`).join('')}
 function saveHide(){try{localStorage.setItem(KEY+'.hide',JSON.stringify([...HIDE]))}catch(e){}}
-function render(){
+function render(){if(fixSt())save();
  saveF();drawFilters();const v=view();if(TAB!=='log')return;$('#today').textContent=v.length+'건 · 오늘 '+TODAY.slice(2).replace(/-/g,'.');
  document.querySelectorAll('#vSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===VM));
  $('.wrap').classList.toggle('wide',VM==='t');document.body.classList.toggle('tmode',VM==='t');
@@ -1181,8 +1200,37 @@ $('#dEdit').onclose=()=>{const v=$('#dEdit').returnValue;
  if(v!=='ok')return;
  const o={};for(const k of['st','kind','rcv','avail','jaseo','jtime','jplace','ex','mon','exNote','name','prop','note','memo'])o[k]=fE[k].value.trim()||null;
  o.amt=parseAmt(fE.amt.value);if(o.ex){if(!o.avail)o.avail=calcAvail(o.ex,o.kind)||null;if(!o.mon)o.mon=o.ex.slice(0,7)}
+ const prevSt=editId?(DATA.find(x=>x.id===editId)||{}).st:null;
  if(editId)Object.assign(DATA.find(x=>x.id===editId),o);else{o.id=Math.max(0,...DATA.map(x=>x.id))+1;DATA.push(o)}
+ const cur=DATA.find(x=>x.id===(editId||o.id));
+ if(o.st==='접수완료'&&prevSt!=='접수완료'&&prevSt!=='자서완료')toApp(cur);
  save();render()};
+/* 접수완료 → 신청명세 자동 추가 (확인 후) */
+function toApp(r){const AK='loanApply_data_v1';let db=null;try{db=JSON.parse(localStorage.getItem(AK))}catch(e){}
+ if(!db||!db.months){const f=$('#appFrame');if(window._tA){toast('신청명세 데이터를 찾지 못했어요');return}window._tA=1;f.onload=()=>{f.onload=null;setTimeout(()=>{toApp(r);window._tA=0},300)};f.dataset.on=1;f.srcdoc=document.getElementById('appSrc').textContent.replace(/<\\\/script/g,'</script');return}
+ let mk=(r.ex||TODAY).slice(0,7),prod=r.kind==='전세'?'우리전세론':r.kind==='담보'?'우리아파트론':'';
+ const dup=Object.values(db.months).some(m=>(m.recs||[]).some(x=>x.name&&x.name===r.name&&(+x.amt||0)===(+r.amt||0)));
+ const F=$('#fToApp');
+ const sumUp=()=>{const ex=r.ex||F.ex.value,m2=(ex||TODAY).slice(0,7),a=r.amt||parseAmt(F.amt.value);$('#taSum').innerHTML=[r.name?`차주명 <b>${esc(r.name)}</b>`:'',prod?`상품명 ${prod}`:'',r.amt?`신청금액 <b>${(+r.amt).toLocaleString('ko-KR')}원</b>`:(a?`신청금액 ${(+a).toLocaleString('ko-KR')}원`:''),r.rcv?`접수일 ${r.rcv}`:'',r.ex?`실행예정일 ${r.ex}`:'',`반영 월 <b>${m2.slice(0,4)}년 ${+m2.slice(5)}월</b>${r.ex?'':' <span style="color:#888">(실행예정일 기준)</span>'}`].filter(Boolean).join('<br>')};
+ $('#taWarn').textContent=dup?'⚠ 같은 차주명·금액의 신청 건이 이미 있어요':'';
+ const bl={};Object.values(db.months).forEach(m=>(m.recs||[]).forEach(x=>{const v=String(x.branch||'').trim();if(v)bl[v]=(bl[v]||0)+1}));
+ const mg={};Object.keys(bl).sort((a,b)=>bl[b]-bl[a]).forEach(v=>{const k=v.replace(/지점$/,'');if(!mg[k]||/지점$/.test(v))mg[k]=v});
+ F.branchSel.innerHTML='<option value="">선택</option>'+[...new Set(Object.values(mg))].map(v=>`<option>${esc(v)}</option>`).join('')+'<option value="__new">✏️ 직접입력</option>';
+ $('#taNameL').hidden=!!r.name;F.name.value=r.name||'';$('#taProdL').hidden=!!prod;F.prod.value='우리아파트론';$('#taAmtL').hidden=!!r.amt;F.amt.value='';$('#taRcvL').hidden=!!r.rcv;F.rcv.value=TODAY;$('#taExL').hidden=!!r.ex;F.ex.value='';F.ex.oninput=F.amt.oninput=sumUp;sumUp();F.birth.value='';F.kind.value='';F.branch.value='';F.branch.hidden=true;
+ F.branchSel.onchange=()=>{const n=F.branchSel.value==='__new';F.branch.hidden=!n;if(n){F.branch.value='';F.branch.focus()}else F.branch.value=F.branchSel.value};
+ F.birth.oninput=()=>{F.birth.value=F.birth.value.replace(/\D/g,'')};
+ const D=$('#dToApp');D.returnValue='';D.onclose=()=>{if(D.returnValue!=='ok'){toast('신청명세에 추가하지 않았어요');return}
+ const nm=F.name.value.trim();if(!nm){toast('차주명을 입력해 주세요');D.returnValue='';D.showModal();F.name.focus();return}
+ const amt=r.amt||parseAmt(F.amt.value)||0,rcv=r.rcv||F.rcv.value||TODAY,ex=r.ex||F.ex.value||'',pd=prod||F.prod.value;
+ if(F.amt.value.trim()&&!r.amt&&!parseAmt(F.amt.value)){toast('신청금액 형식을 확인해 주세요');D.returnValue='';D.showModal();return}
+ mk=(ex||TODAY).slice(0,7);
+ {let ch=0;if(!r.kind&&pd){r.kind=pd==='우리전세론'?'전세':'담보';ch=1}if(!r.name){r.name=nm;ch=1}if(!r.amt&&amt){r.amt=amt;ch=1}if(!r.rcv){r.rcv=rcv;ch=1}if(!r.ex&&ex){r.ex=ex;if(!r.mon)r.mon=ex.slice(0,7);if(!r.avail)r.avail=calcAvail(ex,r.kind)||null;ch=1}if(ch){save();render()}}
+ if(!db.months[mk])db.months[mk]={recs:[],lim:{d:null,j:null,merged:false},plan:[],memo:''};
+ db.months[mk].recs.push({name:nm,birth:F.birth.value.trim(),prod:pd,date:TODAY,rcv,exe:ex,branch:F.branch.value.trim(),kind:F.kind.value,lead:'한광수',agent:'민유식',note:'',amt:+amt||0,fee:false});
+ db.rev=(db.rev||0)+1;try{localStorage.setItem(AK,JSON.stringify(db))}catch(e){toast('저장 공간 부족 — 신청명세에 추가하지 못했어요');return}
+ const f=$('#appFrame');if(f.dataset.on){f.dataset.on='';f.removeAttribute('srcdoc');f.src='about:blank'}
+ toast(`신청명세 ${+mk.slice(5)}월에 추가했어요 · ${nm}`)};
+ D.showModal()}
 
 /* 메뉴 */
 $('#btnMenu').onclick=()=>$('#dMenu').showModal();
