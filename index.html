@@ -18460,7 +18460,7 @@ renderHistory(0);
         &lt;div class=&quot;field&quot;&gt;&lt;label&gt;대출신청금액 (원)&lt;/label&gt;&lt;input type=&quot;text&quot; inputmode=&quot;numeric&quot; class=&quot;won-input&quot; id=&quot;loanAmount&quot; value=&quot;100,000,000&quot;&gt;&lt;/div&gt;
         &lt;div class=&quot;field full err-src&quot; id=&quot;appraisalWarn&quot; style=&quot;display:none; font-size:11.5px; font-weight:700; color:var(--red); background:#FBECE9; border:1px solid var(--red); border-radius:4px; padding:8px 10px; margin-top:-4px;&quot;&gt;&lt;/div&gt;
         &lt;div class=&quot;field full err-src&quot; id=&quot;depositWarn&quot; style=&quot;display:none; font-size:11.5px; font-weight:700; color:var(--red); background:#FBECE9; border:1px solid var(--red); border-radius:4px; padding:8px 10px; margin-top:-4px;&quot;&gt;&lt;/div&gt;
-        &lt;div class=&quot;field&quot;&gt;&lt;div class=&quot;field-label-row&quot;&gt;&lt;label&gt;소득금액 (원/년)&lt;/label&gt;&lt;span class=&quot;help-ico&quot; title=&quot;소득기준 보기&quot; onclick=&quot;pgOpen(&#x27;incomeguide&#x27;,&#x27;💰 소득기준&#x27;)&quot;&gt;기준&lt;/span&gt;&lt;/div&gt;&lt;input type=&quot;text&quot; inputmode=&quot;numeric&quot; class=&quot;won-input&quot; id=&quot;income&quot; value=&quot;31,500,000&quot;&gt;&lt;/div&gt;
+        &lt;div class=&quot;field&quot;&gt;&lt;div class=&quot;field-label-row&quot;&gt;&lt;label style=&quot;white-space:nowrap; letter-spacing:-.4px;&quot;&gt;증빙소득(합산) (원/년)&lt;/label&gt;&lt;span class=&quot;help-ico&quot; title=&quot;소득기준 보기&quot; onclick=&quot;pgOpen(&#x27;incomeguide&#x27;,&#x27;💰 소득기준&#x27;)&quot;&gt;기준&lt;/span&gt;&lt;/div&gt;&lt;input type=&quot;text&quot; inputmode=&quot;numeric&quot; class=&quot;won-input&quot; id=&quot;income&quot; value=&quot;24,000,000&quot;&gt;&lt;/div&gt;
         &lt;div class=&quot;field&quot;&gt;&lt;label&gt;주택구분&lt;/label&gt;
           &lt;select id=&quot;houseType&quot;&gt;
             &lt;option value=&quot;아파트&quot;&gt;아파트&lt;/option&gt;
@@ -18473,6 +18473,8 @@ renderHistory(0);
           &lt;/select&gt;
         &lt;/div&gt;
         &lt;div class=&quot;field&quot;&gt;&lt;label&gt;본건대출이율 (%)&lt;/label&gt;&lt;div style=&quot;display:flex; gap:3px; min-width:0;&quot;&gt;&lt;span id=&quot;loanRateProdWrap&quot; role=&quot;button&quot; style=&quot;cursor:pointer; position:relative; flex:1 1 auto; min-width:0; display:block;&quot;&gt;&lt;span id=&quot;loanRateProdLbl&quot; aria-hidden=&quot;true&quot; style=&quot;position:absolute; left:1px; top:1px; right:12px; bottom:1px; display:flex; align-items:center; padding-left:4px; font-size:10.5px; letter-spacing:-.6px; white-space:nowrap; overflow:hidden; pointer-events:none; color:var(--ink); z-index:1;&quot;&gt;&lt;/span&gt;&lt;select id=&quot;loanRateProd&quot; tabindex=&quot;-1&quot; title=&quot;본건대출이율 상품 선택&quot; style=&quot;pointer-events:none; width:100%; padding:2px 12px 2px 4px; letter-spacing:-.6px; font-size:10.5px; -webkit-appearance:none; appearance:none; color:transparent; background:#fff url(&amp;quot;data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%278%27 height=%275%27%3E%3Cpath d=%27M0 0l4 5 4-5z%27 fill=%27%23667%27/%3E%3C/svg%3E&amp;quot;) no-repeat right 3px center;&quot;&gt;&lt;option value=&quot;hf_y2&quot;&gt;(주보) 2년고정&lt;/option&gt;&lt;option value=&quot;hf_r6&quot;&gt;(주보) 6개월신잔액&lt;/option&gt;&lt;option value=&quot;hf_r12&quot;&gt;(주보) 12개월신잔액&lt;/option&gt;&lt;option value=&quot;hug_y2&quot;&gt;(안심) 2년고정&lt;/option&gt;&lt;option value=&quot;hug_r6&quot;&gt;(안심) 6개월신잔액&lt;/option&gt;&lt;option value=&quot;hug_r12&quot;&gt;(안심) 12개월신잔액&lt;/option&gt;&lt;option value=&quot;sgi_y2&quot;&gt;(서보) 2년고정&lt;/option&gt;&lt;option value=&quot;sgi_r6&quot;&gt;(서보) 6개월신잔액&lt;/option&gt;&lt;option value=&quot;sgi_r12&quot;&gt;(서보) 12개월신잔액&lt;/option&gt;&lt;option value=&quot;manual&quot;&gt;직접입력&lt;/option&gt;&lt;/select&gt;&lt;/span&gt;&lt;input type=&quot;number&quot; step=&quot;0.01&quot; id=&quot;loanRate&quot; value=&quot;4.06&quot; style=&quot;flex:0 0 36px; width:36px; padding:3px 1px; font-size:11.5px; text-align:center;&quot;&gt;&lt;/div&gt;&lt;/div&gt;
+        &lt;!-- 26.12.10: 소득금액 아래 추정소득 입력 (국민연금·건강보험·신용카드, KCB 제외) — 담보 DSR 계산기와 같은 산식 --&gt;
+        &lt;style&gt;#jsEstRow .won-clear{display:none !important;}&lt;/style&gt;&lt;div class=&quot;field full&quot; id=&quot;jsEstRow&quot; style=&quot;margin-top:-2px;&quot;&gt;&lt;div style=&quot;display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px;&quot;&gt;&lt;div style=&quot;min-width:0;&quot;&gt;&lt;label style=&quot;display:block; font-size:11px; height:16px; line-height:16px; white-space:nowrap; overflow:hidden; letter-spacing:-.6px; margin-bottom:4px;&quot;&gt;국민연금 3개월합계&lt;/label&gt;&lt;input type=&quot;text&quot; inputmode=&quot;numeric&quot; class=&quot;won-input&quot; id=&quot;jsPension&quot; value=&quot;&quot; style=&quot;width:100%;&quot;&gt;&lt;div class=&quot;js-est-hint&quot; id=&quot;jsPensionHint&quot; style=&quot;font-size:10px; color:#64748B; margin-top:2px; min-height:13px; white-space:nowrap; overflow:hidden; letter-spacing:-.4px;&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;div style=&quot;min-width:0;&quot;&gt;&lt;label style=&quot;display:block; font-size:11px; height:16px; line-height:16px; white-space:nowrap; overflow:hidden; letter-spacing:-.6px; margin-bottom:4px;&quot;&gt;건강보험 3개월합계&lt;/label&gt;&lt;input type=&quot;text&quot; inputmode=&quot;numeric&quot; class=&quot;won-input&quot; id=&quot;jsHealth&quot; value=&quot;&quot; style=&quot;width:100%;&quot;&gt;&lt;div class=&quot;js-est-hint&quot; id=&quot;jsHealthHint&quot; style=&quot;font-size:10px; color:#64748B; margin-top:2px; min-height:13px; white-space:nowrap; overflow:hidden; letter-spacing:-.4px;&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;div style=&quot;min-width:0;&quot;&gt;&lt;label style=&quot;display:block; font-size:clamp(8px,2.3vw,10.5px); height:16px; line-height:16px; white-space:nowrap; overflow:hidden; letter-spacing:-.6px; margin-bottom:4px;&quot;&gt;신용카드&lt;span style=&quot;color:#C62828;&quot;&gt;(배우자불가)&lt;/span&gt;연간합계&lt;/label&gt;&lt;input type=&quot;text&quot; inputmode=&quot;numeric&quot; class=&quot;won-input&quot; id=&quot;jsCard&quot; value=&quot;&quot; style=&quot;width:100%;&quot;&gt;&lt;div class=&quot;js-est-hint&quot; id=&quot;jsCardHint&quot; style=&quot;font-size:10px; color:#64748B; margin-top:2px; min-height:13px; white-space:nowrap; overflow:hidden; letter-spacing:-.4px;&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;div id=&quot;jsEstInst&quot; style=&quot;display:none;&quot;&gt;&lt;/div&gt;&lt;div class=&quot;js-est-note&quot; style=&quot;font-size:10px; line-height:1.45; color:#64748B; letter-spacing:-.4px; white-space:nowrap; overflow:hidden; width:0; min-width:100%; word-break:keep-all; margin-top:2px;&quot;&gt;※ 인정률: 국민연금·건강보험 95%, 신용카드 90%&lt;/div&gt;&lt;div class=&quot;js-est-note&quot; style=&quot;font-size:10px; line-height:1.45; color:#64748B; letter-spacing:-.4px; white-space:nowrap; overflow:hidden; width:0; min-width:100%; word-break:keep-all;&quot;&gt;※ 보증기관별 &quot;인정소득&quot; &amp;gt; &quot;증빙소득&quot;면 그 기관 계산에 자동 반영 (HUG는 소득금액만 계산)&lt;/div&gt;&lt;div id=&quot;jsEstGateNote&quot; style=&quot;display:none; font-size:10.5px; font-weight:800; color:#C62828; margin-top:1px;&quot;&gt;※ 소득금액 24백만원 초과 시 추정소득 칸이 잠기고, 세 기관 모두 「소득금액」으로만 계산합니다.&lt;/div&gt;&lt;/div&gt;
         &lt;div class=&quot;field full&quot;&gt;&lt;div class=&quot;subrow&quot;&gt;
           &lt;div class=&quot;field&quot;&gt;&lt;label&gt;기타대출금액 (원)&lt;/label&gt;&lt;input type=&quot;text&quot; inputmode=&quot;numeric&quot; class=&quot;won-input&quot; id=&quot;otherLoan&quot; value=&quot;0&quot;&gt;&lt;/div&gt;
           &lt;div class=&quot;field&quot;&gt;&lt;label&gt;기타대출이율 (%)&lt;/label&gt;&lt;input type=&quot;number&quot; step=&quot;0.01&quot; id=&quot;otherRate&quot; value=&quot;5.48&quot;&gt;&lt;/div&gt;
@@ -18714,6 +18716,7 @@ renderHistory(0);
         &lt;div class=&quot;result-summary-row exp-rate-row&quot;&gt;&lt;span&gt;예상금리&lt;/span&gt;&lt;strong class=&quot;num exp-rate&quot; id=&quot;sumSgiRate&quot;&gt;-&lt;/strong&gt;&lt;/div&gt;&lt;details class=&quot;exp-rate-sub&quot; id=&quot;sumSgiRateSub&quot;&gt;&lt;summary&gt;&lt;/summary&gt;&lt;div class=&quot;exp-rate-list&quot;&gt;&lt;/div&gt;&lt;/details&gt;
         &lt;div class=&quot;result-summary-row&quot;&gt;&lt;span class=&quot;sum-color-sgi blink-highlight&quot;&gt;대출가능금액&lt;/span&gt;&lt;strong class=&quot;num sum-color-sgi blink-highlight&quot; id=&quot;sumSgiLimit&quot;&gt;-&lt;/strong&gt;&lt;/div&gt;
         &lt;div class=&quot;result-summary-row&quot;&gt;&lt;span&gt;필요소득&lt;/span&gt;&lt;strong class=&quot;num&quot; id=&quot;sumSgiIncome&quot;&gt;-&lt;/strong&gt;&lt;/div&gt;
+        &lt;div style=&quot;font-size:9.5px; line-height:1.35; font-weight:600; color:#475569; margin-top:3px; letter-spacing:-.3px; word-break:keep-all;&quot;&gt;※ 배우자의 연소득은 신용(체크)카드 사용액 추정소득 &lt;span style=&quot;color:#C62828; font-weight:900;&quot;&gt;적용 불가&lt;/span&gt;&lt;/div&gt;
       &lt;/div&gt;
       &lt;div class=&quot;result-summary-card hf-card&quot;&gt;
         &lt;div class=&quot;result-summary-title&quot;&gt;HF주택보증&lt;/div&gt;
@@ -18727,7 +18730,6 @@ renderHistory(0);
         &lt;div class=&quot;result-summary-row&quot;&gt;&lt;span&gt;필요소득(채권보전_일반)&lt;/span&gt;&lt;strong class=&quot;num&quot; id=&quot;sumHfIncome&quot;&gt;-&lt;/strong&gt;&lt;/div&gt;
       &lt;/div&gt;
     &lt;/div&gt;
-    &lt;div class=&quot;result-summary-note fit1line&quot; style=&quot;white-space:nowrap; overflow:hidden; letter-spacing:-.3px; font-weight:700; color:#1f2937;&quot;&gt;※ SGI 서울보증 : 배우자의 연소득은 신용(체크)카드 사용액 추정소득 &lt;span style=&quot;color:#C62828; font-weight:900;&quot;&gt;적용 불가&lt;/span&gt;&lt;/div&gt;
     &lt;div class=&quot;result-summary-note fit1line&quot; style=&quot;white-space:nowrap; overflow:hidden; letter-spacing:-.3px;&quot;&gt;※ 세부 산식·판정 근거는 아래 HUG안심전세 / SGI 서울보증 / HF주택보증 탭에서 확인할 수 있습니다.&lt;/div&gt;
     &lt;/div&gt;
   &lt;/div&gt;
@@ -23863,6 +23865,10 @@ function render(){
   document.getElementById(&#x27;dsrFlag&#x27;).innerHTML = dsrMsgs.join(&#x27;&lt;br&gt;&#x27;);
 
   // HUG
+  /* 26.12.10: 추정소득(국민연금·건강보험·신용카드) 입력 시 보증기관별 인정소득으로 각각 계산 (HUG는 미적용) */
+  const est = (typeof window.jsEstIncome===&#x27;function&#x27;) ? window.jsEstIncome() : {hf:0, sgi:0};
+  const sInp = est.sgi&gt;inp.income ? Object.assign({}, inp, {income: est.sgi}) : inp;
+  const fInp = est.hf&gt;inp.income ? Object.assign({}, inp, {income: est.hf}) : inp;
   const h = calcHUG(inp);
   document.getElementById(&#x27;hugStampRow&#x27;).innerHTML = stampBadge(h.pass, h.pass?&#x27;가능&#x27;:&#x27;불가&#x27;, getFailReason(h.gates, inp.loanAmount, h.limit, h.limitParts), feeNoteHtml(inp.nice));
   const hugYouthNoteEl = document.getElementById(&#x27;hugYouthNote&#x27;);
@@ -23929,7 +23935,7 @@ function render(){
   }
 
   // SGI
-  const s = calcSGI(inp);
+  const s = calcSGI(sInp);
   document.getElementById(&#x27;sgiStampRow&#x27;).innerHTML = stampBadge(s.pass, s.pass?&#x27;가능&#x27;:&#x27;불가&#x27;, getFailReason(s.gates, inp.loanAmount, s.limit, s.limitParts), feeNoteHtml(inp.nice));
   document.getElementById(&#x27;sgiLimit&#x27;).textContent = s.limit===null? &#x27;판정불가&#x27; : won(s.limit);
   renderGates(document.getElementById(&#x27;sgiGates&#x27;), s.gates);
@@ -23938,7 +23944,7 @@ function render(){
   document.getElementById(&#x27;sgiStampFeeTotal&#x27;).textContent = won(sgiStampVal + 31000);
 
   // HF
-  const f = calcHF(inp);
+  const f = calcHF(fInp);
   document.getElementById(&#x27;hfStampRow&#x27;).innerHTML = stampBadge(f.pass, f.pass?&#x27;가능&#x27;:&#x27;불가&#x27;, getFailReason(f.gates, inp.loanAmount, f.limitBondGeneral, f.limitParts), feeNoteHtml(inp.nice));
   const hfMultiChildNoteEl = document.getElementById(&#x27;hfMultiChildNote&#x27;);
   if(hfMultiChildNoteEl) hfMultiChildNoteEl.style.display = f.isMultiChild ? &#x27;block&#x27; : &#x27;none&#x27;;
@@ -23947,7 +23953,7 @@ function render(){
   document.getElementById(&#x27;hfLimitSpecial&#x27;).textContent = won(f.limitSpecial);
   document.getElementById(&#x27;hfLimitBondGeneral&#x27;).textContent = won(f.limitBondGeneral);
   document.getElementById(&#x27;hfLimitBondSpecial&#x27;).textContent = won(f.limitBondSpecial);
-  document.getElementById(&#x27;hfCalcIncome&#x27;).textContent = won(inp.income);
+  document.getElementById(&#x27;hfCalcIncome&#x27;).textContent = won(fInp.income);
   document.getElementById(&#x27;hfCalcOtherDeduct&#x27;).textContent = won(f.hfIncome.otherDeduct);
   document.getElementById(&#x27;hfCalcGeneralPre&#x27;).textContent = won(f.hfIncome.generalPre);
   document.getElementById(&#x27;hfCalcGeneralRule&#x27;).textContent = f.hfIncome.generalRule;
@@ -23971,11 +23977,11 @@ function render(){
   document.getElementById(&#x27;hfDiscountRate&#x27;).textContent = &#x27;-&#x27;+pct(f.discountRate);
   document.getElementById(&#x27;hfPremiumRate&#x27;).textContent = &#x27;+&#x27;+pct(f.premiumRate);
   { const pn=document.getElementById(&#x27;hfPremiumNote&#x27;); if(pn){ /* 26.11.09: HF 보증료 할증 여부 */
-      const own=inp.ownHouse===&#x27;보유&#x27;, hi=inp.income&gt;70000000;
+      const own=inp.ownHouse===&#x27;보유&#x27;, hi=fInp.income&gt;70000000;
       if(f.premiumRate&gt;0){ pn.style.display=&#x27;&#x27;; pn.style.background=&#x27;#FDECEA&#x27;; pn.style.borderColor=&#x27;#E57373&#x27;; pn.style.color=&#x27;#B71C1C&#x27;;
-        pn.innerHTML=&#x27;&lt;div&gt;⚠ &lt;span style=&quot;font-weight:800&quot;&gt;HF 보증료 할증 해당 (+0.20%p)&lt;/span&gt; — 1주택 보유(기타지역) &amp; 연소득 &#x27;+won(inp.income)+&#x27; &amp;gt; 7천만원&lt;/div&gt;&#x27;; }
+        pn.innerHTML=&#x27;&lt;div&gt;⚠ &lt;span style=&quot;font-weight:800&quot;&gt;HF 보증료 할증 해당 (+0.20%p)&lt;/span&gt; — 1주택 보유(기타지역) &amp; 연소득 &#x27;+won(fInp.income)+&#x27; &amp;gt; 7천만원&lt;/div&gt;&#x27;; }
       else { pn.style.display=&#x27;none&#x27;; /* 26.11.18: 할증 해당 시에만 표시 */ pn.style.background=&#x27;#EAF6EC&#x27;; pn.style.borderColor=&#x27;#9CCFA5&#x27;; pn.style.color=&#x27;#1B5E20&#x27;;
-        pn.innerHTML=&#x27;&lt;div&gt;✓ &lt;span style=&quot;font-weight:800&quot;&gt;HF 보증료 할증 해당없음&lt;/span&gt; — &#x27;+(own?&#x27;1주택 보유이나 연소득 &#x27;+won(inp.income)+&#x27; ≤ 7천만원&#x27;:&#x27;무주택(1주택 보유 아님)&#x27;)+&#x27;&lt;/div&gt;&lt;div style=&quot;color:#4B5563&quot;&gt;※ 1주택자 &amp; 연소득(배우자 합산 시 포함) 7천만원 초과 시 +0.20%p 할증&lt;/div&gt;&#x27;; } } }
+        pn.innerHTML=&#x27;&lt;div&gt;✓ &lt;span style=&quot;font-weight:800&quot;&gt;HF 보증료 할증 해당없음&lt;/span&gt; — &#x27;+(own?&#x27;1주택 보유이나 연소득 &#x27;+won(fInp.income)+&#x27; ≤ 7천만원&#x27;:&#x27;무주택(1주택 보유 아님)&#x27;)+&#x27;&lt;/div&gt;&lt;div style=&quot;color:#4B5563&quot;&gt;※ 1주택자 &amp; 연소득(배우자 합산 시 포함) 7천만원 초과 시 +0.20%p 할증&lt;/div&gt;&#x27;; } } }
   document.getElementById(&#x27;hfFinalRate&#x27;).textContent = pct(f.finalRate);
   document.getElementById(&#x27;hfFeeAmount&#x27;).textContent = won(f.feeAmount);
   (function(){ /* 26.10.13: HF 보증료 산출근거 */
@@ -27361,6 +27367,76 @@ document.querySelectorAll(&#x27;.won-input&#x27;).forEach(el=&gt;{
   });
   el.addEventListener(&#x27;focus&#x27;, ()=&gt;{ el.select(); });
 });
+
+
+/* 26.12.10: 국민연금·건강보험·신용카드 추정소득 (담보 DSR 계산기와 같은 산식) → 보증기관별 인정소득 · 누르면 소득금액에 적용
+   HF: 건강보험 환산소득 최대 2천만원 (국민연금·신용카드 미적용), 신용카드 미적용 / HUG(안심전세): 3개 모두 미적용 / SGI: 최대 5천만원 */
+(function(){
+  const g=id=&gt;document.getElementById(id), n=id=&gt;+String((g(id)||{}).value||&#x27;&#x27;).replace(/[^\d]/g,&#x27;&#x27;)||0;
+  const rec=(v3,r)=&gt;Math.trunc((v3/3)/r*12*0.95);
+  const F={jsPension:v=&gt;rec(v,0.095), jsHealth:v=&gt;rec(v,0.03595), jsCard:v=&gt;Math.trunc(v/0.409*0.9)};
+  const CAP=50000000, W=v=&gt;v.toLocaleString(&#x27;ko-KR&#x27;)+&#x27;원&#x27;;
+  let EST={hf:0,sgi:0};
+  window.jsEstIncome=function(){ return n(&#x27;income&#x27;)&lt;=24000000 ? EST : {hf:0,sgi:0}; };
+  let rT=null; const rerender=()=&gt;{ clearTimeout(rT); rT=setTimeout(()=&gt;{ try{ if(typeof render===&#x27;function&#x27;) render(); }catch(e){} },120); };
+  function upd(){
+    const inc={}; Object.keys(F).forEach(id=&gt;{ const v=n(id); inc[id]=v?F[id](v):0; const h=g(id+&#x27;Hint&#x27;); if(h) h.textContent = v? &#x27;인정 &#x27;+W(inc[id]) : &#x27;&#x27;; });
+    const box=g(&#x27;jsEstInst&#x27;); if(!box) return;
+    if(!inc.jsPension &amp;&amp; !inc.jsHealth &amp;&amp; !inc.jsCard){ EST={hf:0,sgi:0}; box.style.display=&#x27;none&#x27;; box.removeAttribute(&#x27;data-hs&#x27;); return; }
+    const HFCAP=20000000, hfRaw=inc.jsHealth, hf=Math.min(hfRaw,HFCAP);
+    const sgRaw=Math.max(inc.jsPension,inc.jsHealth,inc.jsCard), sg=Math.min(sgRaw,CAP);
+    EST={hf:hf, sgi:sg};
+    const base=n(&#x27;income&#x27;);
+    const ap=v=&gt;v&gt;0? &#x27;&lt;span style=&quot;color:#1565C0; font-weight:800; white-space:nowrap;&quot;&gt;&#x27;+W(v)+&#x27;&lt;/span&gt;&#x27;+(v&gt;base?&#x27;&lt;div style=&quot;font-size:9.5px; color:#2E7D32; font-weight:700; white-space:nowrap;&quot;&gt;✔ 계산 반영&lt;/div&gt;&#x27;:&#x27;&lt;div style=&quot;font-size:9.5px; color:#64748B; white-space:nowrap;&quot;&gt;소득금액 사용&lt;/div&gt;&#x27;) : &#x27;&lt;span style=&quot;color:#C62828; font-weight:800;&quot;&gt;미적용&lt;/span&gt;&lt;div style=&quot;font-size:9.5px; color:#64748B; white-space:nowrap;&quot;&gt;소득금액 사용&lt;/div&gt;&#x27;;
+    const td=&#x27;padding:3px 5px; border:1px solid #D5DEE9; vertical-align:middle;&#x27;;
+    const row=(nm,col,v,why)=&gt;&#x27;&lt;tr&gt;&lt;td style=&quot;&#x27;+td+&#x27; font-weight:800; color:&#x27;+col+&#x27;; white-space:nowrap;&quot;&gt;&#x27;+nm+&#x27;&lt;/td&gt;&lt;td style=&quot;&#x27;+td+&#x27; text-align:right;&quot;&gt;&#x27;+ap(v)+&#x27;&lt;/td&gt;&lt;td style=&quot;&#x27;+td+&#x27; font-size:9.5px; color:#64748B; letter-spacing:-.4px;&quot;&gt;&#x27;+why+&#x27;&lt;/td&gt;&lt;/tr&gt;&#x27;;
+    const hs=&#x27;&lt;table style=&quot;width:100%; border-collapse:collapse; font-size:11px; line-height:1.35; margin-top:3px; background:#fff;&quot;&gt;&#x27;
+      +row(&#x27;HF&#x27;,&#x27;#1B7A43&#x27;,hf,&#x27;건강보험 최대 2천만원&#x27;+(hfRaw&gt;HFCAP?&#x27; (한도 적용)&#x27;:&#x27;&#x27;)+&#x27; · 국민연금·신용카드 미적용&#x27;)
+      +row(&#x27;HUG&#x27;,&#x27;#6A3FA0&#x27;,0,&#x27;국민연금·건강보험·신용카드 모두 미적용&#x27;)
+      +row(&#x27;SGI&#x27;,&#x27;#1D5FBF&#x27;,sg,&#x27;최대 5천만원&#x27;+(sgRaw&gt;CAP?&#x27; (한도 적용)&#x27;:&#x27;&#x27;)+(inc.jsCard?&#x27; · 배우자 카드소득 불가&#x27;:&#x27;&#x27;))
+      +&#x27;&lt;/table&gt;&#x27;;
+    if(box.getAttribute(&#x27;data-hs&#x27;)!==hs){ box.innerHTML=hs; box.setAttribute(&#x27;data-hs&#x27;,hs); } box.style.display=&#x27;&#x27;;
+  }
+  Object.keys(F).forEach(id=&gt;{ const el=g(id); if(el){ el.addEventListener(&#x27;input&#x27;,()=&gt;{upd(); rerender();}); el.addEventListener(&#x27;change&#x27;,()=&gt;{upd(); rerender();}); } });
+  { const ic=g(&#x27;income&#x27;); if(ic){ ic.addEventListener(&#x27;input&#x27;,upd); } }
+  /* 신용카드 소득 입력 시 SGI 배우자 카드소득 불가 안내창 */
+  let lastCard=&#x27;&#x27;;
+  function cardPop(){ const v=n(&#x27;jsCard&#x27;); if(!v || String(v)===lastCard) return; lastCard=String(v);
+    let m=g(&#x27;jsCardPop&#x27;);
+    if(!m){ m=document.createElement(&#x27;div&#x27;); m.id=&#x27;jsCardPop&#x27;;
+      m.style.cssText=&#x27;position:fixed; left:0; right:0; top:0; bottom:0; z-index:10070; background:rgba(10,20,40,.45); display:flex; align-items:center; justify-content:center; padding:16px;&#x27;;
+      m.innerHTML=&#x27;&lt;div style=&quot;background:#fff; border-radius:12px; max-width:320px; width:100%; overflow:hidden; box-shadow:0 10px 30px rgba(0,0,0,.3);&quot;&gt;&#x27;
+        +&#x27;&lt;div style=&quot;background:#1D5FBF; color:#fff; font-weight:800; font-size:13.5px; padding:9px 12px;&quot;&gt;⚠ SGI 서울보증 안내&lt;/div&gt;&#x27;
+        +&#x27;&lt;div style=&quot;padding:12px 13px; font-size:13.5px; font-weight:700; line-height:1.55; color:#1f2937;&quot;&gt;배우자의 연소득은 신용(체크)카드 사용액 추정소득 &lt;span style=&quot;color:#C62828; font-weight:900;&quot;&gt;적용 불가&lt;/span&gt;&lt;div style=&quot;font-size:11.5px; font-weight:600; color:#64748B; margin-top:5px;&quot;&gt;차주가 신용(체크)카드 사용액을 사용하는 경우 배우자 소득은 합산할 수 없습니다.&lt;/div&gt;&lt;/div&gt;&#x27;
+        +&#x27;&lt;button type=&quot;button&quot; style=&quot;display:block; width:calc(100% - 24px); margin:0 12px 12px; border:0; border-radius:8px; padding:9px 0; font-size:14px; font-weight:800; background:#1D5FBF; color:#fff;&quot;&gt;확인&lt;/button&gt;&lt;/div&gt;&#x27;;
+      m.addEventListener(&#x27;click&#x27;,function(e){ if(e.target===m || e.target.tagName===&#x27;BUTTON&#x27;) m.style.display=&#x27;none&#x27;; });
+      document.body.appendChild(m); }
+    try{ const fe=window.frameElement, pw=window.parent; if(fe&amp;&amp;pw&amp;&amp;pw!==window){ const r=fe.getBoundingClientRect(); const top=Math.max(0,-r.top), h=Math.min(r.bottom,pw.innerHeight)-Math.max(r.top,0); m.style.top=top+&#x27;px&#x27;; m.style.bottom=&#x27;auto&#x27;; m.style.height=Math.max(240,h)+&#x27;px&#x27;; } }catch(e){}
+    m.style.display=&#x27;flex&#x27;; }
+  { const c=g(&#x27;jsCard&#x27;); if(c){ c.addEventListener(&#x27;change&#x27;,cardPop); c.addEventListener(&#x27;blur&#x27;,cardPop); } }
+
+  /* 안내 문구 1줄 유지: 넘치면 글자 축소 (최소 5.5px) */
+  let noteW=0;
+  function fitNote(){ const ns=[...document.querySelectorAll(&#x27;#jsEstRow .js-est-note&#x27;)]; if(!ns.length||!ns[0].clientWidth) return; if(ns[0].clientWidth===noteW) return; noteW=ns[0].clientWidth; let fs=10; const set=v=&gt;ns.forEach(t=&gt;{t.style.whiteSpace=&#x27;nowrap&#x27;; t.style.fontSize=v+&#x27;px&#x27;;}); set(fs); let k=0;
+    while(ns.some(t=&gt;t.scrollWidth&gt;t.clientWidth+1) &amp;&amp; fs&gt;7 &amp;&amp; k++&lt;40){ fs-=0.25; set(fs); }
+    if(ns.some(t=&gt;t.scrollWidth&gt;t.clientWidth+1)){ ns.forEach(t=&gt;{ t.style.fontSize=&#x27;10px&#x27;; t.style.whiteSpace=&#x27;normal&#x27;; }); } /* 각 1줄 (두 줄 같은 크기) · 안 들어가면 잘리지 않게 줄바꿈 */ }
+  window.addEventListener(&#x27;resize&#x27;,fitNote); setTimeout(fitNote,0); setTimeout(fitNote,800); document.addEventListener(&#x27;click&#x27;,()=&gt;setTimeout(fitNote,80),true);
+  try{ const io=new IntersectionObserver(fitNote); document.querySelectorAll(&#x27;#jsEstRow .js-est-note&#x27;).forEach(x=&gt;io.observe(x)); }catch(e){}
+  /* 소득금액 24백만원 이하일 때만 활성화 (초과 시 잠김) */
+  let lastOn=null;
+  function gate(){ const row=g(&#x27;jsEstRow&#x27;); if(!row) return; const on = n(&#x27;income&#x27;)&lt;=24000000;
+    if(on===lastOn) return; lastOn=on;
+    [...row.children].forEach(x=&gt;{ if(x.id===&#x27;jsEstGateNote&#x27;) return; x.style.opacity = on? &#x27;&#x27; : &#x27;.45&#x27;; x.style.filter = on? &#x27;&#x27; : &#x27;grayscale(1)&#x27;; x.style.pointerEvents = on? &#x27;&#x27; : &#x27;none&#x27;; });
+    Object.keys(F).forEach(id=&gt;{ const el=g(id); if(el){ el.disabled=!on; } });
+    const nt=g(&#x27;jsEstGateNote&#x27;); if(nt) nt.style.display = on? &#x27;none&#x27; : &#x27;&#x27;; rerender(); }
+  const inc0=g(&#x27;income&#x27;); if(inc0){ inc0.addEventListener(&#x27;input&#x27;,gate); inc0.addEventListener(&#x27;change&#x27;,gate); }
+  setInterval(gate,700); gate();
+  document.addEventListener(&#x27;click&#x27;,function(e){ const t=e.target.closest&amp;&amp;e.target.closest(&#x27;.js-est-apply&#x27;); if(!t) return;
+    const inc=g(&#x27;income&#x27;); if(!inc) return; inc.value=(+t.getAttribute(&#x27;data-v&#x27;)).toLocaleString(&#x27;ko-KR&#x27;);
+    inc.dispatchEvent(new Event(&#x27;input&#x27;,{bubbles:true})); inc.dispatchEvent(new Event(&#x27;change&#x27;,{bubbles:true}));
+    inc.style.transition=&#x27;background .3s&#x27;; inc.style.background=&#x27;#FFF3C4&#x27;; setTimeout(()=&gt;{inc.style.background=&#x27;&#x27;;},900); });
+  upd();
+})();
 
 // 금액 입력칸 옆 × (지우기) 버튼
 (function initWonClearButtons(){
