@@ -18727,6 +18727,7 @@ renderHistory(0);
         &lt;div class=&quot;result-summary-row&quot;&gt;&lt;span&gt;필요소득(채권보전_일반)&lt;/span&gt;&lt;strong class=&quot;num&quot; id=&quot;sumHfIncome&quot;&gt;-&lt;/strong&gt;&lt;/div&gt;
       &lt;/div&gt;
     &lt;/div&gt;
+    &lt;div class=&quot;result-summary-note fit1line&quot; style=&quot;white-space:nowrap; overflow:hidden; letter-spacing:-.3px; font-weight:700; color:#1f2937;&quot;&gt;※ SGI 서울보증 : 배우자의 연소득은 신용(체크)카드 사용액 추정소득 &lt;span style=&quot;color:#C62828; font-weight:900;&quot;&gt;적용 불가&lt;/span&gt;&lt;/div&gt;
     &lt;div class=&quot;result-summary-note fit1line&quot; style=&quot;white-space:nowrap; overflow:hidden; letter-spacing:-.3px;&quot;&gt;※ 세부 산식·판정 근거는 아래 HUG안심전세 / SGI 서울보증 / HF주택보증 탭에서 확인할 수 있습니다.&lt;/div&gt;
     &lt;/div&gt;
   &lt;/div&gt;
@@ -18781,6 +18782,7 @@ renderHistory(0);
   &lt;div class=&quot;inst-panel&quot; id=&quot;inst-sgi&quot;&gt;
     &lt;div class=&quot;panel&quot; style=&quot;margin-bottom:12px;&quot;&gt;
       &lt;div class=&quot;stamp-row&quot; id=&quot;sgiStampRow&quot;&gt;&lt;/div&gt;
+      &lt;div class=&quot;sgi-spouse-card fit1line&quot; style=&quot;white-space:nowrap; overflow:hidden; letter-spacing:-.4px; font-size:12.5px; font-weight:700; line-height:1.45; color:#1f2937; background:#FFF5F5; border:1px solid #F3B4B4; border-left:4px solid #C62828; border-radius:8px; padding:6px 9px; margin:2px 0 8px;&quot;&gt;⚠ 배우자의 연소득은 신용(체크)카드 사용액 추정소득 &lt;span style=&quot;color:#C62828; font-weight:900;&quot;&gt;적용 불가&lt;/span&gt;&lt;/div&gt;
       &lt;div class=&quot;limit-line&quot;&gt;&lt;span class=&quot;lab lab-highlight blink-highlight&quot;&gt;서울보증 대출가능금액&lt;/span&gt;&lt;span class=&quot;val num blink-highlight&quot; id=&quot;sgiLimit&quot;&gt;-&lt;/span&gt;&lt;/div&gt;
       &lt;ul class=&quot;gate-list&quot; id=&quot;sgiGates&quot;&gt;&lt;/ul&gt;
     &lt;/div&gt;
@@ -22240,6 +22242,7 @@ window.addEventListener(&amp;#x27;resize&amp;#x27;,fitH);})();&amp;lt;/script&am
       &lt;/div&gt;
     &lt;/div&gt;
     &lt;div class=&quot;ig-subpanel&quot; id=&quot;incomeguide-sgi&quot;&gt;
+      &lt;div class=&quot;fit1line&quot; style=&quot;white-space:nowrap; overflow:hidden; letter-spacing:-.4px; font-size:12.5px; font-weight:700; line-height:1.45; color:#1f2937; background:#FFF5F5; border:1px solid #F3B4B4; border-left:4px solid #C62828; border-radius:8px; padding:6px 9px; margin:0 0 8px;&quot;&gt;⚠ 배우자의 연소득은 신용(체크)카드 사용액 추정소득 &lt;span style=&quot;color:#C62828; font-weight:900;&quot;&gt;적용 불가&lt;/span&gt;&lt;/div&gt;
       &lt;div class=&quot;panel&quot;&gt;
         &lt;div class=&quot;panel-head&quot;&gt;[별첨4]서울보증보험 연소득기준 및 세부 기준 &lt;span class=&quot;head-actions&quot;&gt;&lt;span class=&quot;toggle-label toggle-open&quot;&gt;닫기&lt;/span&gt;&lt;span class=&quot;toggle-label toggle-closed&quot;&gt;펼치기&lt;/span&gt;&lt;/span&gt;&lt;/div&gt;
         &lt;div class=&quot;panel-body&quot; style=&quot;padding:0;&quot;&gt;
@@ -28197,6 +28200,8 @@ header{padding:5px 14px 5px !important} header h1{margin:1px 0 0 !important; lin
 .pg-x{margin-left:auto;width:28px;height:28px;border-radius:50%;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.12);color:#fff;font-size:14px;line-height:26px;padding:0;cursor:pointer;}
 .pg-b{flex:1 1 auto;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:6px;}
 .pg-b .panel{margin:0 !important;box-shadow:none !important;}
+/* 26.12.10: 대출가능여부계산 화면에서도 팝업 안 복사본(소득기준·주택가격 등)은 보이게 */
+body #pgBody &gt; div[id^=&quot;inst-&quot;]{display:block !important;}
 .pg-ok{flex:0 0 auto;margin:6px 10px 8px;border:0;border-radius:7px;padding:8px 0;font-size:13px;font-weight:800;background:#8A6510;color:#fff;cursor:pointer;}
 &lt;/style&gt;
 &lt;script&gt;
