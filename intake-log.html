@@ -194,12 +194,14 @@ body.tab-app .search{display:none}body.tab-app .fab{display:none}body.tab-app .w
   <label>실행월<input type="month" name="mon"></label>
   <label>실행일 메모<input name="exNote" placeholder="예: 11월말"></label>
   <label>부동산명<input name="prop"></label>
+  <label>영업점명<input name="branch" list="lBr" placeholder="예: 상봉동지점"></label><datalist id="lBr"></datalist>
   <label>차주명<input name="name"></label>
   <label>대출금액<input name="amt" placeholder="예: 3억"></label>
   <label>특이사항<input name="note"></label>
   <label class="full">내용<textarea name="memo"></textarea></label>
  </div>
  <div id="autoHint" style="font-size:11px;color:#16865a;margin-top:4px;min-height:14px"></div>
+ <div style="display:flex;gap:6px;margin-top:10px"><button type="button" class="btn ghost" id="eCalJ" style="flex:1">📅 자서 일정 등록</button><button type="button" class="btn ghost" id="eCalX" style="flex:1">📅 실행 일정 등록</button></div>
  <div class="act"><button class="btn red" value="del" id="eDel">삭제</button><button class="btn ghost" value="cancel">취소</button><button class="btn pri" value="ok">저장</button></div>
 </form></dialog>
 
@@ -460,7 +462,7 @@ textarea.memo{width:100%;min-height:110px;border:1px solid var(--line);border-ra
 
 <script>
 "use strict";
-const INIT = {"team": "한광수", "months": {"2026-12": {"recs": [], "lim": {"d": null, "j": null, "merged": false}, "plan": [], "memo": ""}}};
+const INIT = {"team":"","months":{}};
 const KEY='loanApply_data_v1', SKEY='loanApply_snaps_v1', CKEY='loanApply_cfg_v1';
 const MAX_SNAPS=30, SNAP_MIN=5;
 const PRODS=['우리아파트론','우리전세론','우리부동산론'];
@@ -732,6 +734,15 @@ function openSheet(html){$('#sheet').innerHTML=html;$('#mask').classList.add('sh
 function closeSheet(){$('#mask').classList.remove('show');}
 $('#mask').addEventListener('click',e=>{if(e.target.id==='mask')closeSheet()});
 function datalist(id,vals){return `<datalist id="${id}">${[...new Set(vals.filter(Boolean))].map(v=>`<option value="${esc(v)}">`).join('')}</datalist>`}
+
+/* 구글 캘린더 등록 (반자동: 버튼 → 구글 캘린더 일정 화면, 저장만 누르면 됨) */
+function gcalUrl(title,date,time,loc,details){if(!date)return'';const d=date.replace(/-/g,'');let ds;
+ if(time){const [h,mi]=time.split(':').map(Number),e=new Date(2000,0,1,h+1,mi),p=n=>String(n).padStart(2,'0');ds=`${d}T${p(h)}${p(mi)}00/${d}T${p(e.getHours())}${p(e.getMinutes())}00`}
+ else{const n=new Date(date+'T00:00:00');n.setDate(n.getDate()+1);ds=`${d}/${n.getFullYear()}${String(n.getMonth()+1).padStart(2,'0')}${String(n.getDate()).padStart(2,'0')}`}
+ const q=new URLSearchParams({action:'TEMPLATE',text:title,dates:ds,ctz:'Asia/Seoul'});if(loc)q.set('location',loc);if(details)q.set('details',details);return'https://calendar.google.com/calendar/render?'+q.toString()}
+function showCal(msg,url){let b=document.getElementById('calBar');if(!b){b=document.createElement('div');b.id='calBar';b.style.cssText='position:fixed;left:10px;right:10px;bottom:16px;z-index:9999;background:#1f2a44;color:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 6px 20px rgba(0,0,0,.3);font-size:13px;display:flex;gap:8px;align-items:center';document.body.appendChild(b)}
+ b.innerHTML=`<div style="flex:1;min-width:0;line-height:1.35">${msg}</div><a target="_blank" rel="noopener" style="flex:none;background:#f2c14e;color:#1f2a44;font-weight:800;padding:9px 11px;border-radius:9px;text-decoration:none;white-space:nowrap">📅 캘린더 등록</a><button style="flex:none;background:none;border:0;color:#fff;font-size:18px;padding:4px">✕</button>`;
+ b.querySelector('a').href=url;b.hidden=false;const hide=()=>{b.hidden=true;clearTimeout(b._t)};b.querySelector('a').onclick=()=>setTimeout(hide,300);b.querySelector('button').onclick=hide;clearTimeout(b._t);b._t=setTimeout(hide,20000)}
 function topVals(base,k,n){const c={};base.forEach((v,i)=>c[v]=(c[v]||0)+1000-i);allVals(k).forEach(v=>c[v]=(c[v]||0)+1);return Object.keys(c).filter(Boolean).sort((a,b)=>c[b]-c[a]).slice(0,n||8)}
 function uniqVals(base,k,norm){const seen={},out=[];base.concat(topVals(base,k,99)).forEach(v=>{v=String(v||'').trim();if(!v)return;const key=norm?norm(v):v;if(seen[key])return;seen[key]=1;out.push(v)});return out}
 function selField(id,list,cur,fixed){cur=String(cur||'').trim();if(fixed&&!list.includes(cur))cur='';const inList=!cur||list.includes(cur);
@@ -762,7 +773,10 @@ function editRec(mk,i){
     <div class="f w"><label>비고 ("취소"가 들어가면 취소 건으로 표시)</label><textarea id="e_note">${esc(r.note)}</textarea></div>
   </div>
   ${datalist('dl_prod',PRODS.concat(allVals('prod')))}${datalist('dl_branch',allVals('branch'))}${datalist('dl_kind',['ods','서면'].concat(allVals('kind')))}${datalist('dl_agent',allVals('agent'))}
+  <button type="button" class="btn ghost" id="e_cal" style="width:100%;margin-top:10px">📅 실행 일정 구글 캘린더 등록</button>
   <div class="acts">${isNew?'':'<button class="btn red" id="e_del">삭제</button>'}<button class="btn pri" id="e_save">저장</button></div>`);
+  $('#e_cal').onclick=()=>{const g=k=>($('#e_'+k).value||'').trim();if(!g('exe')){toast('실행예정일을 먼저 넣어 주세요');return}const a=parseMoney(g('amt'))||0;
+   window.open(gcalUrl('실행예정 · '+[g('name'),eok(a),g('prod'),g('branch')].filter(Boolean).join(' '),g('exe'),'09:00',g('branch'),`차주명: ${g('name')}\n대출신청금액: ${(+a).toLocaleString('ko-KR')}원\n상품명: ${g('prod')||'-'}\n영업점명: ${g('branch')||'-'}`),'_blank')};
   const ea=$('#e_amt');
   ea.addEventListener('input',()=>{const v=parseMoney(ea.value);$('#amtHint').textContent=ea.value===''?'':isNaN(v)?'금액 형식을 확인해 주세요':won(v)+'원 ('+eok(v)+')';});
   $('#e_exe').addEventListener('change',e=>{const k=e.target.value.slice(0,7);if(isNew&&DB.months[k])$('#e_month').value=k;});
@@ -778,6 +792,7 @@ function editRec(mk,i){
     commit(isNew?'추가했습니다':to!==mk?mlong(to)+'로 옮겼습니다':'수정했습니다');
     if(tab==='month'&&isNew) cur=to;
     closeSheet();render();
+    if(isNew){if(n.exe)setTimeout(()=>showCal(`<b>실행예정</b> ${esc(n.name)} · ${n.exe.slice(2).replace(/-/g,'.')}<br>${eok(n.amt)} · ${esc(n.prod)}${n.branch?' · '+esc(n.branch):''}`,gcalUrl(`실행예정 · ${n.name} ${eok(n.amt)} ${n.prod}${n.branch?' '+n.branch:''}`,n.exe,'09:00',n.branch,`차주명: ${n.name}\n대출신청금액: ${(+n.amt||0).toLocaleString('ko-KR')}원\n상품명: ${n.prod||'-'}\n영업점명: ${n.branch||'-'}`)),400);else setTimeout(()=>toast('실행예정일을 넣으면 구글 캘린더에 등록할 수 있어요'),400)}
   };
   if(!isNew) $('#e_del').onclick=()=>{if(confirm(`${r.name||'이'} 건을 삭제할까요?`)){takeSnap('삭제 전',true);m.recs.splice(i,1);commit('삭제했습니다');closeSheet();render();}};
 }
@@ -1139,6 +1154,7 @@ const COLS=[
  {k:'avail',l:'접수가능일',r:r=>{const a=dd(r.avail);return[short(r.avail)+(a!==null&&a<=0?' ✅':'')]}},
  {k:'jaseo',l:'자서예정',r:r=>[(jsTxt(r)||'')+(r.jplace?'<br><small>📍'+esc(r.jplace)+'</small>':'')]},
  {k:'ex',l:'실행일자',r:r=>[r.ex?short(r.ex):esc(r.exNote||'-')]},
+ {k:'branch',l:'영업점명',r:r=>[esc(r.branch||'')]},
  {k:'dday',l:'D-day',r:r=>{const d=dd(r.ex);return[DDs(d),d!==null&&d<0?'neg':'']}},
  {k:'amt',l:'대출금액',r:r=>[won(r.amt),'num']},
  {k:'rcv',l:'접수일',r:r=>[short(r.rcv)]},
@@ -1192,19 +1208,36 @@ let lastAF='';function afCheck(){const k=fE.ex.value+'|'+fE.kind.value;if(k!==la
 let afTimer=null;
 function openEdit(id){editId=id;const r=DATA.find(x=>x.id===id)||{st:'상담',kind:'전세',rcv:TODAY};
  $('#eTitle').textContent=id?'상담 내용 수정':'상담 내용 추가';$('#eDel').style.display=id?'':'none';
- for(const k of['st','kind','rcv','avail','jaseo','jtime','jplace','ex','mon','exNote','name','prop','note','memo'])fE[k].value=r[k]||'';$('#lJp').innerHTML=[...new Set(DATA.map(x=>x.jplace).filter(Boolean))].map(v=>`<option value="${esc(v)}">`).join('');
+ for(const k of['st','kind','rcv','avail','jaseo','jtime','jplace','ex','mon','exNote','name','prop','branch','note','memo'])fE[k].value=r[k]||'';$('#lJp').innerHTML=[...new Set(DATA.map(x=>x.jplace).filter(Boolean))].map(v=>`<option value="${esc(v)}">`).join('');$('#lBr').innerHTML=[...new Set(DATA.map(x=>x.branch).filter(Boolean))].map(v=>`<option value="${esc(v)}">`).join('');
  fE.amt.value=r.amt||'';{const h=document.getElementById('autoHint');if(h)h.textContent=''}lastAF=fE.ex.value+'|'+fE.kind.value;clearInterval(afTimer);afTimer=setInterval(()=>{if(!$('#dEdit').open){clearInterval(afTimer);return}afCheck()},400);$('#dEdit').showModal()}
 $('#add').onclick=()=>({send:()=>openSend(null),miss:()=>openMiss(null),agt:()=>openAgt(null)}[TAB]||(()=>openEdit(null)))();
 $('#dEdit').onclose=()=>{const v=$('#dEdit').returnValue;
  if(v==='del'){if(confirm('이 건을 삭제할까요?')){DATA=DATA.filter(x=>x.id!==editId);save();render()}return}
  if(v!=='ok')return;
- const o={};for(const k of['st','kind','rcv','avail','jaseo','jtime','jplace','ex','mon','exNote','name','prop','note','memo'])o[k]=fE[k].value.trim()||null;
+ const o={};for(const k of['st','kind','rcv','avail','jaseo','jtime','jplace','ex','mon','exNote','name','prop','branch','note','memo'])o[k]=fE[k].value.trim()||null;
  o.amt=parseAmt(fE.amt.value);if(o.ex){if(!o.avail)o.avail=calcAvail(o.ex,o.kind)||null;if(!o.mon)o.mon=o.ex.slice(0,7)}
- const prevSt=editId?(DATA.find(x=>x.id===editId)||{}).st:null;
+ const prevSt=editId?(DATA.find(x=>x.id===editId)||{}).st:null,pv=editId?{...DATA.find(x=>x.id===editId)}:{};
  if(editId)Object.assign(DATA.find(x=>x.id===editId),o);else{o.id=Math.max(0,...DATA.map(x=>x.id))+1;DATA.push(o)}
  const cur=DATA.find(x=>x.id===(editId||o.id));
  if(o.st==='접수완료'&&prevSt!=='접수완료'&&prevSt!=='자서완료')toApp(cur);
+ else if(cur.st==='자서예정'&&(prevSt!=='자서예정'||pv.jaseo!==cur.jaseo||pv.jtime!==cur.jtime||pv.jplace!==cur.jplace)){
+  if(!cur.jaseo)setTimeout(()=>toast('자서예정일을 넣으면 구글 캘린더에 등록할 수 있어요'),300);
+  else setTimeout(()=>showCal(`<b>자서예정</b> ${esc(cur.name||'')} · ${short(cur.jaseo)}${cur.jtime?' '+cur.jtime:''}${cur.jplace?'<br>📍'+esc(cur.jplace):''}`,
+   gcalUrl(`자서예정 · ${cur.name||'차주미입력'}${cur.prop?' ('+cur.prop+')':''}`,cur.jaseo,cur.jtime,cur.jplace,[cur.kind?'종류: '+cur.kind:'',cur.amt?'대출금액: '+won(cur.amt):'',cur.prop?'부동산: '+cur.prop:'',cur.ex?'실행예정일: '+cur.ex:'',cur.note?'특이사항: '+cur.note:''].filter(Boolean).join('\n'))),300)}
  save();render()};
+
+/* 구글 캘린더 등록 (반자동: 버튼 → 구글 캘린더 일정 화면, 저장만 누르면 됨) */
+function gcalUrl(title,date,time,loc,details){if(!date)return'';const d=date.replace(/-/g,'');let ds;
+ if(time){const [h,mi]=time.split(':').map(Number),e=new Date(2000,0,1,h+1,mi),p=n=>String(n).padStart(2,'0');ds=`${d}T${p(h)}${p(mi)}00/${d}T${p(e.getHours())}${p(e.getMinutes())}00`}
+ else{const n=new Date(date+'T00:00:00');n.setDate(n.getDate()+1);ds=`${d}/${n.getFullYear()}${String(n.getMonth()+1).padStart(2,'0')}${String(n.getDate()).padStart(2,'0')}`}
+ const q=new URLSearchParams({action:'TEMPLATE',text:title,dates:ds,ctz:'Asia/Seoul'});if(loc)q.set('location',loc);if(details)q.set('details',details);return'https://calendar.google.com/calendar/render?'+q.toString()}
+function showCal(msg,url){let b=document.getElementById('calBar');if(!b){b=document.createElement('div');b.id='calBar';b.style.cssText='position:fixed;left:10px;right:10px;bottom:16px;z-index:9999;background:#1f2a44;color:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 6px 20px rgba(0,0,0,.3);font-size:13px;display:flex;gap:8px;align-items:center';document.body.appendChild(b)}
+ b.innerHTML=`<div style="flex:1;min-width:0;line-height:1.35">${msg}</div><a target="_blank" rel="noopener" style="flex:none;background:#f2c14e;color:#1f2a44;font-weight:800;padding:9px 11px;border-radius:9px;text-decoration:none;white-space:nowrap">📅 캘린더 등록</a><button style="flex:none;background:none;border:0;color:#fff;font-size:18px;padding:4px">✕</button>`;
+ b.querySelector('a').href=url;b.hidden=false;const hide=()=>{b.hidden=true;clearTimeout(b._t)};b.querySelector('a').onclick=()=>setTimeout(hide,300);b.querySelector('button').onclick=hide;clearTimeout(b._t);b._t=setTimeout(hide,20000)}
+$('#eCalJ').onclick=()=>{const v=k=>(fE[k].value||'').trim();if(!v('jaseo')){toast('자서예정일을 먼저 넣어 주세요');return}
+ window.open(gcalUrl(`자서예정 · ${v('name')||'차주미입력'}${v('prop')?' ('+v('prop')+')':''}`,v('jaseo'),v('jtime'),v('jplace'),[v('kind')?'종류: '+v('kind'):'',parseAmt(v('amt'))?'대출금액: '+won(parseAmt(v('amt'))):'',v('prop')?'부동산: '+v('prop'):'',v('ex')?'실행예정일: '+v('ex'):'',v('note')?'특이사항: '+v('note'):''].filter(Boolean).join('\n')),'_blank')};
+$('#eCalX').onclick=()=>{const v=k=>(fE[k].value||'').trim();if(!v('ex')){toast('실행일자를 먼저 넣어 주세요');return}const a=parseAmt(v('amt')),pd=v('kind')==='전세'?'우리전세론':'우리아파트론';
+ window.open(gcalUrl(`실행예정 · ${v('name')||'차주미입력'}${a?' '+won(a):''} ${pd}${v('branch')?' '+v('branch'):''}`,v('ex'),'09:00',v('branch'),`차주명: ${v('name')||'-'}\n대출신청금액: ${a?(+a).toLocaleString('ko-KR')+'원':'-'}\n상품명: ${pd}\n영업점명: ${v('branch')||'-'}\n부동산: ${v('prop')||'-'}`),'_blank')};
 /* 접수완료 → 신청명세 자동 추가 (확인 후) */
 function toApp(r){const AK='loanApply_data_v1';let db=null;try{db=JSON.parse(localStorage.getItem(AK))}catch(e){}
  if(!db||!db.months){const f=$('#appFrame');if(window._tA){toast('신청명세 데이터를 찾지 못했어요');return}window._tA=1;f.onload=()=>{f.onload=null;setTimeout(()=>{toApp(r);window._tA=0},300)};f.dataset.on=1;f.srcdoc=document.getElementById('appSrc').textContent.replace(/<\\\/script/g,'</script');return}
@@ -1216,7 +1249,7 @@ function toApp(r){const AK='loanApply_data_v1';let db=null;try{db=JSON.parse(loc
  const bl={};Object.values(db.months).forEach(m=>(m.recs||[]).forEach(x=>{const v=String(x.branch||'').trim();if(v)bl[v]=(bl[v]||0)+1}));
  const mg={};Object.keys(bl).sort((a,b)=>bl[b]-bl[a]).forEach(v=>{const k=v.replace(/지점$/,'');if(!mg[k]||/지점$/.test(v))mg[k]=v});
  F.branchSel.innerHTML='<option value="">선택</option>'+[...new Set(Object.values(mg))].map(v=>`<option>${esc(v)}</option>`).join('')+'<option value="__new">✏️ 직접입력</option>';
- $('#taNameL').hidden=!!r.name;F.name.value=r.name||'';$('#taProdL').hidden=!!prod;F.prod.value='우리아파트론';$('#taAmtL').hidden=!!r.amt;F.amt.value='';$('#taRcvL').hidden=!!r.rcv;F.rcv.value=TODAY;$('#taExL').hidden=!!r.ex;F.ex.value='';F.ex.oninput=F.amt.oninput=sumUp;sumUp();F.birth.value='';F.kind.value='';F.branch.value='';F.branch.hidden=true;
+ $('#taNameL').hidden=!!r.name;F.name.value=r.name||'';$('#taProdL').hidden=!!prod;F.prod.value='우리아파트론';$('#taAmtL').hidden=!!r.amt;F.amt.value='';$('#taRcvL').hidden=!!r.rcv;F.rcv.value=TODAY;$('#taExL').hidden=!!r.ex;F.ex.value='';F.ex.oninput=F.amt.oninput=sumUp;sumUp();F.birth.value='';F.kind.value='';if(r.branch){if([...F.branchSel.options].some(o=>o.value===r.branch)){F.branchSel.value=r.branch;F.branch.value=r.branch;F.branch.hidden=true}else{F.branchSel.value='__new';F.branch.value=r.branch;F.branch.hidden=false}}else{F.branch.value='';F.branch.hidden=true};
  F.branchSel.onchange=()=>{const n=F.branchSel.value==='__new';F.branch.hidden=!n;if(n){F.branch.value='';F.branch.focus()}else F.branch.value=F.branchSel.value};
  F.birth.oninput=()=>{F.birth.value=F.birth.value.replace(/\D/g,'')};
  const D=$('#dToApp');D.returnValue='';D.onclose=()=>{if(D.returnValue!=='ok'){toast('신청명세에 추가하지 않았어요');return}
@@ -1224,12 +1257,13 @@ function toApp(r){const AK='loanApply_data_v1';let db=null;try{db=JSON.parse(loc
  const amt=r.amt||parseAmt(F.amt.value)||0,rcv=r.rcv||F.rcv.value||TODAY,ex=r.ex||F.ex.value||'',pd=prod||F.prod.value;
  if(F.amt.value.trim()&&!r.amt&&!parseAmt(F.amt.value)){toast('신청금액 형식을 확인해 주세요');D.returnValue='';D.showModal();return}
  mk=(ex||TODAY).slice(0,7);
- {let ch=0;if(!r.kind&&pd){r.kind=pd==='우리전세론'?'전세':'담보';ch=1}if(!r.name){r.name=nm;ch=1}if(!r.amt&&amt){r.amt=amt;ch=1}if(!r.rcv){r.rcv=rcv;ch=1}if(!r.ex&&ex){r.ex=ex;if(!r.mon)r.mon=ex.slice(0,7);if(!r.avail)r.avail=calcAvail(ex,r.kind)||null;ch=1}if(ch){save();render()}}
+ {let ch=0;if(!r.kind&&pd){r.kind=pd==='우리전세론'?'전세':'담보';ch=1}if(!r.name){r.name=nm;ch=1}if(!r.amt&&amt){r.amt=amt;ch=1}if(!r.rcv){r.rcv=rcv;ch=1}if(!r.ex&&ex){r.ex=ex;if(!r.mon)r.mon=ex.slice(0,7);if(!r.avail)r.avail=calcAvail(ex,r.kind)||null;ch=1}if(!r.branch&&F.branch.value.trim()){r.branch=F.branch.value.trim();ch=1}if(ch){save();render()}}
  if(!db.months[mk])db.months[mk]={recs:[],lim:{d:null,j:null,merged:false},plan:[],memo:''};
  db.months[mk].recs.push({name:nm,birth:F.birth.value.trim(),prod:pd,date:TODAY,rcv,exe:ex,branch:F.branch.value.trim(),kind:F.kind.value,lead:'한광수',agent:'민유식',note:'',amt:+amt||0,fee:false});
  db.rev=(db.rev||0)+1;try{localStorage.setItem(AK,JSON.stringify(db))}catch(e){toast('저장 공간 부족 — 신청명세에 추가하지 못했어요');return}
  const f=$('#appFrame');if(f.dataset.on){f.dataset.on='';f.removeAttribute('srcdoc');f.src='about:blank'}
- toast(`신청명세 ${+mk.slice(5)}월에 추가했어요 · ${nm}`)};
+ toast(`신청명세 ${+mk.slice(5)}월에 추가했어요 · ${nm}`);
+ const br=F.branch.value.trim();if(ex)setTimeout(()=>showCal(`<b>실행예정</b> ${esc(nm)} · ${ex.slice(2).replace(/-/g,'.')}<br>${won(amt)} · ${pd}${br?' · '+esc(br):''}`,gcalUrl(`실행예정 · ${nm} ${won(amt)} ${pd}${br?' '+br:''}`,ex,'09:00',br,`차주명: ${nm}\n대출신청금액: ${(+amt).toLocaleString('ko-KR')}원\n상품명: ${pd}\n영업점명: ${br||'-'}`)),600)};
  D.showModal()}
 
 /* 메뉴 */
