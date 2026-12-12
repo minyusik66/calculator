@@ -10036,6 +10036,18 @@ sup{font-size:6.5px;}
         &lt;div class=&quot;field&quot; id=&quot;dsrIncomeTypeField&quot;&gt;&lt;label id=&quot;dsrIncomeTypeLabel&quot; style=&quot;display:flex; justify-content:space-between; align-items:center;&quot;&gt;&lt;span&gt;소득구분&lt;/span&gt;&lt;span onclick=&quot;(function(){var x=document.getElementById(&#x27;hrMultiPop&#x27;);x.style.display=x.style.display===&#x27;none&#x27;?&#x27;block&#x27;:&#x27;none&#x27;;})()&quot; id=&quot;hrMultiLink&quot; title=&quot;고위험 다중채무자 기준 보기&quot; style=&quot;cursor:pointer; font-size:11px; font-weight:700; color:var(--gold); text-decoration:underline; white-space:nowrap;&quot;&gt;고위험다중채무자?&lt;/span&gt;&lt;/label&gt;&lt;div id=&quot;hrMultiPop&quot; style=&quot;display:none; margin:2px 0 6px; overflow-x:auto; -webkit-overflow-scrolling:touch; border:1px solid #E0B4B4; border-radius:8px; background:#FFF7F7;&quot;&gt;&lt;table style=&quot;width:100%; min-width:0; border-collapse:collapse; font-size:8.6px; line-height:1.5; letter-spacing:-.2px; word-break:keep-all;&quot;&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #E0B4B4; padding:6px 4px; text-align:center; vertical-align:middle; font-weight:800; width:21%; background:#FDECEC; color:#8B1A1A;&quot;&gt;고위험&lt;br&gt;다중채무자&lt;span style=&quot;font-size:7.8px;&quot;&gt;(주1)&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:7.8px; font-weight:400; color:#555;&quot;&gt;(541-0530 17.7.28/&lt;br&gt;07.31~)&lt;/span&gt;&lt;/td&gt;&lt;td style=&quot;padding:6px 7px; vertical-align:top; color:#1F2937;&quot;&gt;&lt;b&gt;■ 신규시&lt;/b&gt;&lt;br&gt;&amp;nbsp;- 소득증빙자료 확인 강화 : &lt;b style=&quot;color:#C62828;&quot;&gt;신고소득 미인정&lt;/b&gt;&lt;b&gt;(주2)&lt;/b&gt;&lt;br&gt;&amp;nbsp;- &lt;b style=&quot;color:#C62828;&quot;&gt;우대금리 적용 불가&lt;/b&gt;&lt;br&gt;&lt;b&gt;■ 기간연장, 재약정시[아래에서 택일]&lt;/b&gt;&lt;br&gt;&amp;nbsp;- 비거치 분할상환방식으로 신규대환(만기일시상환금액지정 불가)&lt;br&gt;&amp;nbsp;- 대출잔액의 10% 상환(단, 연장기간 1년이내)&lt;br&gt;&amp;nbsp;- 우대금리 50% 차감 적용&lt;br&gt;&lt;div style=&quot;margin-top:4px; font-size:8.1px;&quot;&gt;&lt;span style=&quot;color:#B71C1C; font-weight:800;&quot;&gt;&lt;b&gt;(주1)&lt;/b&gt; 대출거래 금융기간 3개이상 &amp;amp; KCB 690점 이하 &amp;amp; KCB분류 DTI 80%이상&lt;/span&gt;&lt;br&gt;&lt;b&gt;(주2)&lt;/b&gt; 매출액 / 연간신용카드사용액 / 적립식수신금액 / 임대소득 및 금융소득 / 장래예상소득 등에 의한 추정 연소득 미인정&lt;/div&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/div&gt;
           &lt;select id=&quot;dsrIncomeType&quot;&gt;&lt;option value=&quot;상시소득&quot;&gt;상시소득(근로,사업,연금,기타소득)&lt;/option&gt;&lt;option value=&quot;비상시소득&quot;&gt;비상시소득(사업소득 2개년평균 · 근로소득은 상시)&lt;/option&gt;&lt;/select&gt;
         &lt;/div&gt;
+        &lt;style&gt;
+#dsrSelfBox .grid2,#dsrSpouseBox .grid2{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
+#dsrSelfBox .field,#dsrSpouseBox .field{min-width:0;}
+#dsrSelfBox .field input,#dsrSelfBox .field select,#dsrSpouseBox .field input,#dsrSpouseBox .field select{box-sizing:border-box;min-width:0;width:100%;}
+      #dsrSelfBox .field input,#dsrSpouseBox .field input{background:#FFFFFF;}
+#dsrSelfBox .field label,#dsrSpouseBox .field label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.conv-note{font-size:9.5px;font-weight:700;color:#2E6DA4;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px;letter-spacing:-.3px;}
+#dsrSpouseBox .conv-note{color:#8E44AD;}
+.conv-spacer{height:12px;margin-top:1px;}
+&lt;/style&gt;
+        &lt;div id=&quot;dsrSelfBox&quot; style=&quot;border:2px solid #2E6DA4; border-radius:10px; padding:2px 8px 8px; margin:6px 0; background:rgba(46,109,164,.05);&quot;&gt;
+        &lt;div style=&quot;margin:4px 0; padding-top:2px; font-size:12px; font-weight:900; color:#2E6DA4; display:flex; justify-content:space-between; align-items:center; gap:6px; white-space:nowrap; overflow:hidden;&quot;&gt;&lt;span&gt;👤 본인소득&lt;/span&gt;&lt;label style=&quot;font-size:11px; font-weight:800; color:#8E44AD; display:flex; align-items:center; gap:4px; cursor:pointer; letter-spacing:-.3px;&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;dsrSpouseCombine&quot; style=&quot;width:16px; height:16px; accent-color:#8E44AD; margin:0;&quot;&gt;부부합산&lt;/label&gt;&lt;/div&gt;
         &lt;div class=&quot;grid2 dsr-inc-row&quot; id=&quot;dsrBizRow&quot;&gt;
           &lt;div class=&quot;field dsr-prev2&quot; style=&quot;display:none;&quot;&gt;&lt;label class=&quot;fit1line&quot; style=&quot;display:block; font-size:10.5px; line-height:1.25; white-space:nowrap; overflow:hidden; letter-spacing:-.3px;&quot;&gt;사업소득 (직직전년도)&lt;/label&gt;&lt;input type=&quot;text&quot; inputmode=&quot;numeric&quot; class=&quot;won-input&quot; id=&quot;dsrBizPrev2&quot; value=&quot;0&quot;&gt;&lt;/div&gt;
           &lt;div class=&quot;field&quot;&gt;&lt;label class=&quot;fit1line&quot; style=&quot;display:block; font-size:10.5px; line-height:1.25; white-space:nowrap; overflow:hidden; letter-spacing:-.3px;&quot;&gt;사업소득 (직전년도)&lt;/label&gt;&lt;input type=&quot;text&quot; inputmode=&quot;numeric&quot; class=&quot;won-input&quot; id=&quot;dsrBizPrev&quot; value=&quot;0&quot;&gt;&lt;/div&gt;
@@ -10050,16 +10062,72 @@ sup{font-size:6.5px;}
           &lt;div class=&quot;field&quot;&gt;&lt;label class=&quot;fit1line&quot; style=&quot;display:block; font-size:10.5px; line-height:1.25; white-space:nowrap; overflow:hidden; letter-spacing:-.3px;&quot;&gt;📆 사업 소득발생기간&lt;/label&gt;&lt;select id=&quot;dsrBizShort&quot; onchange=&quot;renderDsr()&quot; style=&quot;background:#fdf1a3;&quot;&gt;&lt;option value=&quot;&quot;&gt;1년 이상&lt;/option&gt;&lt;option value=&quot;1&quot;&gt;1년 이하 → 10% 차감&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;
           &lt;div class=&quot;field&quot;&gt;&lt;label class=&quot;fit1line&quot; style=&quot;display:block; font-size:10.5px; line-height:1.25; white-space:nowrap; overflow:hidden; letter-spacing:-.3px;&quot;&gt;📆 근로 소득발생기간&lt;/label&gt;&lt;select id=&quot;dsrWorkMonths&quot; onchange=&quot;renderDsr()&quot; style=&quot;background:#fdf1a3;&quot;&gt;&lt;option value=&quot;&quot;&gt;1년 이상&lt;/option&gt;&lt;option value=&quot;1&quot;&gt;1개월 → 연환산&lt;/option&gt;&lt;option value=&quot;2&quot;&gt;2개월 → 연환산&lt;/option&gt;&lt;option value=&quot;3&quot;&gt;3개월 → 연환산&lt;/option&gt;&lt;option value=&quot;4&quot;&gt;4개월 → 연환산&lt;/option&gt;&lt;option value=&quot;5&quot;&gt;5개월 → 연환산&lt;/option&gt;&lt;option value=&quot;6&quot;&gt;6개월 → 연환산&lt;/option&gt;&lt;option value=&quot;7&quot;&gt;7개월 → 연환산&lt;/option&gt;&lt;option value=&quot;8&quot;&gt;8개월 → 연환산&lt;/option&gt;&lt;option value=&quot;9&quot;&gt;9개월 → 연환산&lt;/option&gt;&lt;option value=&quot;10&quot;&gt;10개월 → 연환산&lt;/option&gt;&lt;option value=&quot;11&quot;&gt;11개월 → 연환산&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;
         &lt;/div&gt;
-        &lt;div id=&quot;dsrAnnHint&quot; style=&quot;margin:-2px 0 6px; font-size:9.5px; line-height:1.4; letter-spacing:-.3px; color:#555;&quot;&gt;&lt;div style=&quot;white-space:nowrap; overflow:hidden; text-overflow:ellipsis; letter-spacing:-.6px;&quot;&gt;※ 1년 이하 소득: (전년도) 칸에 &lt;b&gt;실제 받은 금액&lt;/b&gt; 입력 후 기간 선택 → &lt;b style=&quot;color:#C62828;&quot;&gt;자동 연환산&lt;/b&gt;&lt;/div&gt;&lt;div&gt;(근로소득만 · 사업소득은 연환산 없이 10% 차감, 상시소득 미차감)&lt;/div&gt;&lt;/div&gt;
+        &lt;div id=&quot;dsrAnnHint&quot; style=&quot;display:none; margin:-2px 0 6px; font-size:9.5px; line-height:1.4; letter-spacing:-.3px; color:#555;&quot;&gt;&lt;div style=&quot;white-space:nowrap; overflow:hidden; text-overflow:ellipsis; letter-spacing:-.6px;&quot;&gt;※ 1년 이하 소득: (전년도) 칸에 &lt;b&gt;실제 받은 금액&lt;/b&gt; 입력 후 기간 선택 → &lt;b style=&quot;color:#C62828;&quot;&gt;자동 연환산&lt;/b&gt;&lt;/div&gt;&lt;div&gt;(근로소득만 · 사업소득은 연환산 없이 10% 차감, 상시소득 미차감)&lt;/div&gt;&lt;/div&gt;
         &lt;div class=&quot;grid2&quot;&gt;
-          &lt;div class=&quot;field&quot;&gt;&lt;label&gt;국민연금 3개월합계 (원)&lt;/label&gt;&lt;input type=&quot;text&quot; inputmode=&quot;numeric&quot; class=&quot;won-input&quot; id=&quot;dsrPension&quot; value=&quot;0&quot;&gt;&lt;/div&gt;
-          &lt;div class=&quot;field&quot;&gt;&lt;label&gt;건강보험 3개월합계 (원)&lt;/label&gt;&lt;input type=&quot;text&quot; inputmode=&quot;numeric&quot; class=&quot;won-input&quot; id=&quot;dsrHealth&quot; value=&quot;0&quot;&gt;&lt;/div&gt;
+          &lt;div class=&quot;field&quot;&gt;&lt;label style=&quot;white-space:nowrap; letter-spacing:-.4px;&quot;&gt;국민연금 3개월합계&lt;/label&gt;&lt;input type=&quot;text&quot; inputmode=&quot;numeric&quot; class=&quot;won-input&quot; id=&quot;dsrPension&quot; value=&quot;0&quot;&gt;&lt;div class=&quot;conv-note&quot; id=&quot;dsrPensionConv&quot;&gt;환산 0원&lt;/div&gt;&lt;/div&gt;
+          &lt;div class=&quot;field&quot;&gt;&lt;label style=&quot;white-space:nowrap; letter-spacing:-.4px;&quot;&gt;건강보험료 3개월합계&lt;/label&gt;&lt;input type=&quot;text&quot; inputmode=&quot;numeric&quot; class=&quot;won-input&quot; id=&quot;dsrHealth&quot; value=&quot;0&quot;&gt;&lt;div class=&quot;conv-note&quot; id=&quot;dsrHealthConv&quot;&gt;환산 0원&lt;/div&gt;&lt;/div&gt;
         &lt;/div&gt;
         &lt;div class=&quot;grid2&quot;&gt;
-          &lt;div class=&quot;field&quot;&gt;&lt;label&gt;신용카드 연간합계 (원)&lt;/label&gt;&lt;input type=&quot;text&quot; inputmode=&quot;numeric&quot; class=&quot;won-input&quot; id=&quot;dsrCard&quot; value=&quot;0&quot;&gt;&lt;/div&gt;
-          &lt;div class=&quot;field&quot;&gt;&lt;label&gt;KCB추정소득 원본값 (원)&lt;/label&gt;&lt;input type=&quot;text&quot; inputmode=&quot;numeric&quot; class=&quot;won-input&quot; id=&quot;dsrKcb&quot; value=&quot;0&quot;&gt;&lt;/div&gt;
+          &lt;div class=&quot;field&quot;&gt;&lt;label style=&quot;white-space:nowrap; letter-spacing:-.4px;&quot;&gt;신용카드 연간합계&lt;/label&gt;&lt;input type=&quot;text&quot; inputmode=&quot;numeric&quot; class=&quot;won-input&quot; id=&quot;dsrCard&quot; value=&quot;0&quot;&gt;&lt;div class=&quot;conv-note&quot; id=&quot;dsrCardConv&quot;&gt;환산 0원&lt;/div&gt;&lt;/div&gt;
+          &lt;div class=&quot;field&quot;&gt;&lt;label style=&quot;white-space:nowrap; letter-spacing:-.6px; font-size:11px;&quot;&gt;적립금(1년간 납부액)&lt;/label&gt;&lt;input type=&quot;text&quot; inputmode=&quot;numeric&quot; class=&quot;won-input&quot; id=&quot;dsrEtcReport&quot; value=&quot;0&quot;&gt;&lt;div class=&quot;conv-note&quot; id=&quot;dsrEtcConv&quot;&gt;환산 0원&lt;/div&gt;&lt;/div&gt;
         &lt;/div&gt;
-        &lt;div class=&quot;ref-note&quot; style=&quot;padding:8px 0 0;&quot;&gt;인정률: 국민연금·건강보험 95%, 신용카드 90%, KCB 80% · 사업/근로소득은 실제 증빙소득으로 한도 없이 인정됩니다.&lt;/div&gt;
+        &lt;div class=&quot;grid2&quot;&gt;
+          &lt;div class=&quot;field&quot;&gt;&lt;label&gt;임대소득 (원/년)&lt;/label&gt;&lt;input type=&quot;text&quot; inputmode=&quot;numeric&quot; class=&quot;won-input&quot; id=&quot;dsrRentIncome&quot; value=&quot;0&quot;&gt;&lt;div class=&quot;conv-spacer&quot;&gt;&lt;/div&gt;&lt;/div&gt;
+          &lt;div class=&quot;field&quot;&gt;&lt;label&gt;금융소득 (원/년)&lt;/label&gt;&lt;input type=&quot;text&quot; inputmode=&quot;numeric&quot; class=&quot;won-input&quot; id=&quot;dsrFinIncome&quot; value=&quot;0&quot;&gt;&lt;div class=&quot;conv-note&quot; id=&quot;dsrFinNote&quot; style=&quot;display:none;&quot;&gt;&lt;/div&gt;&lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;grid2&quot;&gt;
+          &lt;div class=&quot;field&quot;&gt;&lt;label&gt;공적연금소득 (원/년)&lt;/label&gt;&lt;input type=&quot;text&quot; inputmode=&quot;numeric&quot; class=&quot;won-input&quot; id=&quot;dsrPubPension&quot; value=&quot;0&quot;&gt;&lt;/div&gt;
+          &lt;div class=&quot;field&quot;&gt;&lt;label&gt;사적연금소득 (원/년)&lt;/label&gt;&lt;input type=&quot;text&quot; inputmode=&quot;numeric&quot; class=&quot;won-input&quot; id=&quot;dsrPrivPension&quot; value=&quot;0&quot;&gt;&lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div id=&quot;dsrPrivNotice&quot; style=&quot;display:none; font-size:9.5px; font-weight:800; color:#C62828; line-height:1.35; letter-spacing:-.4px; margin:-2px 0 6px; word-break:keep-all;&quot;&gt;⚠ 사적연금은 증빙소득과 합산 불가 (큰 금액 하나만 인정 · 사적연금 인정 시 금융소득 합산 제외)&lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div id=&quot;dsrOffiNotice&quot; style=&quot;display:none; font-size:10px; font-weight:800; color:#C62828; line-height:1.35; letter-spacing:-.3px; margin:4px 0 2px; word-break:keep-all;&quot;&gt;⚠ 주거용오피스텔담보대출은 부부합산불가&lt;/div&gt;
+        &lt;div id=&quot;dsrSpouseBox&quot; style=&quot;display:none; border:2px solid #8E44AD; border-radius:10px; padding:2px 8px 8px; margin:6px 0; background:rgba(142,68,173,.05);&quot;&gt;
+        &lt;div style=&quot;margin:4px 0; padding-top:2px; font-size:12px; font-weight:900; color:#8E44AD; display:flex; justify-content:space-between; align-items:center; gap:6px; white-space:nowrap; overflow:hidden;&quot;&gt;&lt;span&gt;💑 배우자소득&lt;/span&gt;&lt;span style=&quot;font-size:10px; font-weight:600; color:#7A8794; letter-spacing:-.3px; overflow:hidden; text-overflow:ellipsis;&quot;&gt;사업·근로소득으로 입력&lt;/span&gt;&lt;/div&gt;
+        &lt;div class=&quot;grid2 dsr-inc-row&quot; id=&quot;dsrSpBizRow&quot;&gt;
+          &lt;div class=&quot;field dsr-prev2&quot; style=&quot;display:none;&quot;&gt;&lt;label class=&quot;fit1line&quot; style=&quot;display:block; font-size:10.5px; line-height:1.25; white-space:nowrap; overflow:hidden; letter-spacing:-.3px;&quot;&gt;사업소득 (직직전년도)&lt;/label&gt;&lt;input type=&quot;text&quot; inputmode=&quot;numeric&quot; class=&quot;won-input&quot; id=&quot;dsrSpBizPrev2&quot; value=&quot;0&quot;&gt;&lt;/div&gt;
+          &lt;div class=&quot;field&quot;&gt;&lt;label class=&quot;fit1line&quot; style=&quot;display:block; font-size:10.5px; line-height:1.25; white-space:nowrap; overflow:hidden; letter-spacing:-.3px;&quot;&gt;사업소득 (직전년도)&lt;/label&gt;&lt;input type=&quot;text&quot; inputmode=&quot;numeric&quot; class=&quot;won-input&quot; id=&quot;dsrSpBizPrev&quot; value=&quot;0&quot;&gt;&lt;/div&gt;
+          &lt;div class=&quot;field&quot;&gt;&lt;label class=&quot;fit1line&quot; style=&quot;display:block; font-size:10.5px; line-height:1.25; white-space:nowrap; overflow:hidden; letter-spacing:-.3px;&quot;&gt;사업소득 (전년도)&lt;/label&gt;&lt;input type=&quot;text&quot; inputmode=&quot;numeric&quot; class=&quot;won-input&quot; id=&quot;dsrSpBizNow&quot; value=&quot;0&quot;&gt;&lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;grid2 dsr-inc-row&quot; id=&quot;dsrSpWorkRow&quot;&gt;
+          &lt;div class=&quot;field dsr-prev2&quot; style=&quot;display:none;&quot;&gt;&lt;label class=&quot;fit1line&quot; style=&quot;display:block; font-size:10.5px; line-height:1.25; white-space:nowrap; overflow:hidden; letter-spacing:-.3px;&quot;&gt;근로소득 (직직전년도)&lt;/label&gt;&lt;input type=&quot;text&quot; inputmode=&quot;numeric&quot; class=&quot;won-input&quot; id=&quot;dsrSpWorkPrev2&quot; value=&quot;0&quot;&gt;&lt;/div&gt;
+          &lt;div class=&quot;field&quot;&gt;&lt;label class=&quot;fit1line&quot; style=&quot;display:block; font-size:10.5px; line-height:1.25; white-space:nowrap; overflow:hidden; letter-spacing:-.3px;&quot;&gt;근로소득 (직전년도)&lt;/label&gt;&lt;input type=&quot;text&quot; inputmode=&quot;numeric&quot; class=&quot;won-input&quot; id=&quot;dsrSpWorkPrev&quot; value=&quot;0&quot;&gt;&lt;/div&gt;
+          &lt;div class=&quot;field&quot;&gt;&lt;label class=&quot;fit1line&quot; style=&quot;display:block; font-size:10.5px; line-height:1.25; white-space:nowrap; overflow:hidden; letter-spacing:-.3px;&quot;&gt;근로소득 (전년도)&lt;/label&gt;&lt;input type=&quot;text&quot; inputmode=&quot;numeric&quot; class=&quot;won-input&quot; id=&quot;dsrSpWorkNow&quot; value=&quot;0&quot;&gt;&lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;grid2&quot; id=&quot;dsrSpAnnRow&quot;&gt;
+          &lt;div class=&quot;field&quot;&gt;&lt;label class=&quot;fit1line&quot; style=&quot;display:block; font-size:10.5px; line-height:1.25; white-space:nowrap; overflow:hidden; letter-spacing:-.3px;&quot;&gt;📆 사업 소득발생기간&lt;/label&gt;&lt;select id=&quot;dsrSpBizShort&quot; onchange=&quot;renderDsr()&quot; style=&quot;background:#fdf1a3;&quot;&gt;&lt;option value=&quot;&quot;&gt;1년 이상&lt;/option&gt;&lt;option value=&quot;1&quot;&gt;1년 이하 → 10% 차감&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;
+          &lt;div class=&quot;field&quot;&gt;&lt;label class=&quot;fit1line&quot; style=&quot;display:block; font-size:10.5px; line-height:1.25; white-space:nowrap; overflow:hidden; letter-spacing:-.3px;&quot;&gt;📆 근로 소득발생기간&lt;/label&gt;&lt;select id=&quot;dsrSpWorkMonths&quot; onchange=&quot;renderDsr()&quot; style=&quot;background:#fdf1a3;&quot;&gt;&lt;option value=&quot;&quot;&gt;1년 이상&lt;/option&gt;&lt;option value=&quot;1&quot;&gt;1개월 → 연환산&lt;/option&gt;&lt;option value=&quot;2&quot;&gt;2개월 → 연환산&lt;/option&gt;&lt;option value=&quot;3&quot;&gt;3개월 → 연환산&lt;/option&gt;&lt;option value=&quot;4&quot;&gt;4개월 → 연환산&lt;/option&gt;&lt;option value=&quot;5&quot;&gt;5개월 → 연환산&lt;/option&gt;&lt;option value=&quot;6&quot;&gt;6개월 → 연환산&lt;/option&gt;&lt;option value=&quot;7&quot;&gt;7개월 → 연환산&lt;/option&gt;&lt;option value=&quot;8&quot;&gt;8개월 → 연환산&lt;/option&gt;&lt;option value=&quot;9&quot;&gt;9개월 → 연환산&lt;/option&gt;&lt;option value=&quot;10&quot;&gt;10개월 → 연환산&lt;/option&gt;&lt;option value=&quot;11&quot;&gt;11개월 → 연환산&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;grid2&quot;&gt;
+          &lt;div class=&quot;field&quot;&gt;&lt;label style=&quot;white-space:nowrap; letter-spacing:-.4px;&quot;&gt;신용카드 연간합계&lt;/label&gt;&lt;input type=&quot;text&quot; inputmode=&quot;numeric&quot; class=&quot;won-input&quot; id=&quot;dsrSpCard&quot; value=&quot;0&quot;&gt;&lt;div class=&quot;conv-note&quot; id=&quot;dsrSpCardConv&quot;&gt;환산 0원&lt;/div&gt;&lt;/div&gt;
+          &lt;div class=&quot;field&quot;&gt;&lt;label style=&quot;white-space:nowrap; letter-spacing:-.6px; font-size:11px;&quot;&gt;적립금(1년간 납부액)&lt;/label&gt;&lt;input type=&quot;text&quot; inputmode=&quot;numeric&quot; class=&quot;won-input&quot; id=&quot;dsrSpEtcReport&quot; value=&quot;0&quot;&gt;&lt;div class=&quot;conv-note&quot; id=&quot;dsrSpEtcConv&quot;&gt;환산 0원&lt;/div&gt;&lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;grid2&quot;&gt;
+          &lt;div class=&quot;field&quot;&gt;&lt;label&gt;임대소득 (원/년)&lt;/label&gt;&lt;input type=&quot;text&quot; inputmode=&quot;numeric&quot; class=&quot;won-input&quot; id=&quot;dsrSpRent&quot; value=&quot;0&quot;&gt;&lt;div class=&quot;conv-spacer&quot;&gt;&lt;/div&gt;&lt;/div&gt;
+          &lt;div class=&quot;field&quot;&gt;&lt;label&gt;금융소득 (원/년)&lt;/label&gt;&lt;input type=&quot;text&quot; inputmode=&quot;numeric&quot; class=&quot;won-input&quot; id=&quot;dsrSpFin&quot; value=&quot;0&quot;&gt;&lt;div class=&quot;conv-note&quot; id=&quot;dsrSpFinNote&quot; style=&quot;display:none;&quot;&gt;&lt;/div&gt;&lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;grid2&quot;&gt;
+          &lt;div class=&quot;field&quot;&gt;&lt;label&gt;공적연금소득 (원/년)&lt;/label&gt;&lt;input type=&quot;text&quot; inputmode=&quot;numeric&quot; class=&quot;won-input&quot; id=&quot;dsrSpPubPension&quot; value=&quot;0&quot;&gt;&lt;/div&gt;
+          &lt;div class=&quot;field&quot;&gt;&lt;label&gt;사적연금소득 (원/년)&lt;/label&gt;&lt;input type=&quot;text&quot; inputmode=&quot;numeric&quot; class=&quot;won-input&quot; id=&quot;dsrSpPrivPension&quot; value=&quot;0&quot;&gt;&lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div id=&quot;dsrSpPrivNotice&quot; style=&quot;display:none; font-size:9.5px; font-weight:800; color:#C62828; line-height:1.35; letter-spacing:-.4px; margin:-2px 0 2px; word-break:keep-all;&quot;&gt;⚠ 사적연금은 증빙소득과 합산 불가 (큰 금액 하나만 인정 · 사적연금 인정 시 금융소득 합산 제외)&lt;/div&gt;
+        &lt;/div&gt;
+        &lt;details style=&quot;padding:4px 0 0;&quot;&gt;
+          &lt;summary style=&quot;cursor:pointer; font-size:11px; font-weight:800; color:#123b72; padding:4px 0;&quot;&gt;소득합산 안내 펼치기&lt;/summary&gt;
+          &lt;div class=&quot;ref-note&quot; style=&quot;padding:4px 0 0; line-height:1.55;&quot;&gt;
+          &lt;div&gt;• 인정률: 국민연금·건강보험 95%, 신용카드 90%&lt;/div&gt;
+          &lt;div&gt;• 금융소득은 증빙소득과 합산 가능(종합과세 비대상자 전제)&lt;/div&gt;
+          &lt;div&gt;• 공적연금소득은 증빙소득으로 사업·근로소득과 합산&lt;/div&gt;
+          &lt;div&gt;• 사적연금소득은 증빙소득과 합산 불가하여 큰 금액 하나만 인정하고, 사적연금 인정 시 금융소득은 합산에서 자동 제외&lt;/div&gt;
+          &lt;div&gt;• 임대소득+금융소득은 합산 가능(5,000만원 한도)&lt;/div&gt;
+          &lt;div&gt;• 적립식으로 추정은 최근 1년간 납부금액 ÷ 민간저축률 31.3%로 환산&lt;/div&gt;
+          &lt;div&gt;• 증빙소득 칸에는 사적연금소득을 제외하고 입력&lt;/div&gt;
+          &lt;div&gt;• 차주 증빙소득은 배우자 증빙·신고소득과 합산 가능, 차주 신고소득은 배우자 증빙·신고소득과 합산 가능(신고소득 합산 시 연소득금액 한도 5,000만원)&lt;/div&gt;
+          &lt;div&gt;• 차주 인정소득·무소득은 배우자 소득 합산 불가&lt;/div&gt;
+          &lt;div&gt;• 배우자 인정소득은 합산 불가&lt;/div&gt;
+          &lt;div&gt;• 장래인정소득 부부합산을 근로소득에 반영한 경우 배우자 칸과 중복 입력하지 마세요.&lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/details&gt;
       &lt;/div&gt;
     &lt;/div&gt;
 
@@ -10068,19 +10136,56 @@ sup{font-size:6.5px;}
         &lt;span&gt;소득 산정 상세&lt;/span&gt;
         &lt;span class=&quot;ref-toggle&quot; onclick=&quot;toggleRefNote(&#x27;dsrIncomeCalcNote&#x27;)&quot;&gt;(계산방법)&lt;/span&gt;
       &lt;/div&gt;
-      &lt;div class=&quot;inc-scroll&quot;&gt;&lt;div class=&quot;kv-grid&quot;&gt;
-        &lt;div class=&quot;kv-item&quot;&gt;&lt;span class=&quot;kv-label&quot;&gt;사업소득 인정액&lt;/span&gt;&lt;span class=&quot;kv-value num&quot; id=&quot;dsrBizIncome&quot;&gt;-&lt;/span&gt;&lt;/div&gt;
-        &lt;div class=&quot;kv-item&quot;&gt;&lt;span class=&quot;kv-label&quot;&gt;근로소득 인정액&lt;/span&gt;&lt;span class=&quot;kv-value num&quot; id=&quot;dsrWorkIncome&quot;&gt;-&lt;/span&gt;&lt;/div&gt;
-        &lt;div class=&quot;kv-item&quot;&gt;&lt;span class=&quot;kv-label&quot;&gt;국민연금 인정소득&lt;/span&gt;&lt;span class=&quot;kv-value num&quot; id=&quot;dsrPensionIncome&quot;&gt;-&lt;/span&gt;&lt;/div&gt;
-        &lt;div class=&quot;kv-item&quot;&gt;&lt;span class=&quot;kv-label&quot;&gt;건강보험 인정소득&lt;/span&gt;&lt;span class=&quot;kv-value num&quot; id=&quot;dsrHealthIncome&quot;&gt;-&lt;/span&gt;&lt;/div&gt;
-        &lt;div class=&quot;kv-item&quot;&gt;&lt;span class=&quot;kv-label&quot;&gt;신용카드 추정소득&lt;/span&gt;&lt;span class=&quot;kv-value num&quot; id=&quot;dsrCardIncome&quot;&gt;-&lt;/span&gt;&lt;/div&gt;
-        &lt;div class=&quot;kv-item&quot;&gt;&lt;span class=&quot;kv-label&quot;&gt;KCB 추정소득&lt;/span&gt;&lt;span class=&quot;kv-value num&quot; id=&quot;dsrKcbIncome&quot;&gt;-&lt;/span&gt;&lt;/div&gt;
-      &lt;/div&gt;&lt;/div&gt;
-      &lt;table class=&quot;fee inc-fee&quot; style=&quot;margin-top:2px;&quot;&gt;
-        &lt;tr&gt;&lt;th&gt;DTI소득 (사업+근로 2,400만원 이하: 인정·신고소득 중 MAX / 초과: 사업+근로)&lt;/th&gt;&lt;td class=&quot;num&quot; id=&quot;dsrDtiIncome&quot;&gt;-&lt;/td&gt;&lt;/tr&gt;
-        &lt;tr class=&quot;total&quot;&gt;&lt;th&gt;DSR소득 (사업+근로 2,400만원 이하: 인정·신고소득 중 MIN / 초과: 사업+근로)&lt;/th&gt;&lt;td class=&quot;num&quot; id=&quot;dsrDsrIncome&quot;&gt;-&lt;/td&gt;&lt;/tr&gt;
+      &lt;style&gt;
+      .inc-table{width:100%;border-collapse:collapse;font-size:9.5px;table-layout:fixed;letter-spacing:-.4px;}
+      .inc-table th,.inc-table td{padding:4px 3px;border-bottom:1px solid #E5EAF1;text-align:right;white-space:nowrap;overflow:hidden;}
+      .inc-table th:first-child{width:23%;}
+      .inc-table td:last-child{white-space:normal;word-break:keep-all;line-height:1.25;}
+      .inc-table th:first-child{text-align:left;font-weight:600;}
+      .inc-table thead th{background:#F1F5F9;text-align:right;font-weight:800;}
+      .inc-table thead th:first-child{text-align:left;}
+      .inc-table td:last-child{text-align:center;font-weight:700;}
+      .inc-table tr.total th,.inc-table tr.total td{background:#EEF4FB;font-weight:800;}
+      .inc-table tr.inc-proof-row th,.inc-table tr.inc-proof-row td{background:#F2F7FB;border-top:2px solid #8FB3D1;border-bottom:2px solid #8FB3D1;}
+      .inc-table tr.inc-proof-row th:first-child{border-left:2px solid #8FB3D1;}
+      .inc-table tr.inc-proof-row td:last-child{border-right:2px solid #8FB3D1;}
+      .inc-table th:nth-child(4),.inc-table td:nth-child(4){border-left:2px solid #D8C49A;border-right:2px solid #D8C49A;background:#FBF7EE;}
+      .inc-table thead th:nth-child(4){border-top:2px solid #D8C49A;}
+      .inc-table tbody tr:last-child td:nth-child(4){border-bottom:2px solid #D8C49A;}
+      .inc-table tr.inc-report-row th:first-child{border-left:2px solid #E0A458;}
+      .inc-table tr.inc-report-row td:last-child{border-right:2px solid #E0A458;}
+      .inc-table tr.inc-report-first th,.inc-table tr.inc-report-first td{border-top:2px solid #E0A458;}
+      .inc-table tr.inc-report-last th,.inc-table tr.inc-report-last td{border-bottom:2px solid #E0A458;}
+      .inc-table tr.inc-recog-row th:first-child{border-left:2px solid #9B7EB8;}
+      .inc-table tr.inc-recog-row td:last-child{border-right:2px solid #9B7EB8;}
+      .inc-table tr.inc-recog-first th,.inc-table tr.inc-recog-first td{border-top:2px solid #9B7EB8;}
+      .inc-table tr.inc-recog-last th,.inc-table tr.inc-recog-last td{border-bottom:2px solid #9B7EB8;}
+      &lt;/style&gt;
+      &lt;div class=&quot;inc-scroll&quot;&gt;
+      &lt;table class=&quot;inc-table&quot;&gt;
+        &lt;colgroup&gt;&lt;col style=&quot;width:22%&quot;&gt;&lt;col style=&quot;width:22%&quot;&gt;&lt;col style=&quot;width:22%&quot;&gt;&lt;col style=&quot;width:22%&quot;&gt;&lt;col style=&quot;width:12%&quot;&gt;&lt;/colgroup&gt;
+        &lt;thead&gt;&lt;tr&gt;&lt;th&gt;소득명&lt;/th&gt;&lt;th&gt;본인&lt;/th&gt;&lt;th&gt;배우자&lt;/th&gt;&lt;th&gt;DSR소득&lt;/th&gt;&lt;th&gt;합산여부&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+        &lt;tbody&gt;
+          &lt;tr&gt;&lt;th&gt;사업소득&lt;/th&gt;&lt;td class=&quot;num&quot; id=&quot;dsrBizIncome&quot;&gt;-&lt;/td&gt;&lt;td class=&quot;num&quot; id=&quot;dsrSpBizIncome&quot;&gt;-&lt;/td&gt;&lt;td class=&quot;num&quot; id=&quot;dsrBizSum&quot;&gt;-&lt;/td&gt;&lt;td id=&quot;dsrBizYn&quot;&gt;-&lt;/td&gt;&lt;/tr&gt;
+          &lt;tr&gt;&lt;th&gt;근로소득&lt;/th&gt;&lt;td class=&quot;num&quot; id=&quot;dsrWorkIncome&quot;&gt;-&lt;/td&gt;&lt;td class=&quot;num&quot; id=&quot;dsrSpWorkIncome&quot;&gt;-&lt;/td&gt;&lt;td class=&quot;num&quot; id=&quot;dsrWorkSum&quot;&gt;-&lt;/td&gt;&lt;td id=&quot;dsrWorkYn&quot;&gt;-&lt;/td&gt;&lt;/tr&gt;
+          &lt;tr&gt;&lt;th&gt;공적연금&lt;/th&gt;&lt;td class=&quot;num&quot; id=&quot;dsrPubPensionIncome&quot;&gt;-&lt;/td&gt;&lt;td class=&quot;num&quot; id=&quot;dsrSpPubPensionIncome&quot;&gt;-&lt;/td&gt;&lt;td class=&quot;num&quot; id=&quot;dsrPubSum&quot;&gt;-&lt;/td&gt;&lt;td id=&quot;dsrPubYn&quot;&gt;-&lt;/td&gt;&lt;/tr&gt;
+          &lt;tr class=&quot;inc-proof-row&quot;&gt;&lt;th&gt;증빙소득&lt;/th&gt;&lt;td class=&quot;num&quot; id=&quot;dsrSelfProofIncome&quot;&gt;-&lt;/td&gt;&lt;td class=&quot;num&quot; id=&quot;dsrSpProofIncome&quot;&gt;-&lt;/td&gt;&lt;td class=&quot;num&quot; id=&quot;dsrProofSum&quot;&gt;-&lt;/td&gt;&lt;td id=&quot;dsrProofYn&quot;&gt;-&lt;/td&gt;&lt;/tr&gt;
+          &lt;tr&gt;&lt;th&gt;사적연금&lt;/th&gt;&lt;td class=&quot;num&quot; id=&quot;dsrSelfPrivPensionIncome&quot;&gt;-&lt;/td&gt;&lt;td class=&quot;num&quot; id=&quot;dsrSpPrivPensionIncome&quot;&gt;-&lt;/td&gt;&lt;td class=&quot;num&quot; id=&quot;dsrPrivSum&quot;&gt;-&lt;/td&gt;&lt;td id=&quot;dsrPrivYn&quot;&gt;-&lt;/td&gt;&lt;/tr&gt;
+          &lt;tr class=&quot;inc-recog-row inc-recog-first&quot;&gt;&lt;th&gt;국민연금&lt;/th&gt;&lt;td class=&quot;num&quot; id=&quot;dsrPensionIncome&quot;&gt;-&lt;/td&gt;&lt;td class=&quot;num&quot;&gt;-&lt;/td&gt;&lt;td class=&quot;num&quot; id=&quot;dsrPensionSum&quot;&gt;-&lt;/td&gt;&lt;td id=&quot;dsrPensionYn&quot;&gt;-&lt;/td&gt;&lt;/tr&gt;
+          &lt;tr class=&quot;inc-recog-row inc-recog-last&quot;&gt;&lt;th&gt;건강보험&lt;/th&gt;&lt;td class=&quot;num&quot; id=&quot;dsrHealthIncome&quot;&gt;-&lt;/td&gt;&lt;td class=&quot;num&quot;&gt;-&lt;/td&gt;&lt;td class=&quot;num&quot; id=&quot;dsrHealthSum&quot;&gt;-&lt;/td&gt;&lt;td id=&quot;dsrHealthYn&quot;&gt;-&lt;/td&gt;&lt;/tr&gt;
+          &lt;tr class=&quot;inc-report-row inc-report-first&quot;&gt;&lt;th&gt;신용카드&lt;/th&gt;&lt;td class=&quot;num&quot; id=&quot;dsrCardIncome&quot;&gt;-&lt;/td&gt;&lt;td class=&quot;num&quot; id=&quot;dsrSpCardIncome&quot;&gt;-&lt;/td&gt;&lt;td class=&quot;num&quot; id=&quot;dsrCardSum&quot;&gt;-&lt;/td&gt;&lt;td id=&quot;dsrCardYn&quot;&gt;-&lt;/td&gt;&lt;/tr&gt;
+          &lt;tr class=&quot;inc-report-row&quot;&gt;&lt;th&gt;적립식추정&lt;/th&gt;&lt;td class=&quot;num&quot; id=&quot;dsrEtcReportIncome&quot;&gt;-&lt;/td&gt;&lt;td class=&quot;num&quot; id=&quot;dsrSpEtcReportIncome&quot;&gt;-&lt;/td&gt;&lt;td class=&quot;num&quot; id=&quot;dsrEtcSum&quot;&gt;-&lt;/td&gt;&lt;td id=&quot;dsrEtcYn&quot;&gt;-&lt;/td&gt;&lt;/tr&gt;
+          &lt;tr class=&quot;inc-report-row&quot;&gt;&lt;th&gt;임대소득&lt;/th&gt;&lt;td class=&quot;num&quot; id=&quot;dsrSelfRentIncome&quot;&gt;-&lt;/td&gt;&lt;td class=&quot;num&quot; id=&quot;dsrSpRentIncome&quot;&gt;-&lt;/td&gt;&lt;td class=&quot;num&quot; id=&quot;dsrRentSum&quot;&gt;-&lt;/td&gt;&lt;td id=&quot;dsrRentYn&quot;&gt;-&lt;/td&gt;&lt;/tr&gt;
+          &lt;tr class=&quot;inc-report-row inc-report-last&quot;&gt;&lt;th&gt;금융소득&lt;/th&gt;&lt;td class=&quot;num&quot; id=&quot;dsrSelfFinIncome&quot;&gt;-&lt;/td&gt;&lt;td class=&quot;num&quot; id=&quot;dsrSpFinIncome&quot;&gt;-&lt;/td&gt;&lt;td class=&quot;num&quot; id=&quot;dsrFinSum&quot;&gt;-&lt;/td&gt;&lt;td id=&quot;dsrFinYn&quot;&gt;-&lt;/td&gt;&lt;/tr&gt;
+          &lt;tr class=&quot;total&quot;&gt;&lt;th&gt;DTI소득&lt;/th&gt;&lt;td class=&quot;num&quot; id=&quot;dsrSelfDtiIncome&quot;&gt;-&lt;/td&gt;&lt;td class=&quot;num&quot; id=&quot;dsrSpDtiIncome&quot;&gt;-&lt;/td&gt;&lt;td class=&quot;num&quot; id=&quot;dsrDtiIncome&quot;&gt;-&lt;/td&gt;&lt;td&gt;-&lt;/td&gt;&lt;/tr&gt;
+          &lt;tr class=&quot;total&quot;&gt;&lt;th&gt;DSR소득&lt;/th&gt;&lt;td class=&quot;num&quot; id=&quot;dsrSelfDsrIncome&quot;&gt;-&lt;/td&gt;&lt;td class=&quot;num&quot; id=&quot;dsrSpDsrIncome&quot;&gt;-&lt;/td&gt;&lt;td class=&quot;num&quot; id=&quot;dsrDsrIncome&quot;&gt;-&lt;/td&gt;&lt;td&gt;-&lt;/td&gt;&lt;/tr&gt;
+        &lt;/tbody&gt;
       &lt;/table&gt;
-      &lt;div class=&quot;ref-note&quot; id=&quot;dsrIncomeCalcNote&quot; style=&quot;display:none; padding:10px 16px 14px;&quot;&gt;국민연금+건강보험+신용카드+KCB 인정소득 합계가 사업+근로소득 합계보다 작으면 DTI·DSR소득 모두 사업+근로소득 합계를 사용합니다. 그렇지 않고 사업+근로소득 합계가 2,400만원 이하이면: DTI소득 = 실제 입력된 인정·신고소득 중 최댓값(최대 5,000만원) · DSR소득 = 인정·신고소득 2건 이상 제출시 최솟값(최대 7,000만원), 1건 제출시 그 값(최대 5,000만원). 2,400만원을 초과하면 DTI·DSR소득 모두 사업+근로소득 합계를 사용합니다.&lt;/div&gt;
+      &lt;/div&gt;
+      &lt;div id=&quot;dsrIncomeCombineNote&quot; style=&quot;font-size:10px; line-height:1.45; letter-spacing:-.3px; color:#475569; padding:4px 2px 0; word-break:keep-all;&quot;&gt;&lt;/div&gt;
+      &lt;div id=&quot;dsrDsrCapNote&quot; style=&quot;display:none; font-size:10px; font-weight:700; line-height:1.45; letter-spacing:-.3px; color:#8A6D00; padding:2px 2px 0; word-break:keep-all;&quot;&gt;&lt;/div&gt;
+      &lt;div id=&quot;dsrSelfIncNote&quot; style=&quot;display:none; font-size:10px; font-weight:700; line-height:1.45; letter-spacing:-.3px; color:#1D4ED8; padding:2px 2px 0; word-break:keep-all;&quot;&gt;&lt;/div&gt;
+      &lt;div class=&quot;ref-note&quot; id=&quot;dsrIncomeCalcNote&quot; style=&quot;display:none; padding:10px 16px 14px;&quot;&gt;차주 소득은 증빙소득(사업·근로·공적연금소득)을 원칙으로 하고, 증빙소득이 2,400만원 이하이며 인정·신고소득 합계가 증빙소득 이상이면 DTI는 인정·신고소득 중 최댓값(최대 5,000만원), DSR은 2건 이상 제출 시 최솟값(최대 7,000만원)·1건 제출 시 그 값(최대 5,000만원)으로 산정합니다. 부부합산은 소득합산 기준표대로 적용합니다: 차주 증빙소득은 배우자 증빙·신고소득과 합산 가능, 차주 신고소득은 배우자 증빙·신고소득과 합산 가능하되 신고소득 합산 시 연소득금액 산정한도 5,000만원을 적용합니다. 차주 인정소득·무소득은 배우자 소득과 합산할 수 없고, 배우자 인정소득도 합산할 수 없습니다. 배우자 소득은 증빙소득과 신고소득(신용카드·임대·금융소득) 중 유리한 한 가지만 합산합니다. 사적연금소득은 증빙소득과 합산할 수 없어 둘 중 큰 금액 하나만 인정합니다. 사적연금소득이 인정된 경우에는 금융소득도 합산할 수 없어 자동 제외됩니다(종합과세 비대상자 전제). 임대소득+금융소득은 5,000만원 한도로 합산합니다. 최저생계비는 합산할 수 없습니다. 부부합산소득으로 DSR·DTI·신DTI를 계산합니다.&lt;/div&gt;
     &lt;/div&gt;
 
     &lt;div class=&quot;panel panel-self-input&quot;&gt;
@@ -10116,10 +10221,10 @@ sup{font-size:6.5px;}
  &lt;div class=&quot;grid2&quot;&gt;&lt;div class=&quot;field&quot;&gt;&lt;label&gt;KB/감정가 (원)&lt;/label&gt;&lt;input type=&quot;text&quot; inputmode=&quot;numeric&quot; class=&quot;won-input&quot; id=&quot;mcKb&quot; value=&quot;0&quot;&gt;&lt;/div&gt;
   &lt;div class=&quot;field&quot;&gt;&lt;label&gt;소액임대차 금액 (원)&lt;/label&gt;&lt;input type=&quot;text&quot; inputmode=&quot;numeric&quot; class=&quot;won-input&quot; id=&quot;mcMinLease&quot; value=&quot;0&quot;&gt;&lt;/div&gt;&lt;/div&gt;
  &lt;div class=&quot;grid2&quot;&gt;&lt;div class=&quot;field&quot;&gt;&lt;label&gt;투기지역 여부&lt;/label&gt;&lt;select id=&quot;mcReg&quot;&gt;&lt;option value=&quot;N&quot;&gt;비규제지역&lt;/option&gt;&lt;option value=&quot;Y&quot;&gt;투기·규제지역&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;
-  &lt;div class=&quot;field&quot;&gt;&lt;label&gt;생초 여부&lt;/label&gt;&lt;select id=&quot;mcFirst&quot;&gt;&lt;option value=&quot;N&quot;&gt;해당없음&lt;/option&gt;&lt;option value=&quot;Y&quot;&gt;생애최초&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;&lt;/div&gt;
+  &lt;div class=&quot;field&quot;&gt;&lt;label&gt;생초/서민실수요자 여부&lt;/label&gt;&lt;select id=&quot;mcFirst&quot;&gt;&lt;option value=&quot;N&quot;&gt;해당없음&lt;/option&gt;&lt;option value=&quot;Y&quot;&gt;생애최초&lt;/option&gt;&lt;option value=&quot;S&quot;&gt;서민실수요자&lt;/option&gt;&lt;/select&gt;&lt;div id=&quot;mcFirstWarn&quot; style=&quot;display:none;font-size:9px;font-weight:800;color:#C62828;line-height:1.3;margin-top:2px;letter-spacing:-.4px;&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
  &lt;div class=&quot;grid2&quot;&gt;&lt;div class=&quot;field&quot;&gt;&lt;label&gt;담보인정비율 (%)&lt;/label&gt;&lt;input type=&quot;number&quot; step=&quot;0.1&quot; id=&quot;mcLtv&quot; value=&quot;70&quot;&gt;&lt;/div&gt;
   &lt;div class=&quot;field&quot;&gt;&lt;label&gt;MCG 보증료율&lt;/label&gt;&lt;select id=&quot;mcKind&quot;&gt;&lt;option value=&quot;apt&quot;&gt;아파트 (0.15%)&lt;/option&gt;&lt;option value=&quot;house&quot;&gt;주택 (0.2%)&lt;/option&gt;&lt;option value=&quot;none&quot; hidden&gt;MCG불가 (KB 9억 초과·MCI)&lt;/option&gt;&lt;/select&gt;&lt;div id=&quot;mcKindWarn&quot; style=&quot;display:none;font-size:9px;font-weight:800;color:#C62828;line-height:1.3;margin-top:2px;letter-spacing:-.4px;&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
-
+&lt;div id=&quot;mcLtvWarn&quot; style=&quot;display:none;font-size:8px;font-weight:800;color:#C62828;line-height:1.3;margin-top:2px;letter-spacing:-.5px;white-space:nowrap;overflow-x:auto;&quot;&gt;&lt;/div&gt;
 &lt;/div&gt;
         &lt;div class=&quot;grid2&quot;&gt;
           &lt;div class=&quot;field&quot;&gt;&lt;label&gt;상환방법&lt;/label&gt;
@@ -12248,8 +12353,8 @@ function dsrFormulaText(type, repay, amt, orate, oterm, ograce){
 
 function resetIncomeInputs(){
   closeIncomeDocs();
-  [&#x27;dsrBizShort&#x27;,&#x27;dsrWorkMonths&#x27;].forEach(id=&gt;{ const el=document.getElementById(id); if(el) el.value=&#x27;&#x27;; });
-  const ids = [&#x27;dsrBizPrev&#x27;,&#x27;dsrBizNow&#x27;,&#x27;dsrWorkPrev&#x27;,&#x27;dsrWorkNow&#x27;,&#x27;dsrPension&#x27;,&#x27;dsrHealth&#x27;,&#x27;dsrCard&#x27;,&#x27;dsrKcb&#x27;];
+  [&#x27;dsrBizShort&#x27;,&#x27;dsrWorkMonths&#x27;,&#x27;dsrSpBizShort&#x27;,&#x27;dsrSpWorkMonths&#x27;].forEach(id=&gt;{ const el=document.getElementById(id); if(el) el.value=&#x27;&#x27;; });
+  const ids = [&#x27;dsrBizPrev2&#x27;,&#x27;dsrBizPrev&#x27;,&#x27;dsrBizNow&#x27;,&#x27;dsrWorkPrev2&#x27;,&#x27;dsrWorkPrev&#x27;,&#x27;dsrWorkNow&#x27;,&#x27;dsrPension&#x27;,&#x27;dsrHealth&#x27;,&#x27;dsrCard&#x27;,&#x27;dsrEtcReport&#x27;,&#x27;dsrRentIncome&#x27;,&#x27;dsrFinIncome&#x27;,&#x27;dsrPrivPension&#x27;,&#x27;dsrPubPension&#x27;,&#x27;dsrSpBizPrev2&#x27;,&#x27;dsrSpBizPrev&#x27;,&#x27;dsrSpBizNow&#x27;,&#x27;dsrSpWorkPrev2&#x27;,&#x27;dsrSpWorkPrev&#x27;,&#x27;dsrSpWorkNow&#x27;,&#x27;dsrSpRent&#x27;,&#x27;dsrSpFin&#x27;,&#x27;dsrSpPrivPension&#x27;,&#x27;dsrSpCard&#x27;,&#x27;dsrSpPubPension&#x27;,&#x27;dsrSpEtcReport&#x27;];
   ids.forEach(id=&gt;{
     const el = document.getElementById(id);
     if(el){
@@ -12471,7 +12576,7 @@ function renderDsr(){
       const x = w(bM,bizRaw,bizNow,&#x27;사업소득&#x27;)+w(wM,workRaw,workNow,&#x27;근로소득&#x27;);
       h.innerHTML = &#x27;&lt;div style=&quot;white-space:nowrap; overflow:hidden; text-overflow:ellipsis; letter-spacing:-.6px;&quot;&gt;※ 1년 이하 소득: (전년도) 칸에 &lt;b&gt;실제 받은 금액&lt;/b&gt; 입력 후 기간 선택 → &lt;b style=&quot;color:#C62828;&quot;&gt;자동 연환산&lt;/b&gt;&lt;/div&gt;&lt;div&gt;(근로소득만 · 사업소득은 연환산 없이 10% 차감, 상시소득 미차감)&lt;/div&gt;&#x27;+x; } }
   const pension3m = num(&#x27;dsrPension&#x27;), health3m = num(&#x27;dsrHealth&#x27;);
-  const card = num(&#x27;dsrCard&#x27;), kcbRaw = num(&#x27;dsrKcb&#x27;);
+  const card = num(&#x27;dsrCard&#x27;);
 
   /* 26.8.13 부동산대책 「DSR 소득산정 기준 합리화」(&#x27;27.1월 시행 · 세부 일자는 행내 안내 후 DSR27_DATE 수정)
      ① 모든 소득 원칙적으로 최근 1개년 ② 소득상승률 20% 초과 → 최근 2개년 평균
@@ -12550,40 +12655,357 @@ function renderDsr(){
   const pensionIncome = pension3m&gt;0? recognizedIncome(pension3m, 0.095) : 0;
   const healthIncome = health3m&gt;0? recognizedIncome(health3m, 0.03595) : 0;
   const cardIncome = card&gt;0? trunc(card/0.409*0.9) : 0;
-  const kcbIncome = kcbRaw&gt;0? trunc(kcbRaw*0.8) : 0;
+  /* 26.12.12: 본인·배우자 각각 증빙/건강보험료/국민연금/신고/기타소득 입력 → 각각 산정 후 부부합산 */
+  const selfRentIncome = num(&#x27;dsrRentIncome&#x27;), selfFinIncome = num(&#x27;dsrFinIncome&#x27;), selfPrivPension = num(&#x27;dsrPrivPension&#x27;);
+  const isOffiProd = !!(g(&#x27;dsrAptProd&#x27;) &amp;&amp; g(&#x27;dsrAptProd&#x27;).value===&#x27;offi&#x27;);
+  const spouseCombine = !!(g(&#x27;dsrSpouseCombine&#x27;) &amp;&amp; g(&#x27;dsrSpouseCombine&#x27;).checked) &amp;&amp; !isOffiProd;
+  if(typeof syncSpouseBox===&#x27;function&#x27;) syncSpouseBox();
+  const spWM = +((g(&#x27;dsrSpWorkMonths&#x27;)||{}).value||0);
+  const spBShort = !!((g(&#x27;dsrSpBizShort&#x27;)||{}).value);
+  const spWorkRaw = num(&#x27;dsrSpWorkNow&#x27;), spBizRaw = num(&#x27;dsrSpBizNow&#x27;);
+  const spWorkNow = spWM? Math.trunc(spWorkRaw*12/spWM) : spWorkRaw;
+  const spBizPrev = spBShort? 0 : num(&#x27;dsrSpBizPrev&#x27;), spWorkPrev = spWM? 0 : num(&#x27;dsrSpWorkPrev&#x27;);
+  const spBizPrev2 = spBShort? 0 : num(&#x27;dsrSpBizPrev2&#x27;), spWorkPrev2 = spWM? 0 : num(&#x27;dsrSpWorkPrev2&#x27;);
+  let spBizIncome, spWorkIncome;
+  if(use27){
+    spBizIncome = r27Income(spBizRaw, spBizPrev, spBizPrev2, isRegular).v;
+    spWorkIncome = r27Income(spWorkNow, spWorkPrev, spWorkPrev2, 2).v;
+  }else{
+    if(isRegular) spBizIncome = spBizRaw;
+    else if(!(spBizPrev&gt;0) &amp;&amp; spBizRaw&gt;0) spBizIncome = trunc(spBizRaw*0.9);
+    else spBizIncome = (spBizPrev+spBizRaw)/2;
+    spWorkIncome = spWorkNow;
+  }
+  const spPubRaw = num(&#x27;dsrSpPubPension&#x27;);
+  const spProofIncome = spouseCombine? (spBizIncome+spWorkIncome+spPubRaw) : 0;
+  const spCardRaw = num(&#x27;dsrSpCard&#x27;);
+  const spCardIncome = spouseCombine &amp;&amp; spCardRaw&gt;0? trunc(spCardRaw/0.409*0.9) : 0;
+  const spEtcRaw = num(&#x27;dsrSpEtcReport&#x27;);
+  const spEtcReport = spouseCombine &amp;&amp; spEtcRaw&gt;0? trunc(spEtcRaw/0.313) : 0;
+  const selfEtcRaw = num(&#x27;dsrEtcReport&#x27;);
+  const selfEtcReport = selfEtcRaw&gt;0? trunc(selfEtcRaw/0.313) : 0; /* 적립식으로 추정: 최근 1년간 납부금액 ÷ 민간저축률 31.3% */
+  const spRentIncome = spouseCombine? num(&#x27;dsrSpRent&#x27;) : 0, spFinIncome = spouseCombine? num(&#x27;dsrSpFin&#x27;) : 0, spPrivPension = spouseCombine? num(&#x27;dsrSpPrivPension&#x27;) : 0;
 
   g(&#x27;dsrBizIncome&#x27;).textContent = won(bizIncome);
   g(&#x27;dsrWorkIncome&#x27;).textContent = won(workIncome);
   g(&#x27;dsrPensionIncome&#x27;).textContent = won(pensionIncome);
   g(&#x27;dsrHealthIncome&#x27;).textContent = won(healthIncome);
   g(&#x27;dsrCardIncome&#x27;).textContent = won(cardIncome);
-  g(&#x27;dsrKcbIncome&#x27;).textContent = won(kcbIncome);
+  g(&#x27;dsrPensionConv&#x27;).textContent = &#x27;환산 &#x27;+won(pensionIncome);
+  g(&#x27;dsrPensionConv&#x27;).style.visibility = pension3m&gt;=1? &#x27;visible&#x27; : &#x27;hidden&#x27;;
+  g(&#x27;dsrHealthConv&#x27;).textContent = &#x27;환산 &#x27;+won(healthIncome);
+  g(&#x27;dsrHealthConv&#x27;).style.visibility = health3m&gt;=1? &#x27;visible&#x27; : &#x27;hidden&#x27;;
+  g(&#x27;dsrCardConv&#x27;).textContent = &#x27;환산 &#x27;+won(cardIncome);
+  g(&#x27;dsrCardConv&#x27;).style.visibility = card&gt;=1? &#x27;visible&#x27; : &#x27;hidden&#x27;;
+  g(&#x27;dsrSelfRentIncome&#x27;).textContent = won(selfRentIncome);
+  g(&#x27;dsrSelfFinIncome&#x27;).textContent = won(selfFinIncome);
+  g(&#x27;dsrSelfPrivPensionIncome&#x27;).textContent = won(selfPrivPension);
+  g(&#x27;dsrSpProofIncome&#x27;).textContent = won(spProofIncome);
+  g(&#x27;dsrEtcConv&#x27;).textContent = &#x27;환산 &#x27;+won(selfEtcReport);
+  g(&#x27;dsrEtcConv&#x27;).style.visibility = selfEtcRaw&gt;=1? &#x27;visible&#x27; : &#x27;hidden&#x27;;
+  g(&#x27;dsrSpEtcConv&#x27;).textContent = &#x27;환산 &#x27;+won(spEtcRaw&gt;0? trunc(spEtcRaw/0.313) : 0);
+  g(&#x27;dsrSpEtcConv&#x27;).style.visibility = spEtcRaw&gt;=1? &#x27;visible&#x27; : &#x27;hidden&#x27;;
+  g(&#x27;dsrSpCardConv&#x27;).textContent = &#x27;환산 &#x27;+won(spCardRaw&gt;0? trunc(spCardRaw/0.409*0.9) : 0);
+  g(&#x27;dsrSpCardConv&#x27;).style.visibility = spCardRaw&gt;=1? &#x27;visible&#x27; : &#x27;hidden&#x27;;
+  g(&#x27;dsrSpRentIncome&#x27;).textContent = won(spRentIncome);
+  g(&#x27;dsrSpFinIncome&#x27;).textContent = won(spFinIncome);
+  g(&#x27;dsrSpPrivPensionIncome&#x27;).textContent = won(spPrivPension);
 
-  const combinedIncome = bizIncome+workIncome;
-  const proofRaw = [pension3m, health3m, card, kcbRaw];
-  const proofIncomes = [pensionIncome, healthIncome, cardIncome, kcbIncome];
-  const submittedProofs = proofIncomes.filter((v,i)=&gt;proofRaw[i]&gt;0);
-  const sumProofAll = pensionIncome+healthIncome+cardIncome+kcbIncome;
-  let dtiIncome, dsrIncome;
-  if(sumProofAll &lt; combinedIncome){
-    dtiIncome = combinedIncome;
-    dsrIncome = combinedIncome;
-  } else if(combinedIncome&lt;=24000000){
-    dtiIncome = submittedProofs.length? Math.min(Math.max(...submittedProofs), 50000000) : 0;
-    if(submittedProofs.length&gt;=2){
-      dsrIncome = Math.min(Math.min(...submittedProofs), 70000000);
-    } else if(submittedProofs.length===1){
-      dsrIncome = Math.min(submittedProofs[0], 50000000);
-    } else {
-      dsrIncome = 0;
+  /* 차주 소득유형 산정: 증빙소득 원칙(금융소득은 증빙과 합산 가능), 2,400만원 이하+인정·신고 제출 시 DSR MIN(1가지 50·2가지 이상 70백만원) 단, 작은 소득 제외하고 큰 소득 1가지(최대 50백만원)가 크면 큰 소득 / DTI 큰 소득 1가지 최대 50백만원 / 증빙이 크면 증빙 */
+  function calcSelfIncome(proofIncome, finIncome, candidates, spProof){
+    const proofFin = proofIncome+finIncome;
+    const proofType = finIncome&gt;0? (proofIncome&gt;0? &#x27;증빙+금융소득&#x27; : &#x27;금융소득&#x27;) : (proofIncome&gt;0? &#x27;증빙소득&#x27; : &#x27;무소득&#x27;);
+    const submitted = candidates.filter(c=&gt;c.raw&gt;0);
+    const sumCandidates = submitted.reduce((a,c)=&gt;a+c.value,0);
+    const over24 = submitted.length&gt;0 &amp;&amp; (proofIncome+(spProof||0))&gt;24000000; /* 26.12.12: 본인+배우자 증빙소득 24백만원 초과 시 인정·신고소득 사용 불가 */
+    if(!submitted.length || sumCandidates &lt; proofIncome || over24){
+      const bestC = submitted.length? Math.min(submitted.reduce((a,c)=&gt;Math.max(a,c.value),0),70000000) : 0;
+      return {dti:proofFin, dsr:proofFin, dtiType:proofType, dsrType:proofType, dtiReport:finIncome&gt;0, dsrReport:finIncome&gt;0, dtiSrc:&#x27;proof&#x27;, dsrSrc:&#x27;proof&#x27;,
+        proofOverCand: submitted.length&gt;0 &amp;&amp; proofIncome&gt;0 &amp;&amp; proofFin&gt;=bestC, over24};
     }
-  } else {
-    dtiIncome = combinedIncome;
-    dsrIncome = combinedIncome;
+    /* 26.12.12: 여신업무지침(19.6.17) 「DSR소득 산정방식 조정에 따른 소득인정 금액 예시」 기준
+       인정·신고소득은 제출한 소득 중 가장 적은 금액(MIN) — DSR: 1가지 최대 50백만원 · 2가지 이상 최대 70백만원 / DTI: 소득가지수 상관없이 최대 50백만원
+       (증빙소득이 더 크면 증빙소득 적용) */
+    /* 26.12.12 추가: 2가지 이상 제출 시 가장 적은 금액이 적용되므로, 작은 소득을 제외하고 큰 소득 1가지만 제출(최대 50백만원)하는 편이 크면 큰 금액 적용 */
+    const minC = submitted.reduce((a,c)=&gt;c.value&lt;a.value? c : a);
+    const maxC = submitted.reduce((a,c)=&gt;c.value&gt;a.value? c : a);
+    /* 제출 조합 비교: 전부 제출(최솟값·최대 70백만원) / 큰 소득 2가지만(둘 중 작은 값·최대 70백만원) / 큰 소득 1가지만(최대 50백만원) 중 큰 금액 */
+    const sorted = submitted.slice().sort((a,b)=&gt;b.value-a.value);
+    const opts = [{keep:sorted, v: sorted.length&gt;=2? Math.min(minC.value,70000000) : Math.min(minC.value,50000000)}];
+    if(sorted.length&gt;=3) opts.push({keep:sorted.slice(0,2), v:Math.min(sorted[1].value,70000000)});
+    if(sorted.length&gt;=2) opts.push({keep:sorted.slice(0,1), v:Math.min(sorted[0].value,50000000)});
+    const bestOpt = opts.reduce((a,o)=&gt;o.v&gt;a.v? o : a);
+    const pickOne = bestOpt.keep.length&lt;sorted.length;
+    const dsrC = bestOpt.keep[bestOpt.keep.length-1];
+    const candDsr = bestOpt.v;
+    const candDti = Math.min(maxC.value, 50000000); /* 큰 소득 1가지만 제출 기준(DTI 최대 50백만원) */
+    const useProofFinDti = proofFin&gt;=candDti, useProofFinDsr = proofFin&gt;=candDsr;
+    return {
+      dti: useProofFinDti? proofFin : candDti,
+      dtiType: useProofFinDti? proofType : maxC.type,
+      dtiReport: useProofFinDti? finIncome&gt;0 : maxC.type===&#x27;신고소득&#x27;,
+      dsr: useProofFinDsr? proofFin : candDsr,
+      dsrType: useProofFinDsr? proofType : dsrC.type,
+      dsrReport: useProofFinDsr? finIncome&gt;0 : dsrC.type===&#x27;신고소득&#x27;,
+      dtiSrc: useProofFinDti? &#x27;proof&#x27; : maxC.src,
+      dsrSrc: useProofFinDsr? &#x27;proof&#x27; : dsrC.src,
+      excludedSrc: (!useProofFinDsr &amp;&amp; pickOne)? submitted.filter(c=&gt;!bestOpt.keep.includes(c)).map(c=&gt;c.src) : [],
+      keptSrc: (!useProofFinDsr &amp;&amp; pickOne)? bestOpt.keep.map(c=&gt;c.src) : [],
+      proofOverCand: useProofFinDsr &amp;&amp; proofIncome&gt;0 &amp;&amp; proofFin&gt;=Math.min(maxC.value,70000000)
+    };
   }
+  const selfPubPension = num(&#x27;dsrPubPension&#x27;);
+  const baseProofIncome = bizIncome+workIncome+selfPubPension; /* 공적연금은 증빙소득으로 합산 */
+  const selfPrivChosen = selfPrivPension&gt;baseProofIncome; /* 사적연금은 증빙소득과 합산 불가, 큰 금액 하나만 인정 */
+  const selfProofIncome = selfPrivChosen? selfPrivPension : baseProofIncome;
+  const selfFinForProof = selfPrivChosen? 0 : selfFinIncome; /* 사적연금 인정 시 금융소득 합산 불가 */
+  const annHint = g(&#x27;dsrAnnHint&#x27;);
+  if(annHint) annHint.style.display = (g(&#x27;dsrBizShort&#x27;).value || g(&#x27;dsrWorkMonths&#x27;).value || g(&#x27;dsrSpBizShort&#x27;).value || g(&#x27;dsrSpWorkMonths&#x27;).value)? &#x27;&#x27; : &#x27;none&#x27;;
+  const privNotice = g(&#x27;dsrPrivNotice&#x27;);
+  if(privNotice) privNotice.style.display = selfPrivPension&gt;=1? &#x27;&#x27; : &#x27;none&#x27;;
+  const spPrivNotice = g(&#x27;dsrSpPrivNotice&#x27;);
+  if(spPrivNotice) spPrivNotice.style.display = spPrivPension&gt;=1? &#x27;&#x27; : &#x27;none&#x27;;
+  const finNote = g(&#x27;dsrFinNote&#x27;);
+  if(finNote){
+    if(selfProofIncome&gt;=1 &amp;&amp; selfFinIncome&gt;=1){
+      finNote.style.display=&#x27;&#x27;;
+      finNote.style.color = selfPrivChosen? &#x27;#C62828&#x27; : &#x27;&#x27;;
+      finNote.textContent = selfPrivChosen? &#x27;※ 사적연금으로 합산 제외&#x27; : &#x27;※ 증빙소득과 합산됩니다&#x27;;
+    }else{
+      finNote.style.display=&#x27;none&#x27;;
+      finNote.textContent=&#x27;&#x27;;
+    }
+  }
+  const spFinNote = g(&#x27;dsrSpFinNote&#x27;);
+  if(spFinNote){
+    if(Math.max(spProofIncome,spPrivPension)&gt;=1 &amp;&amp; spFinIncome&gt;=1){
+      spFinNote.style.display=&#x27;&#x27;;
+      spFinNote.style.color = spPrivPension&gt;spProofIncome? &#x27;#C62828&#x27; : &#x27;&#x27;;
+      spFinNote.textContent = spPrivPension&gt;spProofIncome? &#x27;※ 사적연금으로 합산 제외&#x27; : &#x27;※ 증빙소득과 합산됩니다&#x27;;
+    }else{
+      spFinNote.style.display=&#x27;none&#x27;;
+      spFinNote.textContent=&#x27;&#x27;;
+    }
+  }
+  const selfRentFinIncome = selfRentIncome&gt;0? Math.min(selfRentIncome+selfFinIncome, 50000000)
+    : (selfProofIncome===0 &amp;&amp; selfFinIncome&gt;0? Math.min(selfFinIncome, 50000000) : 0);
+  const selfIncomeCalc = calcSelfIncome(
+    selfProofIncome,
+    selfFinForProof,
+    [
+      {type:&#x27;인정소득&#x27;, src:&#x27;pension&#x27;, raw:pension3m, value:pensionIncome},
+      {type:&#x27;인정소득&#x27;, src:&#x27;health&#x27;, raw:health3m, value:healthIncome},
+      {type:&#x27;신고소득&#x27;, src:&#x27;card&#x27;, raw:card, value:cardIncome},
+      {type:&#x27;신고소득&#x27;, src:&#x27;etc&#x27;, raw:selfEtcRaw, value:selfEtcReport},
+      {type:&#x27;신고소득&#x27;, src:&#x27;rentFin&#x27;, raw:selfRentIncome&gt;0? selfRentIncome : (selfProofIncome===0? selfFinIncome : 0), value:selfRentFinIncome}
+    ],
+    spProofIncome
+  );
+  if(selfPrivChosen){
+    if(selfIncomeCalc.dtiType===&#x27;증빙소득&#x27;) selfIncomeCalc.dtiType=&#x27;사적연금소득&#x27;;
+    if(selfIncomeCalc.dsrType===&#x27;증빙소득&#x27;) selfIncomeCalc.dsrType=&#x27;사적연금소득&#x27;;
+  }
+  /* 26.12.12: 이미지 소득합산 기준표대로 부부합산
+     차주 증빙→배우자 증빙·신고 가능 / 차주 신고→배우자 증빙·신고 가능(신고 합산 한도 5,000만원)
+     차주 인정·무소득→배우자 합산 불가 / 배우자 인정→합산 불가 / 배우자 증빙+신고 동시합산 불가(택1) */
+  function combineSpouseIncome(selfValue, selfType, selfReport){
+    if(selfType===&#x27;인정소득&#x27; || selfType===&#x27;무소득&#x27;){
+      return {total:selfValue, spouseAdd:0, spouseType:&#x27;합산불가&#x27;, capped:false, spouseSrc:&#x27;blocked&#x27;};
+    }
+    const options = [{spouseType:&#x27;미합산&#x27;, spouseSrc:&#x27;none&#x27;, value:0, hasReport:false}];
+    const spPrivChosen = spPrivPension&gt;spProofIncome; /* 배우자 사적연금도 증빙소득과 합산 불가, 큰 금액 하나만 인정 */
+    const spProofTotal = spPrivChosen? spPrivPension : spProofIncome;
+    const spFinForProof = spPrivChosen? 0 : spFinIncome; /* 배우자 사적연금 인정 시 금융소득 합산 불가 */
+    const spProofFin = spProofTotal+spFinForProof;
+    if(spProofFin&gt;0){
+      options.push({
+        spouseType: spProofTotal&gt;0? (spFinForProof&gt;0? &#x27;증빙+금융소득&#x27; : (spPrivChosen? &#x27;사적연금소득&#x27; : &#x27;증빙소득&#x27;)) : &#x27;금융소득&#x27;,
+        spouseSrc: spProofTotal&gt;0? (spFinForProof&gt;0? &#x27;proofFin&#x27; : (spPrivChosen? &#x27;priv&#x27; : &#x27;proof&#x27;)) : &#x27;fin&#x27;,
+        value: spProofFin,
+        hasReport: spFinForProof&gt;0
+      });
+    }
+    if(spRentIncome&gt;0){
+      options.push({spouseType:&#x27;임대+금융소득&#x27;, spouseSrc:&#x27;rentFin&#x27;, value:Math.min(spRentIncome+spFinIncome, 50000000), hasReport:true});
+    }
+    if(spCardIncome&gt;0){
+      options.push({spouseType:&#x27;신고소득&#x27;, spouseSrc:&#x27;card&#x27;, value:spCardIncome, hasReport:true});
+    }
+    if(spEtcReport&gt;0){
+      options.push({spouseType:&#x27;신고소득&#x27;, spouseSrc:&#x27;etc&#x27;, value:spEtcReport, hasReport:true});
+    }
+    options.forEach(o=&gt;{
+      const rawTotal = selfValue+o.value;
+      o.total = (selfReport || o.hasReport)? Math.min(rawTotal, 50000000) : rawTotal;
+      if(o.spouseType===&#x27;미합산&#x27;) o.total = selfValue;
+      o.capped = o.total&lt;rawTotal;
+    });
+    const rank = t=&gt; t===&#x27;증빙소득&#x27;? 0 : t===&#x27;증빙+금융소득&#x27;? 1 : t===&#x27;임대+금융소득&#x27;? 2 : t===&#x27;금융소득&#x27;? 3 : t===&#x27;신고소득&#x27;? 4 : 5;
+    options.sort((a,b)=&gt; (b.total-a.total) || (rank(a.spouseType)-rank(b.spouseType)));
+    const best = options[0];
+    return {total:best.total, spouseAdd:best.total-selfValue, spouseType:best.spouseType, capped:best.capped, spouseSrc:best.spouseSrc};
+  }
+  const dtiCombine = combineSpouseIncome(selfIncomeCalc.dti, selfIncomeCalc.dtiType, selfIncomeCalc.dtiReport);
+  const dsrCombine = combineSpouseIncome(selfIncomeCalc.dsr, selfIncomeCalc.dsrType, selfIncomeCalc.dsrReport);
+  const dtiIncome = dtiCombine.total;
+  const dsrIncome = dsrCombine.total;
 
+  g(&#x27;dsrSelfDtiIncome&#x27;).textContent = won(selfIncomeCalc.dti);
+  g(&#x27;dsrSelfDsrIncome&#x27;).textContent = won(selfIncomeCalc.dsr);
+  g(&#x27;dsrSpDtiIncome&#x27;).textContent = won(dtiCombine.spouseAdd);
+  g(&#x27;dsrSpDsrIncome&#x27;).textContent = won(dsrCombine.spouseAdd);
   g(&#x27;dsrDtiIncome&#x27;).textContent = won(dtiIncome);
   g(&#x27;dsrDsrIncome&#x27;).textContent = won(dsrIncome);
+  { const basis = (label, selfType, comb)=&gt; label+&#x27;: 차주 &#x27;+selfType+(comb.spouseType===&#x27;합산불가&#x27;? &#x27; → 배우자 소득 합산 불가&#x27; : comb.spouseType===&#x27;미합산&#x27;? &#x27; → 배우자 미합산&#x27; : &#x27; + 배우자 &#x27;+comb.spouseType)+(comb.capped? &#x27; (신고소득 합산 한도 5,000만원 적용)&#x27; : &#x27;&#x27;);
+    const extra = ((selfPrivChosen &amp;&amp; selfFinIncome&gt;0)? &#x27; · 본인 사적연금 인정으로 금융소득 합산 제외&#x27; : &#x27;&#x27;)
+      + ((spPrivPension&gt;spProofIncome &amp;&amp; spFinIncome&gt;0)? &#x27; · 배우자 사적연금 인정으로 금융소득 합산 제외&#x27; : &#x27;&#x27;);
+    const combineNote = g(&#x27;dsrIncomeCombineNote&#x27;);
+    combineNote.style.display = (dtiIncome&gt;0 || dsrIncome&gt;0)? &#x27;&#x27; : &#x27;none&#x27;;
+    combineNote.textContent = &#x27;합산 기준 — &#x27;+basis(&#x27;DTI&#x27;, selfIncomeCalc.dtiType, dtiCombine)+&#x27; / &#x27;+basis(&#x27;DSR&#x27;, selfIncomeCalc.dsrType, dsrCombine)+extra; }
+  { /* 소득 산정 상세 표: 합산금액·합산여부 */
+    const spProofRaw=spBizIncome+spWorkIncome+spPubRaw, spPrivRaw=num(&#x27;dsrSpPrivPension&#x27;);
+    const spRentRaw=num(&#x27;dsrSpRent&#x27;), spFinRaw=num(&#x27;dsrSpFin&#x27;);
+    g(&#x27;dsrSelfProofIncome&#x27;).textContent=won(baseProofIncome);
+    g(&#x27;dsrSpProofIncome&#x27;).textContent=won(spProofRaw);
+    g(&#x27;dsrSpBizIncome&#x27;).textContent=won(spBizIncome);
+    const spCardRawConv = spCardRaw&gt;0? trunc(spCardRaw/0.409*0.9) : 0;
+    g(&#x27;dsrSpCardIncome&#x27;).textContent=won(spCardRawConv);
+    g(&#x27;dsrEtcReportIncome&#x27;).textContent=won(selfEtcReport);
+    const spEtcConv = spEtcRaw&gt;0? trunc(spEtcRaw/0.313) : 0;
+    g(&#x27;dsrSpEtcReportIncome&#x27;).textContent=won(spEtcConv);
+    g(&#x27;dsrSpWorkIncome&#x27;).textContent=won(spWorkIncome);
+    g(&#x27;dsrSpPrivPensionIncome&#x27;).textContent=won(spPrivRaw);
+    g(&#x27;dsrPubPensionIncome&#x27;).textContent=won(selfPubPension);
+    g(&#x27;dsrSpPubPensionIncome&#x27;).textContent=won(spPubRaw);
+    g(&#x27;dsrSpRentIncome&#x27;).textContent=won(spRentRaw);
+    g(&#x27;dsrSpFinIncome&#x27;).textContent=won(spFinRaw);
+    const rowYn=(selfInc,spInc,selfAmt,spAmt)=&gt;{
+      const inc=(selfInc&amp;&amp;selfAmt&gt;0)||(spInc&amp;&amp;spAmt&gt;0);
+      const exc=(!selfInc&amp;&amp;selfAmt&gt;0)||(!spInc&amp;&amp;spAmt&gt;0);
+      return inc? (exc?&#x27;일부&#x27;:&#x27;○&#x27;) : &#x27;×&#x27;;
+    };
+    const ynFor=(basis)=&gt;{
+      const selfSrc=basis===&#x27;DTI&#x27;?selfIncomeCalc.dtiSrc:selfIncomeCalc.dsrSrc;
+      const spSrc=(basis===&#x27;DTI&#x27;?dtiCombine:dsrCombine).spouseSrc;
+      return {
+        biz: rowYn(selfSrc===&#x27;proof&#x27;&amp;&amp;!selfPrivChosen,(spSrc===&#x27;proof&#x27;||spSrc===&#x27;proofFin&#x27;),bizIncome,spBizIncome),
+        work: rowYn(selfSrc===&#x27;proof&#x27;&amp;&amp;!selfPrivChosen,(spSrc===&#x27;proof&#x27;||spSrc===&#x27;proofFin&#x27;),workIncome,spWorkIncome),
+        proof: rowYn(selfSrc===&#x27;proof&#x27;&amp;&amp;!selfPrivChosen,(spSrc===&#x27;proof&#x27;||spSrc===&#x27;proofFin&#x27;),baseProofIncome,spProofRaw),
+        pub: rowYn(selfSrc===&#x27;proof&#x27;&amp;&amp;!selfPrivChosen,(spSrc===&#x27;proof&#x27;||spSrc===&#x27;proofFin&#x27;),selfPubPension,spPubRaw),
+        priv: rowYn(selfSrc===&#x27;proof&#x27;&amp;&amp;selfPrivChosen,spSrc===&#x27;priv&#x27;,selfPrivPension,spPrivRaw),
+        pension: rowYn(selfSrc===&#x27;pension&#x27;,false,pensionIncome,0),
+        health: rowYn(selfSrc===&#x27;health&#x27;,false,healthIncome,0),
+        card: rowYn(selfSrc===&#x27;card&#x27;,spSrc===&#x27;card&#x27;,cardIncome,spCardRawConv),
+        etc: rowYn(selfSrc===&#x27;etc&#x27;,spSrc===&#x27;etc&#x27;,selfEtcReport,spEtcConv),
+        rent: rowYn(selfSrc===&#x27;rentFin&#x27;,spSrc===&#x27;rentFin&#x27;,selfRentIncome,spRentRaw),
+        fin: rowYn((selfSrc===&#x27;proof&#x27;&amp;&amp;selfFinForProof&gt;0)||(selfSrc===&#x27;rentFin&#x27;&amp;&amp;selfFinIncome&gt;0),(spSrc===&#x27;proofFin&#x27;||spSrc===&#x27;fin&#x27;||spSrc===&#x27;rentFin&#x27;),selfFinIncome,spFinRaw)
+      };
+    };
+    const dtiYn=ynFor(&#x27;DTI&#x27;), dsrYn=ynFor(&#x27;DSR&#x27;);
+    /* 합산금액: 본인+배우자 단순 합계가 아니라 DSR소득으로 실제 인정받는 금액 */
+    const dsrSelfSrc=selfIncomeCalc.dsrSrc, dsrSpSrc=dsrCombine.spouseSrc;
+    const selfRec={Biz:0,Work:0,Pub:0,Priv:0,Pension:0,Health:0,Card:0,Etc:0,Rent:0,Fin:0};
+    if(dsrSelfSrc===&#x27;proof&#x27;){
+      if(selfPrivChosen) selfRec.Priv=selfPrivPension;
+      else{ selfRec.Biz=bizIncome; selfRec.Work=workIncome; selfRec.Pub=selfPubPension; }
+      selfRec.Fin=selfFinForProof;
+    }
+    else if(dsrSelfSrc===&#x27;pension&#x27;) selfRec.Pension=pensionIncome;
+    else if(dsrSelfSrc===&#x27;health&#x27;) selfRec.Health=healthIncome;
+    else if(dsrSelfSrc===&#x27;card&#x27;) selfRec.Card=cardIncome;
+    else if(dsrSelfSrc===&#x27;etc&#x27;) selfRec.Etc=selfEtcReport;
+    else if(dsrSelfSrc===&#x27;rentFin&#x27;){ selfRec.Rent=selfRentIncome; selfRec.Fin=selfFinIncome; }
+    const spRec={Biz:0,Work:0,Pub:0,Priv:0,Pension:0,Health:0,Card:0,Etc:0,Rent:0,Fin:0};
+    if(dsrSpSrc===&#x27;proof&#x27;||dsrSpSrc===&#x27;proofFin&#x27;){
+      spRec.Biz=spBizIncome; spRec.Work=spWorkIncome; spRec.Pub=spPubRaw;
+      if(dsrSpSrc===&#x27;proofFin&#x27;) spRec.Fin=spFinIncome;
+    }
+    else if(dsrSpSrc===&#x27;priv&#x27;) spRec.Priv=spPrivPension;
+    else if(dsrSpSrc===&#x27;card&#x27;) spRec.Card=spCardIncome;
+    else if(dsrSpSrc===&#x27;etc&#x27;) spRec.Etc=spEtcReport;
+    else if(dsrSpSrc===&#x27;rentFin&#x27;){ spRec.Rent=spRentIncome; spRec.Fin=spFinIncome; }
+    else if(dsrSpSrc===&#x27;fin&#x27;) spRec.Fin=spFinIncome;
+    const capRec=(rec,total)=&gt;{ /* 한도(신고소득 합산 5,000만원 등)로 줄어든 만큼 행 금액도 줄인다 */
+      let remain=Math.max(0,total);
+      [&#x27;Biz&#x27;,&#x27;Work&#x27;,&#x27;Pub&#x27;,&#x27;Priv&#x27;,&#x27;Pension&#x27;,&#x27;Health&#x27;,&#x27;Card&#x27;,&#x27;Etc&#x27;,&#x27;Rent&#x27;,&#x27;Fin&#x27;].forEach(k=&gt;{
+        rec[k]=Math.min(rec[k],remain); remain-=rec[k];
+      });
+    };
+    capRec(selfRec,selfIncomeCalc.dsr);
+    capRec(spRec,dsrCombine.spouseAdd);
+    [[&#x27;Biz&#x27;,bizIncome,spBizIncome],[&#x27;Work&#x27;,workIncome,spWorkIncome],[&#x27;Proof&#x27;,baseProofIncome,spProofRaw],
+     [&#x27;Pub&#x27;,selfPubPension,spPubRaw],[&#x27;Priv&#x27;,selfPrivPension,spPrivRaw],[&#x27;Pension&#x27;,pensionIncome,0],
+     [&#x27;Health&#x27;,healthIncome,0],[&#x27;Card&#x27;,cardIncome,spCardRawConv],[&#x27;Etc&#x27;,selfEtcReport,spEtcConv],
+     [&#x27;Rent&#x27;,selfRentIncome,spRentRaw],[&#x27;Fin&#x27;,selfFinIncome,spFinRaw]].forEach(([key,selfAmt,spAmt])=&gt;{
+      const recAmt = key===&#x27;Proof&#x27;
+        ? (selfRec.Biz+selfRec.Work+selfRec.Pub)+(spRec.Biz+spRec.Work+spRec.Pub)
+        : selfRec[key]+spRec[key];
+      g(&#x27;dsr&#x27;+key+&#x27;Sum&#x27;).textContent=won(recAmt);
+      const k=key.toLowerCase(), total=selfAmt+spAmt;
+      g(&#x27;dsr&#x27;+key+&#x27;Yn&#x27;).textContent = total&lt;=0? &#x27;-&#x27; : (dtiYn[k]===dsrYn[k]? dtiYn[k] : &#x27;DTI &#x27;+dtiYn[k]+&#x27; · DSR &#x27;+dsrYn[k]);
+    });
+    document.querySelectorAll(&#x27;.inc-table td.num&#x27;).forEach(el=&gt;{ el.textContent=el.textContent.replace(/원$/,&#x27;&#x27;); });
+    /* 합산되는 금액 앞 금색 체크, 합산 안 되는 금액 앞 붉은 × */
+    const markAmt=(id,amt,rec)=&gt;{
+      const el=g(id); if(!el || !(amt&gt;0)) return;
+      el.innerHTML=(rec&gt;0
+        ? &#x27;&lt;span style=&quot;color:#14632D;font-weight:900;font-size:8.5px;&quot;&gt;○&lt;/span&gt; &#x27;
+        : &#x27;&lt;span style=&quot;color:#C62828;font-weight:900;font-size:11px;&quot;&gt;X&lt;/span&gt; &#x27;)+el.textContent;
+    };
+    const selfProofRec=selfRec.Biz+selfRec.Work+selfRec.Pub, spProofRec=spRec.Biz+spRec.Work+spRec.Pub;
+    markAmt(&#x27;dsrBizIncome&#x27;,bizIncome,selfRec.Biz); markAmt(&#x27;dsrSpBizIncome&#x27;,spBizIncome,spRec.Biz);
+    markAmt(&#x27;dsrWorkIncome&#x27;,workIncome,selfRec.Work); markAmt(&#x27;dsrSpWorkIncome&#x27;,spWorkIncome,spRec.Work);
+    markAmt(&#x27;dsrPubPensionIncome&#x27;,selfPubPension,selfRec.Pub); markAmt(&#x27;dsrSpPubPensionIncome&#x27;,spPubRaw,spRec.Pub);
+    markAmt(&#x27;dsrSelfProofIncome&#x27;,baseProofIncome,selfProofRec); markAmt(&#x27;dsrSpProofIncome&#x27;,spProofRaw,spProofRec);
+    markAmt(&#x27;dsrSelfPrivPensionIncome&#x27;,selfPrivPension,selfRec.Priv); markAmt(&#x27;dsrSpPrivPensionIncome&#x27;,spPrivRaw,spRec.Priv);
+    markAmt(&#x27;dsrPensionIncome&#x27;,pensionIncome,selfRec.Pension);
+    markAmt(&#x27;dsrHealthIncome&#x27;,healthIncome,selfRec.Health);
+    markAmt(&#x27;dsrCardIncome&#x27;,cardIncome,selfRec.Card); markAmt(&#x27;dsrSpCardIncome&#x27;,spCardRawConv,spRec.Card);
+    markAmt(&#x27;dsrEtcReportIncome&#x27;,selfEtcReport,selfRec.Etc); markAmt(&#x27;dsrSpEtcReportIncome&#x27;,spEtcConv,spRec.Etc);
+    markAmt(&#x27;dsrSelfRentIncome&#x27;,selfRentIncome,selfRec.Rent); markAmt(&#x27;dsrSpRentIncome&#x27;,spRentRaw,spRec.Rent);
+    markAmt(&#x27;dsrSelfFinIncome&#x27;,selfFinIncome,selfRec.Fin); markAmt(&#x27;dsrSpFinIncome&#x27;,spFinRaw,spRec.Fin);
+    /* DSR소득 7,000만원 인정 설명: 인정·신고소득 2건 이상, 최솟값이 7,000만원을 넘어 한도가 적용된 경우만 */
+    const dsrCand=[
+      {name:&#x27;국민연금 인정소득&#x27;, src:&#x27;pension&#x27;, raw:pension3m, value:pensionIncome},
+      {name:&#x27;건강보험 인정소득&#x27;, src:&#x27;health&#x27;, raw:health3m, value:healthIncome},
+      {name:&#x27;신용카드 신고소득&#x27;, src:&#x27;card&#x27;, raw:card, value:cardIncome},
+      {name:&#x27;적립식 추정 신고소득&#x27;, src:&#x27;etc&#x27;, raw:selfEtcRaw, value:selfEtcReport},
+      {name:&#x27;임대·금융 신고소득&#x27;, src:&#x27;rentFin&#x27;, raw:selfRentIncome&gt;0? selfRentIncome : (selfProofIncome===0? selfFinIncome : 0), value:selfRentFinIncome}
+    ].filter(c=&gt;c.raw&gt;0);
+    const dsrMinCand = dsrCand.length? dsrCand.reduce((a,c)=&gt;c.value&lt;a.value? c : a) : null;
+    const dsrCapNote = g(&#x27;dsrDsrCapNote&#x27;);
+    if(dsrCapNote){
+      const capApplied = dsrCand.length&gt;=2 &amp;&amp; dsrMinCand &amp;&amp; selfIncomeCalc.dsrSrc===dsrMinCand.src &amp;&amp; dsrMinCand.value&gt;70000000;
+      dsrCapNote.style.display = capApplied? &#x27;&#x27; : &#x27;none&#x27;;
+      if(capApplied) dsrCapNote.textContent = &#x27;※ DSR소득은 인정·신고소득 2건 이상 제출 시 최솟값 기준, 최대 7,000만원까지 인정합니다. 최솟값 &#x27;+dsrMinCand.name+&#x27; &#x27;+won(dsrMinCand.value)+&#x27; → 70,000,000원 인정&#x27;;
+    }
+    /* 26.12.12: 작은 인정·신고소득 제외 / 증빙소득 우선 안내 */
+    const selfIncNote = g(&#x27;dsrSelfIncNote&#x27;);
+    if(selfIncNote){
+      let msg=&#x27;&#x27;;
+      const exc=(selfIncomeCalc.excludedSrc||[]);
+      const keptList=dsrCand.filter(c=&gt;(selfIncomeCalc.keptSrc||[]).includes(c.src));
+      const pick=keptList.length? keptList : null;
+      const docName={pension:&#x27;국민연금 납부확인서&#x27;, health:&#x27;건강보험료 납부확인서&#x27;, card:&#x27;신용카드 사용실적&#x27;, etc:&#x27;적립식 납입 증빙&#x27;, rentFin:&#x27;임대·금융소득 서류&#x27;};
+      if(selfIncomeCalc.over24 &amp;&amp; dsrCand.length){
+        const allDocs24=dsrCand.map(c=&gt;(docName[c.src]||&#x27;소득서류&#x27;)).join(&#x27;, &#x27;);
+        const hh=selfProofIncome+spProofIncome;
+        msg=&#x27;※ 증빙소득(&#x27;+(spProofIncome&gt;0? &#x27;본인+배우자 &#x27;+won(selfProofIncome)+&#x27;+&#x27;+won(spProofIncome)+&#x27;=&#x27; : &#x27;본인 &#x27;)+won(hh)+&#x27;)이 24,000,000원을 초과하여 인정소득·신고소득 사용 불가. 증빙소득으로 계산합니다 (&#x27;+allDocs24+&#x27;)제출하지마세요.&#x27;;
+      }else if(exc.length &amp;&amp; pick){
+        const exList=dsrCand.filter(c=&gt;exc.includes(c.src));
+        const exNames=exList.map(c=&gt;c.name+&#x27; &#x27;+won(c.value)).join(&#x27;, &#x27;);
+        const exDocs=exList.map(c=&gt;(docName[c.src]||&#x27;소득서류&#x27;)).join(&#x27;, &#x27;);
+        msg=&#x27;※ 인정·신고소득 2가지 이상 제출 시 가장 적은 금액이 적용되므로, 작은 소득(&#x27;+exNames+&#x27;)은 제외 (&#x27;+exDocs+&#x27;)하고 큰 소득 &#x27;+pick.map(c=&gt;c.name+&#x27; &#x27;+won(c.value)).join(&#x27;, &#x27;)+&#x27;만 제출한 것으로 계산합니다.&#x27;+(pick.length===1 &amp;&amp; pick[0].value&gt;50000000? &#x27; (1가지 제출 최대 50,000,000원)&#x27; : (pick.length&gt;=2 &amp;&amp; selfIncomeCalc.dsr&gt;=70000000? &#x27; (2가지 이상 제출 최대 70,000,000원)&#x27;:&#x27;&#x27;));
+      }else if(selfIncomeCalc.proofOverCand &amp;&amp; dsrCand.length){
+        const best=dsrCand.reduce((a,c)=&gt;c.value&gt;a.value? c : a);
+        const allDocs=dsrCand.map(c=&gt;(docName[c.src]||&#x27;소득서류&#x27;)).join(&#x27;, &#x27;);
+        msg=&#x27;※ 증빙소득(근로·사업 등) &#x27;+won(selfIncomeCalc.dsr)+&#x27;이 인정·신고소득(&#x27;+best.name+&#x27; &#x27;+won(best.value)+&#x27;)보다 커서 증빙소득으로 계산합니다 (&#x27;+allDocs+&#x27;)제출하지마세요. 인정·신고소득은 미적용.&#x27;;
+      }
+      selfIncNote.style.display = msg? &#x27;&#x27; : &#x27;none&#x27;;
+      selfIncNote.style.color = selfIncomeCalc.over24? &#x27;#C62828&#x27; : &#x27;#1D4ED8&#x27;;
+      selfIncNote.textContent = msg;
+    }
+  }
 
   // ---- 본건 담보대출 ----
   const loan = num(&#x27;dsrLoan&#x27;);
@@ -14087,6 +14509,47 @@ document.addEventListener(&#x27;change&#x27;, saveInputMemory, true);
 
 restoreInputMemory();
 syncMainTypeFromHidden();
+function syncSpouseBox(){
+  const cb=document.getElementById(&#x27;dsrSpouseCombine&#x27;), box=document.getElementById(&#x27;dsrSpouseBox&#x27;);
+  const notice=document.getElementById(&#x27;dsrOffiNotice&#x27;);
+  const prod=document.getElementById(&#x27;dsrAptProd&#x27;);
+  const isOffi = !!(prod &amp;&amp; prod.value===&#x27;offi&#x27;);
+  const hasSpouseVal = [&#x27;dsrSpBizPrev2&#x27;,&#x27;dsrSpBizPrev&#x27;,&#x27;dsrSpBizNow&#x27;,&#x27;dsrSpWorkPrev2&#x27;,&#x27;dsrSpWorkPrev&#x27;,&#x27;dsrSpWorkNow&#x27;,&#x27;dsrSpRent&#x27;,&#x27;dsrSpFin&#x27;,&#x27;dsrSpPrivPension&#x27;,&#x27;dsrSpCard&#x27;,&#x27;dsrSpPubPension&#x27;,&#x27;dsrSpEtcReport&#x27;].some(id=&gt;{
+    const el=document.getElementById(id);
+    return !!el &amp;&amp; (parseFloat(String(el.value).replace(/[^0-9.\-]/g,&#x27;&#x27;))||0)&gt;=1;
+  });
+  if(box) box.style.display = (cb &amp;&amp; cb.checked &amp;&amp; !isOffi)? &#x27;&#x27; : &#x27;none&#x27;;
+  if(notice) notice.style.display = (isOffi &amp;&amp; ((cb &amp;&amp; cb.checked) || hasSpouseVal))? &#x27;&#x27; : &#x27;none&#x27;;
+}
+try{
+  const spCb=document.getElementById(&#x27;dsrSpouseCombine&#x27;);
+  if(spCb){
+    spCb.addEventListener(&#x27;change&#x27;, ()=&gt;{
+      try{ localStorage.setItem(&#x27;dsrSpouseCombine&#x27;, spCb.checked? &#x27;1&#x27;:&#x27;0&#x27;); }catch(e){}
+      if(!spCb.checked){ /* 부부합산 체크 해제 시 배우자 소득 입력값 0원으로 초기화 */
+        [&#x27;dsrSpBizPrev2&#x27;,&#x27;dsrSpBizPrev&#x27;,&#x27;dsrSpBizNow&#x27;,&#x27;dsrSpWorkPrev2&#x27;,&#x27;dsrSpWorkPrev&#x27;,&#x27;dsrSpWorkNow&#x27;,&#x27;dsrSpRent&#x27;,&#x27;dsrSpFin&#x27;,&#x27;dsrSpPrivPension&#x27;,&#x27;dsrSpCard&#x27;,&#x27;dsrSpPubPension&#x27;,&#x27;dsrSpEtcReport&#x27;].forEach(id=&gt;{
+          const el=document.getElementById(id); if(el) el.value=&#x27;0&#x27;;
+        });
+        [&#x27;dsrSpBizShort&#x27;,&#x27;dsrSpWorkMonths&#x27;].forEach(id=&gt;{
+          const el=document.getElementById(id); if(el) el.value=&#x27;&#x27;;
+        });
+        if(typeof saveInputMemory===&#x27;function&#x27;) saveInputMemory();
+      }
+      syncSpouseBox(); renderDsr();
+    });
+    /* 파일 열 때 배우자 소득은 0원으로 초기화하고 부부합산 체크도 해제 */
+    [&#x27;dsrSpBizPrev2&#x27;,&#x27;dsrSpBizPrev&#x27;,&#x27;dsrSpBizNow&#x27;,&#x27;dsrSpWorkPrev2&#x27;,&#x27;dsrSpWorkPrev&#x27;,&#x27;dsrSpWorkNow&#x27;,&#x27;dsrSpRent&#x27;,&#x27;dsrSpFin&#x27;,&#x27;dsrSpPrivPension&#x27;,&#x27;dsrSpCard&#x27;,&#x27;dsrSpPubPension&#x27;,&#x27;dsrSpEtcReport&#x27;].forEach(id=&gt;{
+      const el=document.getElementById(id); if(el) el.value=&#x27;0&#x27;;
+    });
+    [&#x27;dsrSpBizShort&#x27;,&#x27;dsrSpWorkMonths&#x27;].forEach(id=&gt;{
+      const el=document.getElementById(id); if(el) el.value=&#x27;&#x27;;
+    });
+    spCb.checked = false;
+    try{ localStorage.setItem(&#x27;dsrSpouseCombine&#x27;,&#x27;0&#x27;); }catch(e){}
+    if(typeof saveInputMemory===&#x27;function&#x27;) saveInputMemory();
+  }
+}catch(e){}
+syncSpouseBox();
 /* 26.12.07: 지금 전세대출 화면에 예전 3%가 남아 있으면 1.5%로 (1회) */
 try{ if(dsrMainType===&#x27;전세대출&#x27; &amp;&amp; !localStorage.getItem(&#x27;jsStress15b&#x27;)){ const se=document.getElementById(&#x27;dsrStressRate&#x27;), ce=document.getElementById(&#x27;dsrCofixYn&#x27;); if(se &amp;&amp; ce &amp;&amp; ce.value===&#x27;코픽스&#x27; &amp;&amp; parseFloat(se.value)===3){ se.value=&#x27;1.5&#x27;; } } localStorage.setItem(&#x27;jsStress15b&#x27;,&#x27;1&#x27;); }catch(e){}
 
@@ -15645,7 +16108,7 @@ window.addEventListener(&#x27;message&#x27;,function(e){ var d=e.data; if(!d||d.
   const $=id=&gt;document.getElementById(id);
   const num=id=&gt;{ const e=$(id); return e? (parseFloat(String(e.value).replace(/[^0-9.\-]/g,&#x27;&#x27;))||0) : 0; };
   const W=x=&gt;Math.round(x).toLocaleString(&#x27;ko-KR&#x27;)+&#x27;원&#x27;;
-  function suggestLtv(){ const reg=$(&#x27;mcReg&#x27;).value===&#x27;Y&#x27;, fst=$(&#x27;mcFirst&#x27;).value===&#x27;Y&#x27;; $(&#x27;mcLtv&#x27;).value = reg? (fst?70:40) : (fst?80:70);   /* 비규제 70 · 비규제·생초 80 · 규제 40 · 규제·생초 70 */ }
+  function suggestLtv(){ const reg=$(&#x27;mcReg&#x27;).value===&#x27;Y&#x27;, fv=$(&#x27;mcFirst&#x27;).value, fst=fv===&#x27;Y&#x27;, seo=fv===&#x27;S&#x27;; $(&#x27;mcLtv&#x27;).value = reg? (fst?70:(seo?60:40)) : (fst?80:70);   /* 비규제 70 · 비규제·생초 80 · 비규제·서민실수요자 70 · 규제 40 · 규제·생초 70 · 규제·서민실수요자 60 */ }
   function kindFromProd(){ const p=($(&#x27;dsrAptProd&#x27;)||{}).value; const k=$(&#x27;mcKind&#x27;); if(k &amp;&amp; !k.dataset.user &amp;&amp; k.value!==&#x27;none&#x27;) k.value = (p===&#x27;apt&#x27;)?&#x27;apt&#x27;:&#x27;house&#x27;; }
   let FEE=0, MCI_ON=false;
   window.mcFeeValue=()=&gt;FEE;
@@ -15658,6 +16121,10 @@ window.addEventListener(&#x27;message&#x27;,function(e){ var d=e.data; if(!d||d.
     if(!isMort){ const n=$(&#x27;mcNote&#x27;); if(n) n.innerHTML=&#x27;&#x27;; if(prev &amp;&amp; typeof renderBondFee===&#x27;function&#x27;) renderBondFee(); return; }
     kindFromProd();
     const kb=num(&#x27;mcKb&#x27;), ltv=num(&#x27;mcLtv&#x27;), ml=num(&#x27;mcMinLease&#x27;), loan=num(&#x27;dsrLoan&#x27;);
+    /* 26.12.12: 서민실수요자 자격 체크 — 투기·규제지역: 소득 9천만원·KB시세 8억 초과 시 불가 (대출금액 4억 요건 제외) */
+    { const fw=$(&#x27;mcFirstWarn&#x27;); if(fw){ let msg=&#x27;&#x27;; if($(&#x27;mcFirst&#x27;).value===&#x27;S&#x27; &amp;&amp; $(&#x27;mcReg&#x27;).value===&#x27;Y&#x27;){ const si=$(&#x27;dsrDsrIncome&#x27;); let inc=si?Math.round(Number(String(si.textContent).replace(/[^0-9]/g,&#x27;&#x27;))||0):0; if(!(inc&gt;0)) inc=num(&#x27;income&#x27;)+num(&#x27;spIncome&#x27;); const bad=[]; if(inc&gt;90000000) bad.push(&#x27;소득 9천만원 초과&#x27;); if(kb&gt;800000000) bad.push(&#x27;KB시세 8억 초과&#x27;); if(bad.length) msg=&#x27;⚠ 서민실수요자 불가: &#x27;+bad.join(&#x27; · &#x27;); } fw.textContent=msg; fw.style.display=msg?&#x27;&#x27;:&#x27;none&#x27;; } }
+    /* 26.12.12: 대출한도 체크 — 대출금액은 주택가격 × 담보인정비율 이내, 초과 시 LTV 아래 한 줄 안내(넘치면 글자 자동 축소) */
+    { const lw=$(&#x27;mcLtvWarn&#x27;); if(lw){ const lim=Math.floor(kb*ltv/100); const msg=(kb&gt;0 &amp;&amp; loan&gt;lim)?&#x27;⚠ 대출한도 초과: 대출금액 &#x27;+W(loan)+&#x27; &gt; 주택가격 × LTV &#x27;+(+ltv).toFixed(1)+&#x27;% = &#x27;+W(lim):&#x27;&#x27;; lw.textContent=msg; lw.style.display=msg?&#x27;&#x27;:&#x27;none&#x27;; if(msg){ lw.style.fontSize=&#x27;8px&#x27;; const cw=lw.clientWidth, sw=lw.scrollWidth; if(cw&gt;0 &amp;&amp; sw&gt;cw) lw.style.fontSize=Math.max(5,Math.floor(80*cw/sw)/10)+&#x27;px&#x27;; } } }
     const val=Math.floor(kb*ltv/100), eff=val-ml, need=loan-eff;
     const over9=kb&gt;900000000, ins=over9?&#x27;MCI&#x27;:&#x27;MCG&#x27;;
     const ks=$(&#x27;mcKind&#x27;); ks.style.fontSize=over9?&#x27;8.5px&#x27;:&#x27;&#x27;; ks.style.letterSpacing=over9?&#x27;-.6px&#x27;:&#x27;&#x27;; ks.style.paddingLeft=over9?&#x27;4px&#x27;:&#x27;&#x27;; ks.style.paddingRight=over9?&#x27;16px&#x27;:&#x27;&#x27;; if(over9){ if(ks.value!==&#x27;none&#x27;){ ks.dataset.prev=ks.value; ks.value=&#x27;none&#x27;; } ks.disabled=true; } else { ks.disabled=false; if(ks.value===&#x27;none&#x27;){ ks.value=ks.dataset.prev||&#x27;apt&#x27;; kindFromProd(); } }
@@ -15683,7 +16150,7 @@ window.addEventListener(&#x27;message&#x27;,function(e){ var d=e.data; if(!d||d.
     $(&#x27;mcFeeLbl&#x27;).innerHTML=ins+&#x27; 보증료&lt;br&gt;&lt;small style=&quot;font-weight:600;font-size:.8em;&quot;&gt;(가입금액 &#x27;+(kb&amp;&amp;loan?W(amt):&#x27;-&#x27;)+&#x27;)&lt;/small&gt;&#x27;;
     $(&#x27;mcFee&#x27;).textContent=(!kb||!loan)?&#x27;-&#x27;:(over9?&#x27;-&#x27;:W(FEE));
     $(&#x27;mcNote&#x27;).innerHTML=notes.join(&#x27;&lt;br&gt;&#x27;);
-    { const w=$(&#x27;mcKindWarn&#x27;); if(w){ const t=[]; if(limitOver) t.push(&#x27;⚠ &#x27;+limitOver); if(over9) t.push(&#x27;&lt;span style=&quot;display:block;white-space:nowrap;font-size:8.5px;&quot;&gt;&#x27;+(MCI_ON?&#x27;MCI 가입 → 대출이율 0.1% 가산 적용&#x27;:&#x27;MCI 가입금액 0원 → 금리 가산 없음&#x27;)+&#x27;&lt;/span&gt;&#x27;); w.innerHTML=t.join(&#x27;&lt;br&gt;&#x27;); w.style.display=t.length?&#x27;&#x27;:&#x27;none&#x27;; } }
+    { const w=$(&#x27;mcKindWarn&#x27;); if(w){ const t=[]; if(limitOver &amp;&amp; limitOver.indexOf(&#x27;담보유효가액&#x27;)===0) t.push(&#x27;⚠ &#x27;+limitOver); if(over9) t.push(&#x27;&lt;span style=&quot;display:block;white-space:nowrap;font-size:8.5px;&quot;&gt;&#x27;+(MCI_ON?&#x27;MCI 가입 → 대출이율 0.1% 가산 적용&#x27;:&#x27;MCI 가입금액 0원 → 금리 가산 없음&#x27;)+&#x27;&lt;/span&gt;&#x27;); w.innerHTML=t.join(&#x27;&lt;br&gt;&#x27;); w.style.display=t.length?&#x27;&#x27;:&#x27;none&#x27;; } }
     if(prev!==FEE &amp;&amp; typeof renderBondFee===&#x27;function&#x27;) renderBondFee();
   }
   window.mcCalc=calc;
