@@ -40388,5 +40388,39 @@ function openSocialRuleTop(){
 </script>
 
 <script>/* 26.12.07: 파일을 열면 기본 탭 = 상품별금리 */(function(){ function go(){ try{ if(typeof switchTab==='function') switchTab('wooriDetail'); window.scrollTo(0,0); }catch(e){} } if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go(); })();</script>
+<script>
+/* 26.12.13: 상품별금리 탭 선택 시 금리 변경 예고 팝업(10초) — 2026.12.16까지만 표시 */
+(function(){
+  var UNTIL=new Date(2026,11,17,0,0,0).getTime();   /* 12월 17일 0시부터는 표시 안 함 */
+  var tm=null;
+  function close(){ var o=document.getElementById('rateNotice1217'); if(o) o.remove(); if(tm){ clearInterval(tm); tm=null; } }
+  function show(){
+    if(Date.now()>=UNTIL) return;
+    close();
+    var o=document.createElement('div'); o.id='rateNotice1217';
+    o.style.cssText='position:fixed;inset:0;z-index:2147483000;background:rgba(15,25,40,.45);display:flex;align-items:center;justify-content:center;padding:16px;';
+    o.innerHTML='<div style="width:100%;max-width:340px;background:#fff;border-radius:16px;border:2px solid #5B2C91;box-shadow:0 10px 30px rgba(0,0,0,.3);padding:16px 16px 12px;font-family:Pretendard,Noto Sans KR,Apple SD Gothic Neo,Malgun Gothic,system-ui,sans-serif;color:#1F2D3D;letter-spacing:-.4px;">'
+      +'<div style="font-size:17px;font-weight:900;color:#5B2C91;margin-bottom:10px;">📢 12월 17일부터 금리 변경</div>'
+      +'<div style="font-size:15px;font-weight:800;line-height:1.7;">• 5년변동·2년고정 금리 <span style="color:#1565C0;">0.2%p 인하</span><br>• 코픽스 금리 <span style="color:#C62828;">0.3%p 인상</span></div>'
+      +'<div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px;"><span id="rateNotice1217Sec" style="font-size:12px;font-weight:700;color:#7A8794;">10초 후 자동으로 닫힘</span>'
+      +'<button type="button" id="rateNotice1217X" style="min-width:64px;height:36px;border:0;border-radius:10px;background:#5B2C91;color:#fff;font-size:14px;font-weight:800;">닫기</button></div></div>';
+    document.body.appendChild(o);
+    o.addEventListener('click',function(e){ if(e.target===o) close(); });
+    document.getElementById('rateNotice1217X').onclick=close;
+    var left=10; tm=setInterval(function(){ left--; var s=document.getElementById('rateNotice1217Sec'); if(s) s.textContent=left+'초 후 자동으로 닫힘'; if(left<=0) close(); },1000);
+  }
+  /* 26.12.13 수정: 휴대폰에서 페이지 load가 늦으면 연결이 안 되던 문제 → 탭 버튼 누름을 바로 감지 */
+  var lastShow=0;
+  function showOnce(){ var t=Date.now(); if(t-lastShow<800) return; lastShow=t; setTimeout(show,150); }
+  document.addEventListener('click',function(e){ var b=e.target && e.target.closest && e.target.closest('#tabBtnWooriDetail'); if(b) showOnce(); },true);
+  function hook(){
+    if(typeof window.switchTab!=='function') return setTimeout(hook,300);
+    var _sw=window.switchTab;
+    window.switchTab=function(name){ var r=_sw.apply(this,arguments); if(name==='wooriDetail') showOnce(); return r; };
+    var a=document.querySelector('.app-view.active'); if(a && a.id==='wooriDetailApp') showOnce();
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(hook,500); }); else setTimeout(hook,500);
+})();
+</script>
 </body>
 </html>
