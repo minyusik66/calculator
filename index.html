@@ -3239,7 +3239,7 @@ setTimeout(() =&gt; loadBankBondAAA(false), 1500);
 &lt;/tr&gt;
 &lt;tr&gt;
 &lt;td class=&quot;left&quot;&gt;전월세전환율&lt;/td&gt;
-&lt;td&gt;&lt;input class=&quot;mini-input conv-input&quot; id=&quot;conv-jeonse-rate&quot; step=&quot;0.1&quot; style=&quot;width:80px&quot; type=&quot;number&quot; value=&quot;6.4&quot;/&gt;%&lt;/td&gt;
+&lt;td&gt;&lt;input class=&quot;mini-input conv-input&quot; id=&quot;conv-jeonse-rate&quot; step=&quot;0.1&quot; style=&quot;width:80px&quot; type=&quot;number&quot; value=&quot;6.5&quot;/&gt;% &lt;button type=&quot;button&quot; id=&quot;convAutoBtn&quot; onclick=&quot;convAutoFetch(true)&quot; style=&quot;margin-left:4px;padding:2px 8px;border:1px solid #2F5597;border-radius:999px;background:#EAF0F8;color:#1F3B57;font-size:.75rem;font-weight:800;cursor:pointer;&quot;&gt;자동조회&lt;/button&gt;&lt;button type=&quot;button&quot; onclick=&quot;convAutoKey()&quot; style=&quot;margin-left:3px;padding:2px 7px;border:1px solid #B9C7D8;border-radius:999px;background:#fff;color:#475569;font-size:.72rem;font-weight:700;cursor:pointer;&quot;&gt;🔑 인증키&lt;/button&gt;&lt;div id=&quot;convAutoMsg&quot; style=&quot;font-size:.72rem;color:#64748B;line-height:1.4;margin-top:3px;word-break:keep-all;&quot;&gt;&lt;/div&gt;&lt;/td&gt;
 &lt;/tr&gt;
 &lt;tr&gt;
 &lt;td class=&quot;left&quot;&gt;신용대출DSR&lt;/td&gt;
@@ -4546,6 +4546,8 @@ bindInputs();
     el.addEventListener(&#x27;input&#x27;, syncPrefMaxRefs);
   });
 const hasSavedState = loadState();
+  /* 26.12.14: 전월세전환율 2026년 하반기 HF 공표값 6.5% (2026.7.1 보증신청 건부터) — 예전 저장값 6.4를 한 번만 6.5로 교체 */
+  try{ if(!localStorage.getItem(&#x27;convJeonseRate65&#x27;)){ const cj=document.getElementById(&#x27;conv-jeonse-rate&#x27;); if(cj &amp;&amp; (cj.value===&#x27;&#x27; || parseFloat(cj.value)===6.4)) cj.value=&#x27;6.5&#x27;; localStorage.setItem(&#x27;convJeonseRate65&#x27;,&#x27;1&#x27;); } }catch(e){}
   // 저장값이 없을 때만 기본값 적용. 사용자가 바꾼 체크 상태는 다음 실행에서도 유지.
   if (!hasSavedState) {
     const liqToggle = document.getElementById(&#x27;liquidity-toggle&#x27;);
@@ -5199,7 +5201,7 @@ input.hist-d[readonly]::-webkit-inner-spin-button,input.hist-d[readonly]::-webki
 &lt;script&gt;
 /* 26.11.13: 스트레스 DSR 값 → 부모 경유 담보계산기 (계산방법) 표 연동 */
 (function(){
-  const IDS=[&#x27;dsr-5y-cap&#x27;,&#x27;dsr-5y-local&#x27;,&#x27;dsr-offi-cap&#x27;,&#x27;dsr-offi-local&#x27;,&#x27;dsr-jeonse-cap&#x27;,&#x27;dsr-jeonse-local&#x27;,&#x27;dsr-credit-under&#x27;,&#x27;dsr-credit-5y&#x27;,&#x27;dsr-credit-3y&#x27;,&#x27;dsr-credit-etc&#x27;,&#x27;mcg-fee-apt&#x27;,&#x27;mcg-fee-real&#x27;,&#x27;mcg-fee-off&#x27;,&#x27;mm-apt-mcg&#x27;,&#x27;mm-apt-mci&#x27;,&#x27;mm-real-mcg&#x27;,&#x27;mm-real-mci&#x27;,&#x27;mm-off-mcg&#x27;,&#x27;mm-off-mci&#x27;]; /* 26.12.14: MCG 보증료율·MCG/MCI 가능여부도 함께 전달 */
+  const IDS=[&#x27;dsr-5y-cap&#x27;,&#x27;dsr-5y-local&#x27;,&#x27;dsr-offi-cap&#x27;,&#x27;dsr-offi-local&#x27;,&#x27;dsr-jeonse-cap&#x27;,&#x27;dsr-jeonse-local&#x27;,&#x27;dsr-credit-under&#x27;,&#x27;dsr-credit-5y&#x27;,&#x27;dsr-credit-3y&#x27;,&#x27;dsr-credit-etc&#x27;,&#x27;mcg-fee-apt&#x27;,&#x27;mcg-fee-real&#x27;,&#x27;mcg-fee-off&#x27;,&#x27;mm-apt-mcg&#x27;,&#x27;mm-apt-mci&#x27;,&#x27;mm-real-mcg&#x27;,&#x27;mm-real-mci&#x27;,&#x27;mm-off-mcg&#x27;,&#x27;mm-off-mci&#x27;,&#x27;conv-jeonse-rate&#x27;]; /* 26.12.14: MCG 보증료율·MCG/MCI 가능여부·전월세전환율도 함께 전달 */
   function post(){ const v={}; IDS.forEach(id=&gt;{ const e=document.getElementById(id); if(e) v[id]= e.type===&#x27;checkbox&#x27;? (e.checked?&#x27;1&#x27;:&#x27;0&#x27;) : e.value; }); try{ parent!==window &amp;&amp; parent.postMessage({type:&#x27;wdStress&#x27;, v},&#x27;*&#x27;); }catch(e){} }
   window.__postStress=post;
   IDS.forEach(id=&gt;{ const e=document.getElementById(id); if(e){ e.addEventListener(&#x27;input&#x27;,post); e.addEventListener(&#x27;change&#x27;,post); } });
@@ -5870,6 +5872,73 @@ function openSocialRule(){
 &lt;/script&gt;
 &lt;script&gt;/* 26.12.01: .one-line — 칸을 넘으면 글자를 줄여 한 줄 유지 */
 (function(){ function fit(){ document.querySelectorAll(&#x27;.one-line&#x27;).forEach(function(el){ if(!el.offsetWidth) return; var k=String(el.clientWidth); if(el.dataset.fw===k) return; el.style.fontSize=&#x27;&#x27;; var fs=parseFloat(getComputedStyle(el).fontSize)||12,n=0; while(el.scrollWidth&gt;el.clientWidth+1&amp;&amp;n&lt;40){ fs-=0.25; el.style.fontSize=fs+&#x27;px&#x27;; n++; } el.dataset.fw=k; }); } setInterval(fit,700); window.addEventListener(&#x27;resize&#x27;,function(){ document.querySelectorAll(&#x27;.one-line&#x27;).forEach(function(e){e.dataset.fw=&#x27;&#x27;;}); fit(); }); })();
+&lt;/script&gt;
+&lt;script&gt;
+/* 26.12.14: 전월세전환율 자동조회 — KOSIS 지역별 전월세전환율(전국·종합, orgId 408 / DT_30404_N0010)
+   HF 방식(실제 공표값으로 검증): 적용시점(1월1일·7월1일) 4개월 전 달까지 최근 6개월 평균 → 소수 첫째 자리 버림
+   예) 2026.1.1 = 2025.04~09 평균 6.49% → 6.4% ✔ / 2026.7.1 = 2025.10~2026.03 평균 6.56% → 6.5% ✔ / 2027.1.1 = 2026.04~09 평균 6.71% → 6.7%
+   인증키는 파일에 넣지 않음 — 기기마다 「🔑 인증키」로 한 번 입력 → 그 기기 브라우저에만 저장(설정 내보내기 미포함) */
+(function(){
+  var KK=&#x27;kosisApiKey_v1&#x27;; function KEY(){ try{ return localStorage.getItem(KK)||&#x27;&#x27;; }catch(e){ return &#x27;&#x27;; } }
+  var CK=&#x27;convAutoRate_v1&#x27;;
+  function ym(d){ return d.getFullYear()+String(d.getMonth()+1).padStart(2,&#x27;0&#x27;); }
+  function period(){ var t=new Date(); var eff=new Date(t.getFullYear(), t.getMonth()&gt;=6?6:0, 1);
+    var end=new Date(eff.getFullYear(), eff.getMonth()-4, 1), st=new Date(end.getFullYear(), end.getMonth()-5, 1);
+    return {eff:eff.getFullYear()+&#x27;.&#x27;+(eff.getMonth()+1)+&#x27;.1&#x27;, start:ym(st), end:ym(end)}; }
+  function fmt(p){ return p.slice(0,4)+&#x27;.&#x27;+p.slice(4); }
+  /* 26.12.14: 자동조회 버튼 앞 성공 ✓ / 실패 ✕ 표시 */
+  function mark(ok){ var b=document.getElementById(&#x27;convAutoBtn&#x27;); if(!b) return;
+    if(ok===true){ b.textContent=&#x27;✓ 자동조회&#x27;; b.style.color=&#x27;#2E7D32&#x27;; b.style.borderColor=&#x27;#2E7D32&#x27;; b.style.background=&#x27;#E8F5E9&#x27;; }
+    else if(ok===false){ b.textContent=&#x27;✕ 자동조회&#x27;; b.style.color=&#x27;#C62828&#x27;; b.style.borderColor=&#x27;#C62828&#x27;; b.style.background=&#x27;#FDECEC&#x27;; }
+    else { b.textContent=&#x27;자동조회&#x27;; b.style.color=&#x27;#1F3B57&#x27;; b.style.borderColor=&#x27;#2F5597&#x27;; b.style.background=&#x27;#EAF0F8&#x27;; } }
+  function msg(t,c){ var m=document.getElementById(&#x27;convAutoMsg&#x27;); if(m){ m.textContent=t; m.style.color=c||&#x27;#64748B&#x27;; } }
+  function apply(r){ var el=document.getElementById(&#x27;conv-jeonse-rate&#x27;); if(!el) return;
+    if(parseFloat(el.value)!==r.rate){ el.value=String(r.rate); el.dispatchEvent(new Event(&#x27;input&#x27;,{bubbles:true})); el.dispatchEvent(new Event(&#x27;change&#x27;,{bubbles:true})); }
+    mark(true); msg(&#x27;자동조회 &#x27;+r.eff+&#x27; 적용분: &#x27;+fmt(r.start)+&#x27;~&#x27;+fmt(r.end)+&#x27; 평균 &#x27;+r.avg.toFixed(2)+&#x27;% → &#x27;+r.rate+&#x27;% (버림)&#x27;,&#x27;#2E7D32&#x27;); }
+  function api(p){ return &#x27;https://kosis.kr/openapi/Param/statisticsParameterData.do?method=getList&amp;apiKey=&#x27;+encodeURIComponent(KEY())
+      +&#x27;&amp;orgId=408&amp;tblId=DT_30404_N0010&amp;itmId=ALL&amp;objL1=00&amp;objL2=a0&amp;format=json&amp;jsonVD=Y&amp;prdSe=M&amp;startPrdDe=&#x27;+p.start+&#x27;&amp;endPrdDe=&#x27;+p.end; }
+  function tryGet(u,ms){ return new Promise(function(res,rej){ var c=new AbortController(); var tm=setTimeout(function(){c.abort();},ms||9000);
+    fetch(u,{signal:c.signal}).then(function(r){ clearTimeout(tm); if(!r.ok) throw new Error(&#x27;HTTP &#x27;+r.status); return r.text(); }).then(function(t){
+      if(t.charAt(0)===&#x27;{&#x27; &amp;&amp; t.indexOf(&#x27;&quot;contents&quot;&#x27;)&gt;0){ try{ t=JSON.parse(t).contents||t; }catch(e){} }   /* allorigins /get 응답 */
+      var s=t.indexOf(&#x27;[&#x27;); if(s&lt;0){ var em=(t.match(/errMsg&quot;\s*:\s*&quot;([^&quot;]+)/)||[])[1]; throw new Error(em||t.slice(0,60)); }
+      res(JSON.parse(t.slice(s, t.lastIndexOf(&#x27;]&#x27;)+1))); }).catch(function(e){ clearTimeout(tm); rej(e); }); }); }
+  /* 26.12.14: 조회 경로 — corsproxy(웹주소에서는 Lovable 중계로 자동 전환) → Lovable 중계 → 직접 → allorigins → codetabs → jina. 실패 시 경로별 사유 표시 */
+  async function load(p){ var U=api(p), list=[
+      [&#x27;corsproxy&#x27;,&#x27;https://corsproxy.io/?url=&#x27;+encodeURIComponent(U)],
+      [&#x27;중계&#x27;,&#x27;https://open-gate-relay-hub.lovable.app/api/public/proxy?url=&#x27;+encodeURIComponent(U)],
+      [&#x27;직접&#x27;,U],
+      [&#x27;allorigins&#x27;,&#x27;https://api.allorigins.win/raw?url=&#x27;+encodeURIComponent(U),20000],
+      [&#x27;allorigins2&#x27;,&#x27;https://api.allorigins.win/get?url=&#x27;+encodeURIComponent(U),20000],
+      [&#x27;codetabs&#x27;,&#x27;https://api.codetabs.com/v1/proxy/?quest=&#x27;+encodeURIComponent(U)],
+      [&#x27;jina&#x27;,&#x27;https://r.jina.ai/&#x27;+U,20000]];
+    var errs=[]; for(var i=0;i&lt;list.length;i++){ try{ return await tryGet(list[i][1], list[i][2]); }catch(e){ errs.push(list[i][0]+&#x27;:&#x27;+String(e&amp;&amp;e.message||e).replace(&#x27;Failed to fetch&#x27;,&#x27;차단&#x27;).replace(/signal is aborted.*/,&#x27;시간초과&#x27;).slice(0,30)); } }
+    throw new Error(errs.join(&#x27; / &#x27;)); }
+  window.convAutoKey=function(){ var cur=KEY();
+    var v=prompt(&#x27;KOSIS OpenAPI 인증키를 입력하세요.\n(이 휴대폰에만 저장되며 파일·설정 내보내기에는 들어가지 않습니다)\n&#x27;+(cur?&#x27;※ 이미 저장됨 — 새 키를 넣으면 바뀌고, 지우고 확인하면 삭제&#x27;:&#x27;&#x27;), &#x27;&#x27;);
+    if(v===null) return; v=v.trim();
+    if(!v &amp;&amp; cur){ if(!confirm(&#x27;저장된 인증키를 삭제할까요?&#x27;)) return; }
+    try{ if(v) localStorage.setItem(KK,v); else localStorage.removeItem(KK); }catch(e){}
+    if(v) window.convAutoFetch(true); else msg(&#x27;인증키 삭제됨 · 직접 입력값 사용&#x27;); };
+  window.convAutoFetch=async function(force){
+    var p=period(), cache=null; try{ cache=JSON.parse(localStorage.getItem(CK)||&#x27;null&#x27;); }catch(e){}
+    if(!force &amp;&amp; cache &amp;&amp; cache.start===p.start &amp;&amp; cache.end===p.end){ apply(cache); return; }
+    if(!KEY()){ msg(&#x27;🔑 인증키를 한 번 입력하면 1월1일·7월1일 기준으로 자동조회합니다 · 지금은 입력값 사용&#x27;); return; }
+    mark(null); msg(&#x27;자동조회 중… (&#x27;+fmt(p.start)+&#x27;~&#x27;+fmt(p.end)+&#x27;) · 최대 1분 걸릴 수 있음&#x27;);
+    try{ var rows=await load(p); var by={};
+      rows.forEach(function(r){ if(r.C2_NM===&#x27;전국&#x27; &amp;&amp; r.C1_NM===&#x27;종합&#x27;){ var v=parseFloat(r.DT); if(isFinite(v)) by[r.PRD_DE]=v; } });
+      var ks=Object.keys(by).filter(function(k){ return k&gt;=p.start &amp;&amp; k&lt;=p.end; }).sort();
+      if(ks.length&lt;6) throw new Error(ks.length+&#x27;개월만 조회됨&#x27;);
+      var avg=ks.reduce(function(a,k){ return a+by[k]; },0)/ks.length;
+      var r={eff:p.eff, start:p.start, end:p.end, avg:avg, rate:Math.floor(avg*10+1e-9)/10};
+      try{ localStorage.setItem(CK, JSON.stringify(r)); }catch(e){}
+      apply(r);
+    }catch(e){
+      if(cache){ apply(cache); mark(false); msg(&#x27;자동조회 실패(&#x27;+(e&amp;&amp;e.message||&#x27;&#x27;)+&#x27;) → 이전 조회값 &#x27;+cache.rate+&#x27;% (&#x27;+fmt(cache.start)+&#x27;~&#x27;+fmt(cache.end)+&#x27;) · 직접 입력 가능&#x27;,&#x27;#C62828&#x27;); }
+      else { mark(false); msg(&#x27;자동조회 실패 (&#x27;+(e&amp;&amp;e.message||&#x27;&#x27;)+&#x27;) · 직접 입력하세요&#x27;,&#x27;#C62828&#x27;); } }
+  };
+  function start(){ setTimeout(function(){ window.convAutoFetch(false); }, 800); }
+  if(document.readyState===&#x27;complete&#x27;) start(); else window.addEventListener(&#x27;load&#x27;, start);
+})();
 &lt;/script&gt;
 &lt;/body&gt;
 &lt;/html&gt;
@@ -28908,7 +28977,7 @@ document.querySelectorAll(&#x27;.won-input&#x27;).forEach(el=&gt;{
   }
   function paint(){
     /* 26.12.14: 본인 증빙소득 2,400만원 초과 → 배우자 인정·추정소득 인정 안 됨 → 선택버튼 숨김(선택돼 있었으면 증빙소득으로) */
-    { const over = ST.self===&#x27;proof&#x27; &amp;&amp; n(&#x27;income&#x27;)&gt;24000000; const spBlock = ST.self===&#x27;proof&#x27;; /* 26.12.14: 본인 증빙소득이면 배우자 인정·추정소득 불가 → 숨김 */
+    { const over = ST.self===&#x27;proof&#x27; &amp;&amp; window.__jsIncTouched &amp;&amp; n(&#x27;income&#x27;)&gt;24000000; /* 26.12.14: 파일 열 때는 3개 다 보이고, 증빙소득을 입력·수정해 2,400만원 초과일 때 숨김 */ const spBlock = ST.self===&#x27;proof&#x27;; /* 26.12.14: 본인 증빙소득이면 배우자 인정·추정소득 불가 → 숨김 */
       const nb=box.querySelector(&#x27;.jsi-seg[data-k=&quot;sp&quot;] button[data-v=&quot;noadd&quot;]&#x27;); if(nb) nb.style.display = spBlock? &#x27;none&#x27; : &#x27;&#x27;;
       box.querySelectorAll(&#x27;.jsi-seg[data-k=&quot;self&quot;] button[data-v=&quot;recog&quot;], .jsi-seg[data-k=&quot;self&quot;] button[data-v=&quot;est&quot;]&#x27;).forEach(x=&gt;x.style.display = over? &#x27;none&#x27; : &#x27;&#x27;); /* 26.12.14: 본인 소득 2,400만원 초과 → 본인 인정·추정소득도 불가 */ if(spBlock &amp;&amp; ST.sp===&#x27;noadd&#x27;){ ST.sp=&#x27;proof&#x27;; rerender(); } }
     { const sc=g(&#x27;spCard&#x27;); if(sc){ sc.disabled=true; if(sc.value){ sc.value=&#x27;&#x27;; const w=sc.closest(&#x27;.won-wrap&#x27;); if(w) w.classList.remove(&#x27;has-value&#x27;); } } } /* 배우자 신용카드: 입력 불가 · 안내문구 표시 */
@@ -28938,7 +29007,9 @@ document.querySelectorAll(&#x27;.won-input&#x27;).forEach(el=&gt;{
     try{ const fe=window.frameElement, pw=window.parent; if(fe&amp;&amp;pw&amp;&amp;pw!==window){ const r=fe.getBoundingClientRect(); const top=Math.max(0,-r.top), h=Math.min(r.bottom,pw.innerHeight)-Math.max(r.top,0); m.style.top=top+&#x27;px&#x27;; m.style.bottom=&#x27;auto&#x27;; m.style.height=Math.max(240,h)+&#x27;px&#x27;; } }catch(e){}
     m.style.display=&#x27;flex&#x27;; }
   [&#x27;jsHealth&#x27;,&#x27;jsCard&#x27;,&#x27;spProof&#x27;,&#x27;spHealth&#x27;,&#x27;spCard&#x27;,&#x27;jsPension&#x27;,&#x27;spPension&#x27;].forEach(id=&gt;{ const el=g(id); if(el){ el.addEventListener(&#x27;input&#x27;,update); el.addEventListener(&#x27;change&#x27;,update); } });
-  { const inc=g(&#x27;income&#x27;); if(inc){ inc.addEventListener(&#x27;input&#x27;,()=&gt;{ if(ST.self===&#x27;proof&#x27;){ paint(); } }); } }
+  { const inc=g(&#x27;income&#x27;); if(inc){ inc.addEventListener(&#x27;input&#x27;,(e)=&gt;{ if(e &amp;&amp; e.isTrusted) window.__jsIncTouched=true; if(ST.self===&#x27;proof&#x27;){ paint(); } });
+      /* 26.12.14: 휴대폰 키보드에 따라 입력 이벤트가 달라도 — 칸을 누르거나 값이 바뀌면 바로 2,400만원 기준 적용 */
+      [&#x27;focus&#x27;,&#x27;keyup&#x27;,&#x27;change&#x27;,&#x27;paste&#x27;,&#x27;compositionend&#x27;].forEach(t=&gt;inc.addEventListener(t,()=&gt;{ window.__jsIncTouched=true; if(ST.self===&#x27;proof&#x27;){ setTimeout(paint,0); } })); } }
   [&#x27;ownHouse&#x27;,&#x27;memberOwn&#x27;].forEach(id=&gt;{ const e=g(id); if(e){ e.addEventListener(&#x27;change&#x27;,table); e.addEventListener(&#x27;input&#x27;,table); } });
   setInterval(()=&gt;{ const k=String(isDsrT()); if(box.dataset.dsr!==k){ box.dataset.dsr=k; table(); } },800);
   /* 신용카드 소득 입력 시 SGI 배우자 카드소득 불가 안내창 */
@@ -30752,7 +30823,19 @@ function openDsrFromJeonse(){
 .limit-line.hf-loan-limit-row:has(#hfLimitBondSpecial), .result-summary-row:has(#sumHfBondSpecial){border:2px solid #2F5597 !important; border-radius:8px !important; margin:5px 8px !important; box-shadow:none !important;}
 .result-summary-row:has(#sumHfBondSpecial){flex-wrap:wrap !important;}
 .result-summary-row:has(#sumHfBondGeneral), .result-summary-row:has(#sumHfBondSpecial){padding-left:6px !important; padding-right:6px !important; margin:4px 0 !important;}
-&lt;/style&gt;&lt;/body&gt;
+&lt;/style&gt;&lt;script&gt;
+/* 26.12.14: 상품별금리표 기타 요율 「전월세전환율」 → 월세 환산율 연동 (직접 고치면 그 값 유지) */
+(function(){
+  function apply(v){ if(!v) return; var r=parseFloat(v[&#x27;conv-jeonse-rate&#x27;]); if(!isFinite(r)||r&lt;=0) return;
+    var el=document.getElementById(&#x27;rentConvRate&#x27;); if(!el || el.dataset.userEdit===&#x27;1&#x27;) return;
+    if(parseFloat(el.value)!==r){ el.value=String(r); el.dispatchEvent(new Event(&#x27;input&#x27;,{bubbles:true})); el.dispatchEvent(new Event(&#x27;change&#x27;,{bubbles:true})); } }
+  var el=document.getElementById(&#x27;rentConvRate&#x27;); if(el) el.addEventListener(&#x27;input&#x27;,function(e){ if(e.isTrusted) el.dataset.userEdit=&#x27;1&#x27;; });
+  window.addEventListener(&#x27;message&#x27;,function(e){ var d=e.data; if(d &amp;&amp; d.type===&#x27;wdStress&#x27;) apply(d.v); });
+  try{ apply(JSON.parse(localStorage.getItem(&#x27;wdStressDsr_v1&#x27;)||&#x27;null&#x27;)); }catch(e){}
+  try{ parent!==window &amp;&amp; parent.postMessage({type:&#x27;wdStressReq&#x27;},&#x27;*&#x27;); }catch(e){}
+})();
+&lt;/script&gt;
+&lt;/body&gt;
 
 
 &lt;/html&gt;"></iframe>
@@ -38577,8 +38660,8 @@ html.app-dark .dk-keep{filter:invert(.92) hue-rotate(180deg);}
     doc.addEventListener('touchstart', function(e){
       var el = e.target; if(!usable(el)) { cand=null; return; }
       cand = el; var p = e.touches[0]; sx = p.clientX; sy = p.clientY;
-      e.preventDefault();
-    }, {capture:true, passive:false});
+      /* 26.12.14: 선택칸 위에서 시작한 손가락 스크롤이 막히던 문제 → touchstart에서는 막지 않고, 움직이지 않고 뗐을 때만 선택창 열기 */
+    }, {capture:true, passive:true});
     doc.addEventListener('touchmove', function(e){
       if(!cand) return; var p = e.touches[0];
       if(Math.abs(p.clientX-sx)>10 || Math.abs(p.clientY-sy)>10) cand = null;
@@ -39255,8 +39338,7 @@ window.addEventListener('message',function(e){ var d=e.data; if(!d||d.type!=='wd
 (function(){ var last=null;
   function fr(tl){ var f=document.querySelector('iframe[title="'+tl+'"]'); return f&&f.contentWindow; }
   window.addEventListener('message',function(e){ var d=e.data; if(!d) return;
-    if(d.type==='wdStress'){ last=d.v; var w=fr('담보대출계산기'); if(w) w.postMessage({type:'wdStress', v:d.v},'*'); }
-    else if(d.type==='wdStressReq'){ if(last){ var w2=fr('담보대출계산기'); if(w2) w2.postMessage({type:'wdStress', v:last},'*'); } else { var r=fr('우리은행 상품별 금리표'); if(r) r.postMessage({type:'wdStressReq'},'*'); } }
+    if(d.type==='wdStress'){ last=d.v; ['담보대출계산기','전세대출계산기'].forEach(function(t){ var w=fr(t); if(w) w.postMessage({type:'wdStress', v:d.v},'*'); }); } else if(d.type==='wdStressReq'){ if(last){ ['담보대출계산기','전세대출계산기'].forEach(function(t){ var w2=fr(t); if(w2) w2.postMessage({type:'wdStress', v:last},'*'); }); } else { var r=fr('우리은행 상품별 금리표'); if(r) r.postMessage({type:'wdStressReq'},'*'); } }
   });
 })();
 </script>
