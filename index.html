@@ -19209,7 +19209,7 @@ renderHistory(0);
             &lt;div class=&quot;jsi-slot&quot; data-s=&quot;noadd&quot;&gt;&lt;div style=&quot;border:1.5px solid #C62828; border-radius:8px; background:#FFF5F5; padding:9px 10px; text-align:center; font-size:13.5px; font-weight:900; color:#C62828; letter-spacing:-.3px;&quot;&gt;배우자 소득 합산 불가&lt;/div&gt;&lt;/div&gt;
           &lt;/div&gt;
           &lt;div id=&quot;jsIncSum&quot;&gt;&lt;/div&gt;
-          &lt;div class=&quot;jsi-note&quot; style=&quot;font-size:10px; line-height:1.45; color:#64748B; letter-spacing:-.3px; margin-top:4px; word-break:keep-all;&quot;&gt;※ 대출한도 소득 = 기관별 큰 금액 · &lt;b&gt;HUG&lt;/b&gt; 증빙소득만 · &lt;b&gt;HF&lt;/b&gt; 증빙 또는 인정(건강보험, 최대 2천만원) · &lt;b&gt;SGI&lt;/b&gt; 증빙·인정(최대 5천만원)·추정(신용카드, 최대 5천만원)&lt;br&gt;※ SGI 인정·추정소득은 &lt;b style=&quot;color:#C62828;&quot;&gt;부부합산 증빙소득 2,400만원 이하&lt;/b&gt;일 때만 · 인정·추정소득은 배우자 합산 불가&lt;span id=&quot;jsIncDsrNote&quot;&gt;&lt;br&gt;※ 전세대출 DSR 산출소득은 &lt;b style=&quot;color:#C62828;&quot;&gt;본인소득만 인정 (배우자 합산 불가)&lt;/b&gt;&lt;/span&gt;&lt;/div&gt;
+          &lt;div class=&quot;jsi-note&quot; style=&quot;font-size:10px; line-height:1.45; color:#64748B; letter-spacing:-.3px; margin-top:4px; word-break:keep-all;&quot;&gt;※ 대출한도 소득 = &lt;b&gt;선택한 소득 탭만&lt;/b&gt; 계산 · &lt;b&gt;HUG&lt;/b&gt; 증빙소득만 · &lt;b&gt;HF&lt;/b&gt; 증빙 또는 인정(건강보험, 최대 2천만원) · &lt;b&gt;SGI&lt;/b&gt; 증빙·인정(최대 5천만원)·추정(신용카드, 최대 5천만원)&lt;br&gt;※ SGI 인정·추정소득은 &lt;b style=&quot;color:#C62828;&quot;&gt;부부합산 증빙소득 2,400만원 이하&lt;/b&gt;일 때만 · 인정·추정소득은 배우자 합산 불가&lt;span id=&quot;jsIncDsrNote&quot;&gt;&lt;br&gt;※ 전세대출 DSR 산출소득은 &lt;b style=&quot;color:#C62828;&quot;&gt;본인소득만 인정 (배우자 합산 불가)&lt;/b&gt;&lt;/span&gt;&lt;/div&gt;
         &lt;/div&gt;
         &lt;div class=&quot;field full&quot;&gt;&lt;div class=&quot;subrow&quot;&gt;
           &lt;div class=&quot;field&quot;&gt;&lt;label&gt;분할상환 여부&lt;/label&gt;
@@ -28919,7 +28919,7 @@ document.querySelectorAll(&#x27;.won-input&#x27;).forEach(el=&gt;{
   const g=id=&gt;document.getElementById(id), n=id=&gt;+String((g(id)||{}).value||&#x27;&#x27;).replace(/[^\d]/g,&#x27;&#x27;)||0, W=v=&gt;Math.round(v).toLocaleString(&#x27;ko-KR&#x27;)+&#x27;원&#x27;;
   const box=g(&#x27;jsIncBox&#x27;); if(!box) return;
   const ST={mode:&#x27;self&#x27;, self:&#x27;proof&#x27;, sp:&#x27;proof&#x27;, selfR:&#x27;hea&#x27;, spR:&#x27;hea&#x27;}; let proofVal=null;
-  const recH=v=&gt;Math.trunc((v/3)/0.03595*12*0.95), recP=v=&gt;Math.trunc((v/3)/0.095*12*0.95), estC=v=&gt;Math.trunc(v/0.409*0.9);
+  const TR=x=&gt;Math.trunc(Math.round(x*1e4)/1e4); /* 소수 계산오차(11,999,999.99→1원 부족) 보정 */ const recH=v=&gt;TR((v/3)/0.03595*12*0.95), recP=v=&gt;TR((v/3)/0.095*12*0.95), estC=v=&gt;TR(v/0.409*0.9);
   const C20=20000000, C50=50000000;
   /* DSR 대상: 본인·배우자 주택보유 또는 세대원 주택보유 */
   const isDsrT=()=&gt;{ const o=g(&#x27;ownHouse&#x27;), mo=g(&#x27;memberOwn&#x27;); return (o &amp;&amp; o.value!==&#x27;미보유&#x27;) || (mo &amp;&amp; mo.value===&#x27;보유&#x27;); };
@@ -28943,11 +28943,13 @@ document.querySelectorAll(&#x27;.won-input&#x27;).forEach(el=&gt;{
     const rH = n(&#x27;jsHealth&#x27;)? recH(n(&#x27;jsHealth&#x27;)) : 0, rP = n(&#x27;jsPension&#x27;)? recP(n(&#x27;jsPension&#x27;)) : 0, eC = n(&#x27;jsCard&#x27;)? estC(n(&#x27;jsCard&#x27;)) : 0;
     const sgiOk = hh&lt;=24000000;
     const P = (bas)=&gt;({v:hh, me:selfProof, sp:spP, bas:&#x27;proof&#x27;});
-    const hfR = Math.min(rH, C20);
-    const hf = hfR&gt;hh? {v:hfR, me:hfR, sp:0, bas:&#x27;recog&#x27;} : P();
-    const sgiR = sgiOk? Math.min(Math.max(rH,rP), C50) : 0, sgiE = sgiOk? Math.min(eC, C50) : 0;
-    let sgi = P(); if(sgiR&gt;sgi.v) sgi={v:sgiR, me:sgiR, sp:0, bas:&#x27;recog&#x27;}; if(sgiE&gt;sgi.v) sgi={v:sgiE, me:sgiE, sp:0, bas:&#x27;est&#x27;};
-    const hug = P();
+    /* 26.12.15: 선택한 소득 탭(증빙/인정/추정)만 계산 — 다른 탭에 남아 있는 입력값은 사용 안 함 */
+    const O=(v,b)=&gt;({v:v, me:v, sp:0, bas:(v&gt;0? b : &#x27;na&#x27;)});
+    let hf, hug, sgi;
+    if(ST.self===&#x27;recog&#x27;){ const isN = ST.selfR===&#x27;nps&#x27;, rr = isN? rP : rH;
+      hf = isN? O(0,&#x27;recog&#x27;) : O(Math.min(rH, C20),&#x27;recog&#x27;); hug = O(0,&#x27;recog&#x27;); sgi = O(sgiOk? Math.min(rr, C50) : 0,&#x27;recog&#x27;); }
+    else if(ST.self===&#x27;est&#x27;){ hf = O(0,&#x27;est&#x27;); hug = O(0,&#x27;est&#x27;); sgi = O(sgiOk? Math.min(eC, C50) : 0,&#x27;est&#x27;); }
+    else { hf = P(); hug = P(); sgi = P(); }
     const me={gen:meSel.gen, hf:hf.me, hug:hug.me, sgi:sgi.me}, sp={gen:0, hf:hf.sp, hug:hug.sp, sgi:sgi.sp};
     return {me, sp, hf:hf.v, hug:hug.v, sgi:sgi.v, bas:{hf:hf.bas, hug:hug.bas, sgi:sgi.bas}, hh, sgiOk, rH, rP, eC};
   }
@@ -28967,7 +28969,7 @@ document.querySelectorAll(&#x27;.won-input&#x27;).forEach(el=&gt;{
   function table(){
     const r=calc(), sum=ST.mode===&#x27;sum&#x27;, el=g(&#x27;jsIncSum&#x27;); if(!el) return;
     const BN={proof:&#x27;증빙&#x27;, recog:&#x27;인정&#x27;, est:&#x27;추정&#x27;};
-    const tag=b=&gt;&#x27;&lt;span style=&quot;display:block; font-size:9.5px; font-weight:800; color:&#x27;+(b===&#x27;proof&#x27;?&#x27;#64748B&#x27;:&#x27;#C62828&#x27;)+&#x27;; line-height:1.1;&quot;&gt;&#x27;+BN[b]+&#x27;소득&lt;/span&gt;&#x27;;
+    const tag=b=&gt;&#x27;&lt;span style=&quot;display:block; font-size:9.5px; font-weight:800; color:&#x27;+(b===&#x27;proof&#x27;?&#x27;#64748B&#x27;:(b===&#x27;na&#x27;?&#x27;#94A3B8&#x27;:&#x27;#C62828&#x27;))+&#x27;; line-height:1.1;&quot;&gt;&#x27;+(b===&#x27;na&#x27;?&#x27;미적용&#x27;:BN[b]+&#x27;소득&#x27;)+&#x27;&lt;/span&gt;&#x27;;
     const row=(nm,col,k)=&gt;&#x27;&lt;tr&gt;&lt;td style=&quot;color:&#x27;+col+&#x27;;&quot;&gt;&#x27;+nm+&#x27;&lt;/td&gt;&lt;td&gt;&#x27;+W(r.me[k])+tag(r.bas[k])+&#x27;&lt;/td&gt;&#x27;+(sum?&#x27;&lt;td&gt;&#x27;+(r.bas[k]===&#x27;proof&#x27;? W(r.sp[k]) : &#x27;&lt;span class=&quot;no&quot;&gt;미적용&lt;/span&gt;&#x27;)+&#x27;&lt;/td&gt;&#x27;:&#x27;&#x27;)+&#x27;&lt;td style=&quot;font-weight:900; color:#1F3B57;&quot;&gt;&#x27;+W(r[k])+&#x27;&lt;/td&gt;&lt;/tr&gt;&#x27;;
     el.innerHTML=&#x27;&lt;table&gt;&lt;tr&gt;&lt;th&gt;보증기관&lt;/th&gt;&lt;th&gt;본인&lt;/th&gt;&#x27;+(sum?&#x27;&lt;th&gt;배우자&lt;/th&gt;&#x27;:&#x27;&#x27;)+&#x27;&lt;th&gt;&#x27;+(sum?&#x27;합산소득&#x27;:&#x27;계산소득&#x27;)+&#x27;&lt;/th&gt;&lt;/tr&gt;&#x27;
       +row(&#x27;HF&#x27;,&#x27;#1B7A43&#x27;,&#x27;hf&#x27;)+row(&#x27;HUG&#x27;,&#x27;#6A3FA0&#x27;,&#x27;hug&#x27;)+row(&#x27;SGI&#x27;,&#x27;#1D5FBF&#x27;,&#x27;sgi&#x27;)+&#x27;&lt;/table&gt;&#x27;
