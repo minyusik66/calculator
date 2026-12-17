@@ -4318,14 +4318,14 @@ function syncRealFromApt(label, gasan, pref, hq, liq, base) {
   const add02Labels=[&#x27;5년고정혼합 (20~25년)&#x27;,&#x27;5년고정혼합 (25년↑)&#x27;,&#x27;5년 변동 (15~20년)&#x27;,&#x27;5년 변동 (20~25년)&#x27;,&#x27;5년 변동 (25년↑)&#x27;];
   /* 26.10.20: 아파트론 변경 시 부동산론 가산금리는 그대로 유지 (우대·본부조정·유동성·기준금리만 연동) */
   pi.value=fmt(pref);
-  /* 26.12.16: 아파트론 본부조정을 바꿨을 때만 부동산론 본부조정 연동 (5년변동은 +0.20%).
+  /* 26.12.16: 아파트론 본부조정을 바꿨을 때만 부동산론 본부조정 연동 (5년변동은 -0.20%).
      부동산론 본부조정을 직접 고친 값은 아파트론 값을 다시 바꿀 때까지 유지 */
   window.__aptHqLast=window.__aptHqLast||{};
   var __lk=label.trim();
   if(window.__aptHqLast[__lk]===undefined){ window.__aptHqLast[__lk]=fmt(hq); }
   else if(window.__aptHqLast[__lk]!==fmt(hq)){
     window.__aptHqLast[__lk]=fmt(hq);
-    hi.value=fmt(hq + (/5년\s*변동/.test(__lk)?0.20:0));
+    hi.value=fmt(hq - (/5년\s*변동/.test(__lk)?0.20:0));
     try{ if(window.__dirty&amp;&amp;hi.id) window.__dirty.add(hi.id); }catch(e){}
   }
   li.value=fmt(liq || 0);
@@ -5228,7 +5228,7 @@ document.addEventListener(&#x27;visibilitychange&#x27;, () =&gt; { if (document.
 window.addEventListener(&#x27;pageshow&#x27;, () =&gt; adoptNewerStored(false));
 &lt;/script&gt;
 &lt;style&gt;
-#apt-tbody td.final-rate.home-same::after{content:&#x27; ✓&#x27;;color:#2E7D32;font-size:0.7em;}
+#apt-tbody td.final-rate.home-same::before{content:'✓ ';color:#2E7D32;font-size:0.7em;}
 #apt-tbody td.final-rate.home-diff{outline:2px solid #C62828;outline-offset:-2px;}
 #apt-tbody td.final-rate.home-diff::after{content:attr(data-home);display:block;color:#C62828;font-size:0.62em;font-weight:700;line-height:1.1;}
 &lt;/style&gt;
@@ -5238,8 +5238,8 @@ window.addEventListener(&#x27;pageshow&#x27;, () =&gt; adoptNewerStored(false));
 (function(){
   window.__homeApt=null;
   const keyOf=r=&gt;{ const lb=String(r.cells[1]?r.cells[1].textContent:&#x27;&#x27;).replace(/\s+/g,&#x27;&#x27;);
-    if(r.classList.contains(&#x27;row-loanbase&#x27;)) return &#x27;y5&#x27;; if(/신규COFIX6개월/.test(lb)) return &#x27;new6&#x27;; if(/신잔액COFIX6개월/.test(lb)) return &#x27;res6&#x27;; return null; };
-  const NM={y5:&#x27;5년변동(25년↑)&#x27;,new6:&#x27;신규COFIX6M&#x27;,res6:&#x27;신잔액COFIX6M&#x27;};
+    if(r.classList.contains(&#x27;row-loanbase&#x27;)) return &#x27;y5&#x27;; if(/신규COFIX6개월/.test(lb)) return &#x27;new6&#x27;; if(/신규COFIX12개월/.test(lb)) return &#x27;new12&#x27;; if(/신잔액COFIX6개월/.test(lb)) return &#x27;res6&#x27;; if(/신잔액COFIX12개월/.test(lb)) return &#x27;res12&#x27;; return null; };
+  const NM={y5:&#x27;5년변동(25년↑)&#x27;,new6:&#x27;신규COFIX6M&#x27;,new12:&#x27;신규COFIX12M&#x27;,res6:&#x27;신잔액COFIX6M&#x27;,res12:&#x27;신잔액COFIX12M&#x27;};
   function upd(){
     const el=document.getElementById(&#x27;aptHomeCmp&#x27;); if(!el) return;
     const h=window.__homeApt;
@@ -5249,7 +5249,7 @@ window.addEventListener(&#x27;pageshow&#x27;, () =&gt; adoptNewerStored(false));
     let n=0; const diffs=[];
     rows.forEach(r=&gt;{ if(r.classList.contains(&#x27;row-hidden&#x27;)) return; const k=keyOf(r); const c=r.querySelector(&#x27;.final-rate&#x27;); if(!k||!c||!isFinite(h.items[k])) return;
       const mine=parseFloat(c.textContent); if(!isFinite(mine)) return; n++;
-      if(Math.abs(mine-h.items[k])&lt;0.005) c.classList.add(&#x27;home-same&#x27;);
+      if(Math.abs(mine-h.items[k])&lt;0.005){ c.classList.add(&#x27;home-same&#x27;); c.setAttribute(&#x27;data-home&#x27;,&#x27;홈 &#x27;+h.items[k].toFixed(2)+&#x27; ✓&#x27;); }
       else { c.classList.add(&#x27;home-diff&#x27;); c.setAttribute(&#x27;data-home&#x27;,&#x27;홈 &#x27;+h.items[k].toFixed(2)); diffs.push(NM[k]+&#x27; &#x27;+mine.toFixed(2)+&#x27;/&#x27;+h.items[k].toFixed(2)); } });
     if(!n){ el.style.display=&#x27;none&#x27;; return; }
     const when=h.date?(&#x27; · 홈페이지 &#x27;+h.date+(h.auto?&#x27;&#x27;:&#x27; 내장값&#x27;)):&#x27;&#x27;;
@@ -5267,7 +5267,7 @@ window.addEventListener(&#x27;pageshow&#x27;, () =&gt; adoptNewerStored(false));
 })();
 &lt;/script&gt;
 &lt;style&gt;
-#jeonse-hf td.final-rate.home-same::after,#jeonse-hug td.final-rate.home-same::after,#jeonse-sgi td.final-rate.home-same::after{content:&#x27; ✓&#x27;;color:#2E7D32;font-size:0.7em;}
+#jeonse-hf td.final-rate.home-same::before,#jeonse-hug td.final-rate.home-same::before,#jeonse-sgi td.final-rate.home-same::before{content:'✓ ';color:#2E7D32;font-size:0.7em;}
 #jeonse-hf td.final-rate.home-diff,#jeonse-hug td.final-rate.home-diff,#jeonse-sgi td.final-rate.home-diff{outline:2px solid #C62828;outline-offset:-2px;}
 #jeonse-hf td.final-rate.home-diff::after,#jeonse-hug td.final-rate.home-diff::after,#jeonse-sgi td.final-rate.home-diff::after{content:attr(data-home);display:block;color:#C62828;font-size:0.62em;font-weight:700;line-height:1.1;}
 &lt;/style&gt;
@@ -5287,7 +5287,7 @@ window.addEventListener(&#x27;pageshow&#x27;, () =&gt; adoptNewerStored(false));
     G.forEach(([g,tb,nm])=&gt;{ const it=h.items[g]; if(!it) return; let m=0;
       document.querySelectorAll(&#x27;#&#x27;+tb+&#x27; tr&#x27;).forEach(r=&gt;{ if(r.classList.contains(&#x27;row-hidden&#x27;)) return; const k=keyOf(r.cells[1]?r.cells[1].textContent:&#x27;&#x27;); const c=r.querySelector(&#x27;.final-rate&#x27;); if(!k||!c||!isFinite(it[k])) return;
         const mine=parseFloat(c.textContent); if(!isFinite(mine)) return; n++; m++;
-        if(Math.abs(mine-it[k])&lt;0.005) c.classList.add(&#x27;home-same&#x27;);
+        if(Math.abs(mine-it[k])&lt;0.005){ c.classList.add(&#x27;home-same&#x27;); c.setAttribute(&#x27;data-home&#x27;,&#x27;홈 &#x27;+it[k].toFixed(2)+&#x27; ✓&#x27;); }
         else { c.classList.add(&#x27;home-diff&#x27;); c.setAttribute(&#x27;data-home&#x27;,&#x27;홈 &#x27;+it[k].toFixed(2)); diffs.push(nm+&#x27; &#x27;+NM[k]+&#x27; &#x27;+mine.toFixed(2)+&#x27;/&#x27;+it[k].toFixed(2)); } });
       if(m) used.push(nm); });
     if(!n){ el.style.display=&#x27;none&#x27;; return; }
@@ -5306,7 +5306,7 @@ window.addEventListener(&#x27;pageshow&#x27;, () =&gt; adoptNewerStored(false));
 })();
 &lt;/script&gt;
 &lt;style&gt;
-#real-tbody td.final-rate.home-same::after{content:&#x27; ✓&#x27;;color:#2E7D32;font-size:0.7em;}
+#real-tbody td.final-rate.home-same::before{content:'✓ ';color:#2E7D32;font-size:0.7em;}
 #real-tbody td.final-rate.home-diff{outline:2px solid #C62828;outline-offset:-2px;}
 #real-tbody td.final-rate.home-diff::after{content:attr(data-home);display:block;color:#C62828;font-size:0.62em;font-weight:700;line-height:1.1;}
 &lt;/style&gt;
@@ -5315,8 +5315,8 @@ window.addEventListener(&#x27;pageshow&#x27;, () =&gt; adoptNewerStored(false));
 (function(){
   window.__homeReal=null;
   const keyOf=r=&gt;{ const lb=String(r.cells[1]?r.cells[1].textContent:&#x27;&#x27;).replace(/\s+/g,&#x27;&#x27;);
-    if(r.classList.contains(&#x27;row-loanbase&#x27;)) return &#x27;y5&#x27;; if(/신규COFIX6개월/.test(lb)) return &#x27;new6&#x27;; if(/신잔액COFIX6개월/.test(lb)) return &#x27;res6&#x27;; return null; };
-  const NM={y5:&#x27;5년변동(25년↑)&#x27;,new6:&#x27;신규COFIX6M&#x27;,res6:&#x27;신잔액COFIX6M&#x27;};
+    if(r.classList.contains(&#x27;row-loanbase&#x27;)) return &#x27;y5&#x27;; if(/신규COFIX6개월/.test(lb)) return &#x27;new6&#x27;; if(/신규COFIX12개월/.test(lb)) return &#x27;new12&#x27;; if(/신잔액COFIX6개월/.test(lb)) return &#x27;res6&#x27;; if(/신잔액COFIX12개월/.test(lb)) return &#x27;res12&#x27;; return null; };
+  const NM={y5:&#x27;5년변동(25년↑)&#x27;,new6:&#x27;신규COFIX6M&#x27;,new12:&#x27;신규COFIX12M&#x27;,res6:&#x27;신잔액COFIX6M&#x27;,res12:&#x27;신잔액COFIX12M&#x27;};
   function upd(){
     const el=document.getElementById(&#x27;realHomeCmp&#x27;); if(!el) return;
     const h=window.__homeReal;
@@ -5326,7 +5326,7 @@ window.addEventListener(&#x27;pageshow&#x27;, () =&gt; adoptNewerStored(false));
     let n=0; const diffs=[];
     rows.forEach(r=&gt;{ if(r.classList.contains(&#x27;row-hidden&#x27;)) return; const k=keyOf(r); const c=r.querySelector(&#x27;.final-rate&#x27;); if(!k||!c||!isFinite(h.items[k])) return;
       const mine=parseFloat(c.textContent); if(!isFinite(mine)) return; n++;
-      if(Math.abs(mine-h.items[k])&lt;0.005) c.classList.add(&#x27;home-same&#x27;);
+      if(Math.abs(mine-h.items[k])&lt;0.005){ c.classList.add(&#x27;home-same&#x27;); c.setAttribute(&#x27;data-home&#x27;,&#x27;홈 &#x27;+h.items[k].toFixed(2)+&#x27; ✓&#x27;); }
       else { c.classList.add(&#x27;home-diff&#x27;); c.setAttribute(&#x27;data-home&#x27;,&#x27;홈 &#x27;+h.items[k].toFixed(2)); diffs.push(NM[k]+&#x27; &#x27;+mine.toFixed(2)+&#x27;/&#x27;+h.items[k].toFixed(2)); } });
     if(!n){ el.style.display=&#x27;none&#x27;; return; }
     const when=h.date?(&#x27; · 홈페이지 &#x27;+h.date+(h.auto?&#x27;&#x27;:&#x27; 내장값&#x27;)):&#x27;&#x27;;
@@ -5352,7 +5352,7 @@ window.addEventListener(&#x27;pageshow&#x27;, () =&gt; adoptNewerStored(false));
   }); })();
 &lt;/script&gt;
 &lt;style&gt;
-#base-rate-tbody td.home-same::after{content:&#x27;✓ 홈페이지 동일&#x27;;display:block;color:#2E7D32;font-size:0.6em;font-weight:800;line-height:1.2;margin-top:2px;}
+#base-rate-tbody td.home-same{white-space:nowrap;}#base-rate-tbody td.home-same::before{content:'✓ ';color:#2E7D32;font-size:0.7em;font-weight:800;}#base-rate-tbody td.home-same input{width:44px !important;}
 #base-rate-tbody td.home-diff{outline:2.5px solid #C62828 !important;outline-offset:-3px;}
 #base-rate-tbody td.home-diff::after{content:attr(data-home);display:block;color:#C62828;font-size:0.62em;font-weight:800;line-height:1.2;margin-top:2px;}
 &lt;/style&gt;
@@ -5369,7 +5369,7 @@ window.addEventListener(&#x27;pageshow&#x27;, () =&gt; adoptNewerStored(false));
     let n=0; const diffs=[];
     MAP.forEach(([id,k,nm])=&gt;{ const i=document.getElementById(id); const td=i&amp;&amp;i.closest(&#x27;td&#x27;); const tr=td&amp;&amp;td.parentElement; if(!td||!isFinite(h[k])||(tr&amp;&amp;tr.classList.contains(&#x27;row-hidden&#x27;))) return;
       const mine=parseFloat(i.value); if(!isFinite(mine)) return; n++;
-      if(Math.abs(mine-h[k])&lt;0.005) td.classList.add(&#x27;home-same&#x27;);
+      if(Math.abs(mine-h[k])&lt;0.005){ td.classList.add(&#x27;home-same&#x27;); td.setAttribute(&#x27;data-home&#x27;,&#x27;홈 &#x27;+h[k].toFixed(2)+&#x27; ✓&#x27;); }
       else { td.classList.add(&#x27;home-diff&#x27;); td.setAttribute(&#x27;data-home&#x27;,&#x27;홈 &#x27;+h[k].toFixed(2)); diffs.push(nm+&#x27; &#x27;+mine.toFixed(2)+&#x27;/&#x27;+h[k].toFixed(2)); } });
     if(!n){ el.style.display=&#x27;none&#x27;; return; }
     const src=&#x27; · 홈페이지 COFIX &#x27;+(h._cofixDate||&#x27;-&#x27;)+(h._okc?&#x27;&#x27;:&#x27; 내장값&#x27;)+&#x27; / 기준금리현황 &#x27;+(h._varDate||&#x27;-&#x27;)+(h._okv?&#x27;&#x27;:&#x27; 내장값&#x27;);
@@ -7360,7 +7360,7 @@ function wDoLookup(){
 
   .main-type-tabs{display:inline-flex; gap:3px;}
   .main-type-tab{
-    font-size:10.5px; font-weight:700; padding:4px 11px; border-radius:12px;
+    font-size:9.5px; font-weight:700; padding:3px 7px; border-radius:12px; white-space:nowrap;
     border:1px solid var(--line); background:var(--panel2); color:var(--ink-soft); cursor:pointer;
   }
   .main-type-tab.active{background:var(--gold); color:#0F1830; border-color:var(--gold);}
@@ -7606,15 +7606,15 @@ table.fee.final-fee.two tr.total &gt; th{font-size:10.5px !important; letter-spa
 #creditCutBox .cc-t{font-size:12px; font-weight:900; color:#B42318; margin-bottom:4px; letter-spacing:-.3px;}
 #creditCutBox .cc-t small{font-size:9.5px; color:#7a4a44; font-weight:600;}
 #creditCutBox table{width:100%; border-collapse:collapse; table-layout:fixed; font-size:11px; background:#fff;}
-#creditCutBox th,#creditCutBox td{border:1px solid #f0d2cc; padding:4px 5px; text-align:right; letter-spacing:-.4px;}
+#creditCutBox th,#creditCutBox td{border:1px solid #f0d2cc; padding:4px 3px; text-align:right; letter-spacing:-.4px; white-space:normal; word-break:keep-all; overflow-wrap:anywhere;}
 #creditCutBox thead th{background:#FCE8E4; text-align:center; font-size:10.5px; color:#7a2e25;}
 #creditCutBox tbody th{text-align:left; font-weight:800; color:#33415C;}
 #creditCutBox small{display:block; font-size:9px; color:#8a94a3; font-weight:600;}
-#creditCutBox .cc-to{font-size:12px; color:#1B5E20; white-space:nowrap;} #creditCutBox td b{white-space:nowrap;} #creditCutBox thead th{white-space:nowrap; letter-spacing:-.6px;} #creditCutBox .cc-ng{font-size:11px; color:#C62828;}
+#creditCutBox .cc-to{font-size:10px; color:#1B5E20; white-space:normal; word-break:keep-all; overflow-wrap:anywhere;} #creditCutBox td b{white-space:normal; overflow-wrap:anywhere;} #creditCutBox thead th{white-space:normal; word-break:keep-all; font-size:10px; letter-spacing:-.6px; line-height:1.25;} #creditCutBox .cc-ng{font-size:11px; color:#C62828;}
 #creditCutBox .cc-plan{font-size:11px; color:#1B5E20; background:#fff; border:1px dashed #9CCC9C; border-radius:6px; padding:4px 6px; margin-top:4px; letter-spacing:-.4px; line-height:1.45;}
-#creditCutBox td.cc-n{text-align:center; font-weight:900; color:#B42318;} #creditCutBox tr.cc-cr th{color:#6A1B9A;} #creditCutBox .cc-all{font-size:12px; color:#B42318;} #creditCutBox td.cc-ok{color:#1B5E20; font-weight:800;} #creditCutBox td.cc-bad{color:#C62828; font-weight:700;}
+#creditCutBox td.cc-n{text-align:center; font-weight:900; color:#B42318;} #creditCutBox tr.cc-cr th{color:#6A1B9A;} #creditCutBox .cc-all{font-size:11px; color:#B42318;} #creditCutBox td.cc-ok{color:#1B5E20; font-weight:800;} #creditCutBox td.cc-bad{color:#C62828; font-weight:700;}
 #creditCutBox .cc-sub{font-size:12px; font-weight:900; color:#33415C; background:#F4F7F9; border-left:4px solid #8a94a3; padding:3px 7px; margin:8px 0 3px; border-radius:3px;} #creditCutBox .cc-sub.on{border-left-color:#2E7D6B; background:#E8F5E9; color:#1B5E20;} #creditCutBox .cc-sub span{font-size:9.5px; color:#2E7D6B;} #creditCutBox .cc-sub small{display:inline; font-size:10px; color:#B42318; margin-left:4px;}
-#creditCutBox td small{white-space:nowrap;} #creditCutBox .cc-plan small{white-space:nowrap;}
+#creditCutBox td small{white-space:normal; overflow-wrap:anywhere;} #creditCutBox .cc-plan small{white-space:normal;}
 #creditCutBox .cc-note{font-size:9.5px; color:#667085; margin-top:3px; letter-spacing:-.4px; line-height:1.4;}
 &lt;/style&gt;
 &lt;style&gt;/* 26.11.25 기타부채 주택담보 잔여 입력 */
@@ -9676,8 +9676,8 @@ hr{border:0;border-top:1px solid #ddd;margin:8px 0}
           &lt;span onclick=&quot;resetIncomeInputs()&quot; title=&quot;소득초기화&quot; style=&quot;cursor:pointer; color:var(--red); font-size:9.5px; font-weight:700; line-height:1.3; padding:1px 5px; border:1px solid var(--red); border-radius:4px; white-space:nowrap;&quot;&gt;초기화&lt;/span&gt;
         &lt;/span&gt;
         &lt;span style=&quot;display:flex; align-items:center; gap:4px; flex-wrap:nowrap; white-space:nowrap; justify-content:flex-end;&quot; class=&quot;toggle-card-group&quot;&gt;
-          &lt;span class=&quot;ref-toggle&quot; id=&quot;btnDsrOfficialDoc&quot; onclick=&quot;toggleRefNote(&#x27;dsrOfficialDoc&#x27;)&quot;&gt;DSR기준&lt;/span&gt;
-          &lt;span class=&quot;ref-toggle&quot; id=&quot;btnDsrExcludeDoc&quot; onclick=&quot;toggleRefNote(&#x27;dsrExcludeDoc&#x27;)&quot;&gt;DSR제외기준&lt;/span&gt;
+          &lt;span class=&quot;ref-toggle&quot; id=&quot;btnDsrOfficialDoc&quot; onclick=&quot;toggleRefNote(&#x27;dsrOfficialDoc&#x27;)&quot;&gt;DSR기준 ?&lt;/span&gt;
+          &lt;span class=&quot;ref-toggle&quot; id=&quot;btnDsrExcludeDoc&quot; onclick=&quot;toggleRefNote(&#x27;dsrExcludeDoc&#x27;)&quot;&gt;DSR제외기준 ?&lt;/span&gt;
         &lt;/span&gt;
       &lt;/div&gt;
       &lt;div class=&quot;ref-note ic-sw&quot; id=&quot;incomeCriteriaDoc&quot; style=&quot;display:none; padding:10px 16px 14px;&quot; onfocusin=&quot;event.stopPropagation()&quot; onclick=&quot;event.stopPropagation()&quot;&gt;&lt;!-- 26.12.15: 안의 버튼 탭 시 창 닫힘 방지 --&gt;
@@ -10373,7 +10373,7 @@ sup{font-size:6.5px;}
           &lt;select id=&quot;dsrIncomeRule&quot; onchange=&quot;if(this.value===&#x27;r27&#x27;){ window.__r27BoxUntil=Date.now()+20000; clearTimeout(window.__r27BoxT); window.__r27BoxT=setTimeout(()=&gt;{ window.__r27BoxUntil=0; clearInterval(window.__r27BoxI); renderDsr(); },20000); clearInterval(window.__r27BoxI); window.__r27BoxI=setInterval(()=&gt;{ const c=document.getElementById(&#x27;r27BoxCd&#x27;); if(c) c.textContent=&#x27;⏱ &#x27;+Math.max(0,Math.ceil((window.__r27BoxUntil-Date.now())/1000))+&#x27;초&#x27;; },250); } else { window.__r27BoxUntil=0; clearInterval(window.__r27BoxI); } renderDsr();&quot;&gt;&lt;option value=&quot;current&quot;&gt;27년이전 기준&lt;/option&gt;&lt;option value=&quot;r27&quot; selected&gt;27년이후 기준(최근3개년)&lt;/option&gt;&lt;/select&gt;
         &lt;/div&gt;
         &lt;div class=&quot;ref-note&quot; id=&quot;dsrIncomeRuleFlag&quot; style=&quot;padding:0 0 8px; font-size:11px; line-height:1.5;&quot;&gt;&lt;/div&gt;
-        &lt;div class=&quot;field&quot; id=&quot;dsrIncomeTypeField&quot;&gt;&lt;label id=&quot;dsrIncomeTypeLabel&quot; style=&quot;display:flex; justify-content:space-between; align-items:center;&quot;&gt;&lt;span style=&quot;display:none;&quot;&gt;소득구분&lt;/span&gt;&lt;span onclick=&quot;(function(){var x=document.getElementById(&#x27;hrMultiPop&#x27;);x.style.display=x.style.display===&#x27;none&#x27;?&#x27;block&#x27;:&#x27;none&#x27;;})()&quot; id=&quot;hrMultiLink&quot; title=&quot;고위험 다중채무자 기준 보기&quot; style=&quot;cursor:pointer; font-size:11px; font-weight:700; color:var(--gold); text-decoration:underline; white-space:nowrap;&quot;&gt;고위험다중채무자?&lt;/span&gt;&lt;/label&gt;&lt;div id=&quot;hrMultiPop&quot; style=&quot;display:none; margin:2px 0 6px; overflow-x:auto; -webkit-overflow-scrolling:touch; border:1px solid #E0B4B4; border-radius:8px; background:#FFF7F7;&quot;&gt;&lt;table style=&quot;width:100%; min-width:0; border-collapse:collapse; font-size:8.6px; line-height:1.5; letter-spacing:-.2px; word-break:keep-all;&quot;&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #E0B4B4; padding:6px 4px; text-align:center; vertical-align:middle; font-weight:800; width:21%; background:#FDECEC; color:#8B1A1A;&quot;&gt;고위험&lt;br&gt;다중채무자&lt;span style=&quot;font-size:7.8px;&quot;&gt;(주1)&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:7.8px; font-weight:400; color:#555;&quot;&gt;(541-0530 17.7.28/&lt;br&gt;07.31~)&lt;/span&gt;&lt;/td&gt;&lt;td style=&quot;padding:6px 7px; vertical-align:top; color:#1F2937;&quot;&gt;&lt;b&gt;■ 신규시&lt;/b&gt;&lt;br&gt;&amp;nbsp;- 소득증빙자료 확인 강화 : &lt;b style=&quot;color:#C62828;&quot;&gt;신고소득 미인정&lt;/b&gt;&lt;b&gt;(주2)&lt;/b&gt;&lt;br&gt;&amp;nbsp;- &lt;b style=&quot;color:#C62828;&quot;&gt;우대금리 적용 불가&lt;/b&gt;&lt;br&gt;&lt;b&gt;■ 기간연장, 재약정시[아래에서 택일]&lt;/b&gt;&lt;br&gt;&amp;nbsp;- 비거치 분할상환방식으로 신규대환(만기일시상환금액지정 불가)&lt;br&gt;&amp;nbsp;- 대출잔액의 10% 상환(단, 연장기간 1년이내)&lt;br&gt;&amp;nbsp;- 우대금리 50% 차감 적용&lt;br&gt;&lt;div style=&quot;margin-top:4px; font-size:8.1px;&quot;&gt;&lt;span style=&quot;color:#B71C1C; font-weight:800;&quot;&gt;&lt;b&gt;(주1)&lt;/b&gt; 대출거래 금융기간 3개이상 &amp;amp; KCB 690점 이하 &amp;amp; KCB분류 DTI 80%이상&lt;/span&gt;&lt;br&gt;&lt;b&gt;(주2)&lt;/b&gt; 매출액 / 연간신용카드사용액 / 적립식수신금액 / 임대소득 및 금융소득 / 장래예상소득 등에 의한 추정 연소득 미인정&lt;/div&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/div&gt;
+        &lt;div class=&quot;field&quot; id=&quot;dsrIncomeTypeField&quot;&gt;&lt;label id=&quot;dsrIncomeTypeLabel&quot; style=&quot;display:flex; justify-content:space-between; align-items:center;&quot;&gt;&lt;span style=&quot;display:none;&quot;&gt;소득구분&lt;/span&gt;&lt;/label&gt;&lt;div id=&quot;hrMultiPop&quot; style=&quot;display:none; margin:2px 0 6px; overflow-x:auto; -webkit-overflow-scrolling:touch; border:1px solid #E0B4B4; border-radius:8px; background:#FFF7F7;&quot;&gt;&lt;table style=&quot;width:100%; min-width:0; border-collapse:collapse; font-size:8.6px; line-height:1.5; letter-spacing:-.2px; word-break:keep-all;&quot;&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #E0B4B4; padding:6px 4px; text-align:center; vertical-align:middle; font-weight:800; width:21%; background:#FDECEC; color:#8B1A1A;&quot;&gt;고위험&lt;br&gt;다중채무자&lt;span style=&quot;font-size:7.8px;&quot;&gt;(주1)&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:7.8px; font-weight:400; color:#555;&quot;&gt;(541-0530 17.7.28/&lt;br&gt;07.31~)&lt;/span&gt;&lt;/td&gt;&lt;td style=&quot;padding:6px 7px; vertical-align:top; color:#1F2937;&quot;&gt;&lt;b&gt;■ 신규시&lt;/b&gt;&lt;br&gt;&amp;nbsp;- 소득증빙자료 확인 강화 : &lt;b style=&quot;color:#C62828;&quot;&gt;신고소득 미인정&lt;/b&gt;&lt;b&gt;(주2)&lt;/b&gt;&lt;br&gt;&amp;nbsp;- &lt;b style=&quot;color:#C62828;&quot;&gt;우대금리 적용 불가&lt;/b&gt;&lt;br&gt;&lt;b&gt;■ 기간연장, 재약정시[아래에서 택일]&lt;/b&gt;&lt;br&gt;&amp;nbsp;- 비거치 분할상환방식으로 신규대환(만기일시상환금액지정 불가)&lt;br&gt;&amp;nbsp;- 대출잔액의 10% 상환(단, 연장기간 1년이내)&lt;br&gt;&amp;nbsp;- 우대금리 50% 차감 적용&lt;br&gt;&lt;div style=&quot;margin-top:4px; font-size:8.1px;&quot;&gt;&lt;span style=&quot;color:#B71C1C; font-weight:800;&quot;&gt;&lt;b&gt;(주1)&lt;/b&gt; 대출거래 금융기간 3개이상 &amp;amp; KCB 690점 이하 &amp;amp; KCB분류 DTI 80%이상&lt;/span&gt;&lt;br&gt;&lt;b&gt;(주2)&lt;/b&gt; 매출액 / 연간신용카드사용액 / 적립식수신금액 / 임대소득 및 금융소득 / 장래예상소득 등에 의한 추정 연소득 미인정&lt;/div&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/div&gt;
           &lt;select id=&quot;dsrIncomeType&quot;&gt;&lt;option value=&quot;상시소득&quot;&gt;상시소득(근로,사업,연금,기타소득)&lt;/option&gt;&lt;option value=&quot;비상시소득&quot;&gt;비상시소득(사업소득 2개년평균 · 근로소득은 상시)&lt;/option&gt;&lt;/select&gt;
         &lt;/div&gt;
         &lt;style&gt;
@@ -10395,7 +10395,7 @@ sup{font-size:6.5px;}
 .src-opt{margin:0 0 3px !important;}
 &lt;/style&gt;
         &lt;div id=&quot;dsrSelfBox&quot; style=&quot;border:2px solid #2E6DA4; border-radius:10px; padding:2px 8px 8px; margin:6px 0; background:rgba(46,109,164,.05);&quot;&gt;
-        &lt;div style=&quot;margin:4px 0; padding-top:2px; font-size:12px; font-weight:900; color:#2E6DA4; display:flex; justify-content:space-between; align-items:center; gap:6px; white-space:nowrap; overflow:hidden;&quot;&gt;&lt;span style=&quot;display:inline-flex; align-items:center; gap:4px; padding:4px 14px 4px 10px; border-radius:999px; background:linear-gradient(135deg,#2E6DA4,#1B4F80); color:#fff; font-size:12.5px; flex-shrink:0; font-weight:900; letter-spacing:-.3px; box-shadow:0 2px 6px rgba(27,79,128,.35);&quot;&gt;👤 본인소득&lt;/span&gt;&lt;button type=&quot;button&quot; onclick=&quot;event.stopPropagation(); incExOpen()&quot; style=&quot;margin-left:4px; padding:3px 6px; border:1.2px solid #2E6DA4; border-radius:999px; background:#fff; color:#2E6DA4; font-size:10px; font-weight:800; letter-spacing:-.4px; cursor:pointer; white-space:nowrap; flex-shrink:0;&quot;&gt;📘 예시&lt;/button&gt;&lt;button type=&quot;button&quot; id=&quot;dsrR27Btn&quot; onclick=&quot;event.stopPropagation(); var r=document.getElementById(&#x27;dsrIncomeRule&#x27;); if(r){ var on = r.value!==&#x27;r27&#x27;; window.__r27Manual=on; var o=r.querySelector(&#x27;option[value=r27]&#x27;); if(o){ o.disabled=false; } r.value = on ? &#x27;r27&#x27; : &#x27;current&#x27;; r.dispatchEvent(new Event(&#x27;change&#x27;,{bubbles:true})); try{ renderDsr(); }catch(e){} }&quot; style=&quot;margin-left:3px; padding:3px 6px; border:1.2px solid #C62828; border-radius:999px; background:#fff; color:#C62828; font-size:10px; font-weight:800; letter-spacing:-.4px; cursor:pointer; white-space:nowrap; flex-shrink:0;&quot;&gt;27년기준&lt;/button&gt;&lt;span style=&quot;flex:1;&quot;&gt;&lt;/span&gt;&lt;label style=&quot;font-size:10px; font-weight:800; color:#8E44AD; display:flex; align-items:center; gap:2px; cursor:pointer; letter-spacing:-.5px; flex-shrink:0; white-space:nowrap;&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;dsrSpouseCombine&quot; style=&quot;width:16px; height:16px; accent-color:#8E44AD; margin:0;&quot;&gt;부부합산&lt;/label&gt;&lt;/div&gt;
+        &lt;div style=&quot;margin:4px 0; padding-top:2px; font-size:12px; font-weight:900; color:#2E6DA4; display:flex; justify-content:space-between; align-items:center; gap:3px; white-space:nowrap; overflow:hidden;&quot;&gt;&lt;span style=&quot;display:inline-flex; align-items:center; gap:3px; padding:3px 7px 3px 6px; border-radius:999px; background:linear-gradient(135deg,#2E6DA4,#1B4F80); color:#fff; font-size:13px; flex-shrink:0; font-weight:900; letter-spacing:-.3px; box-shadow:0 2px 6px rgba(27,79,128,.35);&quot;&gt;👤 본인소득&lt;/span&gt;&lt;span style=&quot;display:inline-flex; align-items:center; gap:2px; border:1.2px solid #B0BEC5; border-radius:6px; padding:1px 4px; background:#fff; flex-shrink:0;&quot;&gt;&lt;button type=&quot;button&quot; onclick=&quot;event.stopPropagation(); incExOpen()&quot; style=&quot;margin-left:2px; padding:2px 5px; border:0; background:transparent; color:#2E6DA4; font-size:10px; font-weight:800; letter-spacing:-.4px; cursor:pointer; white-space:nowrap; flex-shrink:0;&quot;&gt;📘 예시&lt;/button&gt;&lt;button type=&quot;button&quot; id=&quot;dsrR27Btn&quot; onclick=&quot;event.stopPropagation(); var r=document.getElementById(&#x27;dsrIncomeRule&#x27;); if(r){ var on = r.value!==&#x27;r27&#x27;; window.__r27Manual=on; var o=r.querySelector(&#x27;option[value=r27]&#x27;); if(o){ o.disabled=false; } r.value = on ? &#x27;r27&#x27; : &#x27;current&#x27;; r.dispatchEvent(new Event(&#x27;change&#x27;,{bubbles:true})); try{ renderDsr(); }catch(e){} }&quot; style=&quot;margin-left:2px; padding:2px 5px; border:0; background:transparent; color:#C62828; font-size:10px; font-weight:800; letter-spacing:-.4px; cursor:pointer; white-space:nowrap; flex-shrink:0;&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;dsrR27Cb&quot; style=&quot;width:11px; height:11px; accent-color:#C62828; margin:0 3px 0 0; vertical-align:-2px; pointer-events:none;&quot;&gt;27년기준&lt;/button&gt;&lt;span style=&quot;flex:1;&quot;&gt;&lt;/span&gt;&lt;label style=&quot;font-size:10px; font-weight:800; color:#8E44AD; display:flex; align-items:center; gap:3px; cursor:pointer; letter-spacing:-.5px; flex-shrink:0; white-space:nowrap; border:0; padding:2px 4px; background:transparent;&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;dsrSpouseCombine&quot; style=&quot;width:11px; height:11px; accent-color:#8E44AD; margin:0;&quot;&gt;부부합산&lt;/label&gt;&lt;/span&gt;&lt;/div&gt;&lt;label style=&quot;display:flex; align-items:center; gap:5px; margin:2px 0 6px; padding:5px 6px; border:1px dashed #2E6DA4; border-radius:8px; background:#fff; font-size:10.5px; font-weight:800; color:#1B4F80; letter-spacing:-.5px; white-space:nowrap; overflow:hidden; cursor:pointer;&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;dsrSelfReportOk&quot; onchange=&quot;renderDsr()&quot; style=&quot;width:15px; height:15px; accent-color:#2E6DA4; margin:0; flex:none;&quot;&gt;본인 신고사실 없음·피부양자·퇴직·신규사업 해당&lt;/label&gt;
         &lt;div class=&quot;src-head&quot; id=&quot;dsrBizHead&quot; style=&quot;display:flex; align-items:center; gap:6px; font-size:11px; font-weight:900; color:#2E6DA4; border-left:3px solid #2E6DA4; padding:0 0 0 5px; line-height:1.35; letter-spacing:-.3px;&quot;&gt;&lt;span&gt;사업소득&lt;/span&gt;&lt;button type=&quot;button&quot; class=&quot;inc2-btn&quot; data-p=&quot;dsrBiz2&quot; onclick=&quot;inc2Toggle(this)&quot; style=&quot;flex:0 0 auto; padding:2px 9px; margin-left:auto; border:1px dashed #2E6DA4; border-radius:999px; background:#fff; color:#2E6DA4; font-size:10px; font-weight:800; letter-spacing:-.4px; white-space:nowrap; cursor:pointer;&quot;&gt;＋ 사업소득 추가&lt;/button&gt;&lt;/div&gt;
         &lt;div class=&quot;src-opt&quot; id=&quot;dsrBizOptRow&quot; style=&quot;display:block; margin:2px 0 3px;&quot;&gt;&lt;div style=&quot;display:grid; grid-template-columns:1.45fr 1fr 1fr; gap:5px;&quot;&gt;&lt;div style=&quot;min-width:0; display:flex; flex-direction:column; gap:1px;&quot;&gt;&lt;span style=&quot;font-size:9.5px; font-weight:700; color:#555; white-space:nowrap; overflow:hidden; letter-spacing:-.5px;&quot;&gt;📅 개업일&lt;/span&gt;&lt;input type=&quot;date&quot; id=&quot;dsrBizStart&quot; onchange=&quot;renderDsr()&quot; style=&quot;width:100%; min-width:0; height:30px; font-size:11px; padding:0 3px; background:#fdf1a3; border:1px solid #CBD5E1; border-radius:6px; box-sizing:border-box; background:#fff;&quot;&gt;&lt;/div&gt;&lt;div style=&quot;min-width:0; display:flex; flex-direction:column; gap:1px;&quot;&gt;&lt;span style=&quot;font-size:9.5px; font-weight:700; color:#555; white-space:nowrap; overflow:hidden; letter-spacing:-.5px;&quot;&gt;📆 기간&lt;/span&gt;&lt;select id=&quot;dsrBizShort&quot; onchange=&quot;renderDsr()&quot; style=&quot;width:100%; min-width:0; height:30px; font-size:11px; padding:0 3px; background:#fdf1a3; border:1px solid #CBD5E1; border-radius:6px; box-sizing:border-box;&quot;&gt;&lt;option value=&quot;&quot;&gt;1년 이상&lt;/option&gt;&lt;option value=&quot;1&quot;&gt;1년이하·환산안함&lt;/option&gt;&lt;option value=&quot;m1&quot;&gt;1개월→연환산&lt;/option&gt;&lt;option value=&quot;m2&quot;&gt;2개월→연환산&lt;/option&gt;&lt;option value=&quot;m3&quot;&gt;3개월→연환산&lt;/option&gt;&lt;option value=&quot;m4&quot;&gt;4개월→연환산&lt;/option&gt;&lt;option value=&quot;m5&quot;&gt;5개월→연환산&lt;/option&gt;&lt;option value=&quot;m6&quot;&gt;6개월→연환산&lt;/option&gt;&lt;option value=&quot;m7&quot;&gt;7개월→연환산&lt;/option&gt;&lt;option value=&quot;m8&quot;&gt;8개월→연환산&lt;/option&gt;&lt;option value=&quot;m9&quot;&gt;9개월→연환산&lt;/option&gt;&lt;option value=&quot;m10&quot;&gt;10개월→연환산&lt;/option&gt;&lt;option value=&quot;m11&quot;&gt;11개월→연환산&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;&lt;div style=&quot;min-width:0; display:flex; flex-direction:column; gap:1px;&quot;&gt;&lt;span style=&quot;font-size:9.5px; font-weight:700; color:#555; white-space:nowrap; overflow:hidden; letter-spacing:-.5px;&quot;&gt;상시 여부&lt;/span&gt;&lt;select id=&quot;dsrBizReg&quot; onchange=&quot;renderDsr()&quot; style=&quot;width:100%; min-width:0; height:30px; font-size:11px; padding:0 3px; background:#fdf1a3; border:1px solid #CBD5E1; border-radius:6px; box-sizing:border-box;&quot;&gt;&lt;option value=&quot;&quot;&gt;소득구분 따름&lt;/option&gt;&lt;option value=&quot;Y&quot;&gt;상시소득&lt;/option&gt;&lt;option value=&quot;N&quot;&gt;비상시(-10%)&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;&lt;/div&gt;&lt;div id=&quot;dsrBizDtNote&quot; style=&quot;display:none; margin-top:3px; font-size:9.5px; line-height:1.4; letter-spacing:-.3px; color:#1F3B57; background:#EEF4FF; border:1px solid #C9D6E8; border-radius:6px; padding:3px 6px;&quot;&gt;&lt;/div&gt;&lt;/div&gt;
         &lt;div class=&quot;grid2 dsr-inc-row&quot; id=&quot;dsrBizRow&quot;&gt;
@@ -10464,7 +10464,7 @@ sup{font-size:6.5px;}
         &lt;/div&gt;
         &lt;div id=&quot;dsrOffiNotice&quot; style=&quot;display:none; font-size:10px; font-weight:800; color:#C62828; line-height:1.35; letter-spacing:-.3px; margin:4px 0 2px; word-break:keep-all;&quot;&gt;⚠ 주거용오피스텔담보대출은 부부합산불가&lt;/div&gt;
         &lt;div id=&quot;dsrSpouseBox&quot; style=&quot;display:none; border:2px solid #8E44AD; border-radius:10px; padding:2px 8px 8px; margin:6px 0; background:rgba(142,68,173,.05);&quot;&gt;
-        &lt;div style=&quot;margin:4px 0; padding-top:2px; font-size:12px; font-weight:900; color:#8E44AD; display:flex; justify-content:space-between; align-items:center; gap:6px; white-space:nowrap; overflow:hidden;&quot;&gt;&lt;span style=&quot;display:inline-flex; align-items:center; gap:4px; padding:4px 14px 4px 10px; border-radius:999px; background:linear-gradient(135deg,#9B59B6,#6C3483); color:#fff; font-size:14px; font-weight:900; letter-spacing:-.3px; box-shadow:0 2px 6px rgba(108,52,131,.35);&quot;&gt;💑 배우자소득&lt;/span&gt;&lt;/div&gt;
+        &lt;div style=&quot;margin:4px 0; padding-top:2px; font-size:12px; font-weight:900; color:#8E44AD; display:flex; justify-content:space-between; align-items:center; gap:6px; white-space:nowrap; overflow:hidden;&quot;&gt;&lt;span style=&quot;display:inline-flex; align-items:center; gap:4px; padding:4px 14px 4px 10px; border-radius:999px; background:linear-gradient(135deg,#9B59B6,#6C3483); color:#fff; font-size:14px; font-weight:900; letter-spacing:-.3px; box-shadow:0 2px 6px rgba(108,52,131,.35);&quot;&gt;💑 배우자소득&lt;/span&gt;&lt;span style=&quot;font-size:9px; font-weight:700; color:#8E44AD; margin-left:auto; text-align:right;&quot;&gt;배우자 인정소득 합산 불가&lt;/span&gt;&lt;/div&gt;
         &lt;label style=&quot;display:flex; align-items:center; gap:5px; margin:2px 0 6px; padding:5px 6px; border:1px dashed #8E44AD; border-radius:8px; background:#fff; font-size:10.5px; font-weight:800; color:#5B2C6F; letter-spacing:-.5px; white-space:nowrap; overflow:hidden; cursor:pointer;&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;dsrSpReportOk&quot; onchange=&quot;renderDsr()&quot; style=&quot;width:15px; height:15px; accent-color:#8E44AD; margin:0; flex:none;&quot;&gt;배우자 납세신고 없음·피부양자·퇴직·신규사업 해당&lt;/label&gt;
         &lt;div id=&quot;dsrSpReportWarn&quot; style=&quot;display:none; font-size:10px; font-weight:800; line-height:1.4; letter-spacing:-.4px; color:#C62828; margin:-2px 0 6px; word-break:keep-all;&quot;&gt;&lt;/div&gt;
         &lt;div class=&quot;src-head&quot; id=&quot;dsrSpBizHead&quot; style=&quot;display:flex; align-items:center; gap:6px; font-size:11px; font-weight:900; color:#8E44AD; border-left:3px solid #8E44AD; padding:0 0 0 5px; line-height:1.35; letter-spacing:-.3px;&quot;&gt;&lt;span&gt;사업소득&lt;/span&gt;&lt;button type=&quot;button&quot; class=&quot;inc2-btn&quot; data-p=&quot;dsrSpBiz2&quot; onclick=&quot;inc2Toggle(this)&quot; style=&quot;flex:0 0 auto; padding:2px 9px; margin-left:auto; border:1px dashed #8E44AD; border-radius:999px; background:#fff; color:#8E44AD; font-size:10px; font-weight:800; letter-spacing:-.4px; white-space:nowrap; cursor:pointer;&quot;&gt;＋ 사업소득 추가&lt;/button&gt;&lt;/div&gt;
@@ -10616,15 +10616,15 @@ sup{font-size:6.5px;}
     &lt;/div&gt;
 
     &lt;div class=&quot;panel panel-self-input&quot;&gt;
-      &lt;div class=&quot;panel-head&quot; style=&quot;display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;&quot;&gt;
-        &lt;span style=&quot;display:flex; align-items:center; gap:8px;&quot;&gt;
+      &lt;div class=&quot;panel-head&quot; style=&quot;display:flex; justify-content:space-between; align-items:center; gap:5px; flex-wrap:nowrap;&quot;&gt;
+        &lt;span style=&quot;display:flex; align-items:center; gap:5px; min-width:0;&quot;&gt;
           &lt;span style=&quot;background:#FFD84D; color:#1B2433; padding:2px 9px; border-radius:5px; font-weight:800; white-space:nowrap;&quot;&gt;본건 대출정보 입력&lt;/span&gt;
           &lt;span class=&quot;main-type-tabs&quot;&gt;
             &lt;button type=&quot;button&quot; id=&quot;dsrMainTypeBtn담보대출&quot; class=&quot;main-type-tab active&quot; onclick=&quot;setMainLoanType(&#x27;담보대출&#x27;)&quot;&gt;담보대출&lt;/button&gt;
             &lt;button type=&quot;button&quot; id=&quot;dsrMainTypeBtn전세대출&quot; class=&quot;main-type-tab&quot; onclick=&quot;setMainLoanType(&#x27;전세대출&#x27;)&quot;&gt;전세대출&lt;/button&gt;
           &lt;/span&gt;
         &lt;/span&gt;
-        &lt;button type=&quot;button&quot; class=&quot;clear-input-btn clear-self-btn&quot; onclick=&quot;resetMainLoanInputs()&quot;&gt;전체 초기화&lt;/button&gt;
+        &lt;button type=&quot;button&quot; class=&quot;clear-input-btn clear-self-btn&quot; style=&quot;font-size:9.5px; padding:3px 7px;&quot; onclick=&quot;resetMainLoanInputs()&quot;&gt;초기화&lt;/button&gt;
       &lt;/div&gt;
       &lt;input type=&quot;hidden&quot; id=&quot;dsrMainType&quot; value=&quot;담보대출&quot;&gt;
       &lt;div class=&quot;panel-body&quot;&gt;
@@ -13091,7 +13091,7 @@ function renderDsr(){
      ③ 소득상승률 30% 초과 → 최근 3개년 평균 ④ 소득 감소 → 최근 1개년 (보수적 심사) */
   const DSR27_DATE = &#x27;2027-01-01&#x27;;
   const ruleSel = g(&#x27;dsrIncomeRule&#x27;) ? g(&#x27;dsrIncomeRule&#x27;).value : &#x27;current&#x27;;
-  { const rb=g(&#x27;dsrR27Btn&#x27;); if(rb){ const on=ruleSel===&#x27;r27&#x27;; rb.style.background=on?&#x27;#C62828&#x27;:&#x27;#fff&#x27;; rb.style.color=on?&#x27;#fff&#x27;:&#x27;#C62828&#x27;; rb.textContent=on?&#x27;✓ 27년기준&#x27;:&#x27;27년기준&#x27;; } } /* 26.12.15: 예시 옆 27년기준 버튼 상태 */
+  { const rb=g(&#x27;dsrR27Btn&#x27;); if(rb){ const on=ruleSel===&#x27;r27&#x27;; rb.style.background=&#x27;transparent&#x27;; rb.style.color=&#x27;#C62828&#x27;; var rc=g(&#x27;dsrR27Cb&#x27;); if(rc) rc.checked=on; } } /* 26.12.15: 예시 옆 27년기준 버튼 상태 */
   /* 26.10.14: DSR 소득산정 기준 선택창은 현재일자가 2027.01.01 이후일 때만 표시 (그 전에는 현행 기준) */
   const show27 = true; /* 26.11.11: 기준 선택창 날짜와 무관하게 항상 표시 (기본: 27년 이전=27년이전 기준, 이후=27년이후 기준) */
   { const rf=g(&#x27;dsrIncomeRuleField&#x27;), fl0=g(&#x27;dsrIncomeRuleFlag&#x27;), lk=g(&#x27;dsrLinkGroup&#x27;);
@@ -13278,7 +13278,7 @@ function renderDsr(){
     const proofType = finIncome&gt;0? (proofIncome&gt;0? &#x27;증빙+금융소득&#x27; : &#x27;금융소득&#x27;) : (proofIncome&gt;0? &#x27;증빙소득&#x27; : &#x27;무소득&#x27;);
     const submitted = candidates.filter(c=&gt;c.raw&gt;0);
     const sumCandidates = submitted.reduce((a,c)=&gt;a+c.value,0);
-    const over24 = submitted.length&gt;0 &amp;&amp; proofIncome&gt;0 &amp;&amp; (spProof||0)&gt;24000000; /* 26.12.12: 본인+배우자 증빙소득 24백만원 초과 시 인정·신고소득 사용 불가 */
+    const over24 = submitted.length&gt;0 &amp;&amp; proofIncome&gt;0 &amp;&amp; (spProof||0)&gt;24000000 &amp;&amp; !(document.getElementById(&#x27;dsrSelfReportOk&#x27;) &amp;&amp; document.getElementById(&#x27;dsrSelfReportOk&#x27;).checked); /* 26.12.12: 본인+배우자 증빙소득 24백만원 초과 시 인정·신고소득 사용 불가 */
     if(!submitted.length || sumCandidates &lt; proofIncome || over24){
       const bestC = submitted.length? Math.min(submitted.reduce((a,c)=&gt;Math.max(a,c.value),0),70000000) : 0;
       return {dti:proofFin, dsr:proofFin, dtiType:proofType, dsrType:proofType, dtiReport:finIncome&gt;0, dsrReport:finIncome&gt;0, dtiSrc:&#x27;proof&#x27;, dsrSrc:&#x27;proof&#x27;,
@@ -13426,7 +13426,9 @@ function renderDsr(){
       + ((spPrivPension&gt;spProofIncome &amp;&amp; spFinIncome&gt;0)? &#x27; · 배우자 사적연금 인정으로 금융소득 합산 제외&#x27; : &#x27;&#x27;);
     const combineNote = g(&#x27;dsrIncomeCombineNote&#x27;);
     combineNote.style.display = (dtiIncome&gt;0 || dsrIncome&gt;0)? &#x27;&#x27; : &#x27;none&#x27;;
-    combineNote.textContent = &#x27;합산 기준 — &#x27;+basis(&#x27;DTI&#x27;, selfIncomeCalc.dtiType, dtiCombine)+&#x27; / &#x27;+basis(&#x27;DSR&#x27;, selfIncomeCalc.dsrType, dsrCombine)+extra; }
+    combineNote.textContent = &#x27;합산 기준 — &#x27;+basis(&#x27;DTI&#x27;, selfIncomeCalc.dtiType, dtiCombine)+&#x27; / &#x27;+basis(&#x27;DSR&#x27;, selfIncomeCalc.dsrType, dsrCombine)+extra;
+    combineNote.style.whiteSpace=&#x27;nowrap&#x27;; combineNote.style.overflow=&#x27;hidden&#x27;; combineNote.style.fontSize=&#x27;11px&#x27;;
+    { let fs=11; while(combineNote.scrollWidth&gt;combineNote.clientWidth &amp;&amp; fs&gt;6){ fs-=0.5; combineNote.style.fontSize=fs+&#x27;px&#x27;; } } }
   { /* 소득 산정 상세 표: 합산금액·합산여부 */
     const spProofRaw=spBizIncome+spWorkIncome+spPubRaw+spIE, spPrivRaw=0;
     g(&#x27;dsrIEIncome&#x27;).textContent=won(selfIE); g(&#x27;dsrSpIEIncome&#x27;).textContent=won(spIE);
@@ -13795,7 +13797,7 @@ function renderDsr(){
           });
           const done = rem&lt;=0.5;
           body+=ttl+(cs.n?&#x27;&#x27;:&#x27;&lt;div class=&quot;cc-note&quot; style=&quot;margin:0 0 3px;&quot;&gt;초과 연원리금 &#x27;+man(excess)+&#x27; · 현재 DSR &#x27;+(d0*100).toFixed(2)+&#x27;%&lt;/div&gt;&#x27;)
-            +&#x27;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th style=&quot;width:8%;&quot;&gt;순서&lt;/th&gt;&lt;th style=&quot;width:30%;&quot;&gt;기타부채&lt;/th&gt;&lt;th&gt;현재&lt;/th&gt;&lt;th&gt;이렇게&lt;/th&gt;&lt;th style=&quot;width:17%;&quot;&gt;상환 후 DSR&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&#x27;+rows+&#x27;&lt;/tbody&gt;&lt;/table&gt;&#x27;
+            +&#x27;&lt;table style=&quot;table-layout:fixed; width:100%; font-size:10px; letter-spacing:-.5px;&quot;&gt;&lt;thead&gt;&lt;tr&gt;&lt;th style=&quot;width:8%;&quot;&gt;순서&lt;/th&gt;&lt;th style=&quot;width:25%;&quot;&gt;기타부채&lt;/th&gt;&lt;th style=&quot;width:20%;&quot;&gt;현재&lt;/th&gt;&lt;th style=&quot;width:29%;&quot;&gt;이렇게&lt;/th&gt;&lt;th style=&quot;width:18%;&quot;&gt;상환 후 DSR&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&#x27;+rows+&#x27;&lt;/tbody&gt;&lt;/table&gt;&#x27;
             +(done? &#x27;&lt;div class=&quot;cc-plan&quot;&gt;✅ 총 &lt;b&gt;&#x27;+man(repaidSum)+&#x27;&lt;/b&gt; 상환하면 DSR &#x27;+(cur/dsrIncome*100).toFixed(2)+&#x27;% &lt;small style=&quot;display:inline;&quot;&gt;(초과 연원리금 &#x27;+man(excess)+&#x27;)&lt;/small&gt;&lt;/div&gt;&#x27;
                   : &#x27;&lt;div class=&quot;cc-plan&quot; style=&quot;color:#B42318; border-color:#F3B9B0;&quot;&gt;⚠ 기타부채를 모두 상환해도 DSR &#x27;+(cur/dsrIncome*100).toFixed(2)+&#x27;% → &lt;b&gt;본건 대출금 감액 필요&lt;/b&gt;&lt;/div&gt;&#x27;);
         });
@@ -14295,7 +14297,7 @@ window.buildCalcDetail=function(){
   var strip=function(h){ var d=document.createElement(&#x27;div&#x27;); d.innerHTML=(h||&#x27;&#x27;).replace(/&lt;div[^&gt;]*&gt;/g,&#x27; · &#x27;); return (d.textContent||&#x27;&#x27;).trim(); };
   var RV=function(id){ var e=document.getElementById(id); return e? (+String(e.value).replace(/[^\d]/g,&#x27;&#x27;)||0) : 0; };
   var Y=new Date().getFullYear()-1, YL=[&#x27;직직전(&#x27;+(Y-2)+&#x27;)&#x27;,&#x27;직전(&#x27;+(Y-1)+&#x27;)&#x27;,&#x27;전년도(&#x27;+Y+&#x27;)&#x27;];
-  var L=function(t){ return &#x27;&lt;div style=&quot;padding-left:9px; text-indent:-9px;&quot;&gt;· &#x27;+String(t).replace(/ · /g,&#x27;&lt;br&gt;· &#x27;)+&#x27;&lt;/div&gt;&#x27;; }; /* 26.12.16: 산출근거 점 앞에서 줄바꿈 */
+  var L=function(t){ return &#x27;&lt;div style=&quot;padding-left:9px; text-indent:-9px; text-align:left;&quot;&gt;· &#x27;+String(t).replace(/ · /g,&#x27;&lt;/div&gt;&lt;div style=&quot;padding-left:9px; text-indent:-9px; text-align:left;&quot;&gt;· &#x27;)+&#x27;&lt;/div&gt;&#x27;; }; /* 26.12.16: 산출근거 점 앞에서 줄바꿈 */
   function steps(eff, reg, isW, D){
     var n=eff.n, p=eff.p, p2=eff.p2, o=[];
     if(!(n&gt;0)) return [&#x27;최근년도 소득 없음 → 0원&#x27;];
@@ -16669,6 +16671,42 @@ function noticeJumpTitle(id){
       }catch(e){} },700);
     }
     /* 26.12.16: 배우자 납세신고 없음·피부양자·퇴직·신규사업 해당 체크 시 배우자 사업·근로 입력창 회색으로 막음 */
+    if(!window.__selfRepIns){ window.__selfRepIns=1;
+      setTimeout(function(){
+        if(document.getElementById(&#x27;dsrSelfReportOk&#x27;)) {
+          var ex=document.getElementById(&#x27;dsrSelfReportOk&#x27;).closest(&#x27;label&#x27;);
+          var box=document.getElementById(&#x27;dsrSelfBox&#x27;);
+          if(ex&amp;&amp;box){ var head=box.querySelector(&#x27;div&#x27;); if(head&amp;&amp;head.nextElementSibling!==ex) head.after(ex); ex.style.display=&#x27;flex&#x27;; }
+          return;
+        }
+      },700);
+    }
+    if(!window.__selfBlock){ window.__selfBlock=1;
+      var applySelfBlock=function(){
+        var cb=document.getElementById(&#x27;dsrSelfReportOk&#x27;); if(!cb) return;
+        var on=!!cb.checked;
+        document.querySelectorAll(&#x27;#dsrSelfBox input[id^=&quot;dsrBiz&quot;], #dsrSelfBox input[id^=&quot;dsrWork&quot;], #dsrSelfBox select[id^=&quot;dsrBiz&quot;], #dsrSelfBox select[id^=&quot;dsrWork&quot;]&#x27;).forEach(function(el){
+          el.disabled=on; el.style.background=on?&#x27;#E5E7EB&#x27;:&#x27;&#x27;; el.style.color=on?&#x27;#9CA3AF&#x27;:&#x27;&#x27;;
+        });
+        [&#x27;dsrBizHead&#x27;,&#x27;dsrWorkHead&#x27;].forEach(function(id){ var h=document.getElementById(id); if(!h) return;
+          h.querySelectorAll(&#x27;.grp-opt input&#x27;).forEach(function(c){ c.disabled=on; });
+          h.querySelectorAll(&#x27;.grp-opt&#x27;).forEach(function(l){ l.style.opacity=on?&#x27;.45&#x27;:&#x27;&#x27;; });
+          h.style.opacity=on?&#x27;.6&#x27;:&#x27;&#x27;;
+        });
+      };
+      document.addEventListener(&#x27;change&#x27;,function(e){ if(e.target&amp;&amp;e.target.id===&#x27;dsrSelfReportOk&#x27;){
+        if(e.target.checked){ document.querySelectorAll(&#x27;#dsrSelfBox input[id^=&quot;dsrBiz&quot;], #dsrSelfBox input[id^=&quot;dsrWork&quot;]&#x27;).forEach(function(el){ if(el.type===&#x27;checkbox&#x27;) el.checked=false; else if(el.type!==&#x27;date&#x27;) el.value=&#x27;0&#x27;; else el.value=&#x27;&#x27;; });
+          document.querySelectorAll(&#x27;#dsrSelfBox select[id^=&quot;dsrBiz&quot;], #dsrSelfBox select[id^=&quot;dsrWork&quot;]&#x27;).forEach(function(el){ el.selectedIndex=0; });
+          if(typeof renderDsr===&#x27;function&#x27;) renderDsr(); }
+        applySelfBlock(); } },true);
+      document.addEventListener(&#x27;click&#x27;,function(e){
+        var cb=document.getElementById(&#x27;dsrSelfReportOk&#x27;); if(!cb||!cb.checked) return;
+        var h=e.target.closest&amp;&amp;e.target.closest(&#x27;#dsrBizHead,#dsrWorkHead&#x27;);
+        if(h){ e.preventDefault(); e.stopPropagation();
+          alert(&#x27;본인 신고사실 없음·피부양자·퇴직·신규사업 해당으로 체크되어 있어 사업·근로소득은 입력하지 않습니다.\n증빙(연금·이자·배당·기타)·인정·추정소득만 입력하세요.\n증빙소득이 있으면 위 체크를 풀어주세요.&#x27;); }
+      },true);
+      setInterval(applySelfBlock,900);
+    }
     if(!window.__spBlock){ window.__spBlock=1;
       var applySpBlock=function(){
         var cb=document.getElementById(&#x27;dsrSpReportOk&#x27;); if(!cb) return;
@@ -16731,10 +16769,99 @@ function noticeJumpTitle(id){
       },true);
       setTimeout(grpSyncAll,600); setTimeout(grpSyncAll,1800);
     }
+    /* 26.12.17: 장래소득계산을 본인 근로소득 일용소득 입력 안내 줄 오른쪽 끝으로 이동 */
+    if(!window.__futMove){ window.__futMove=1;
+      setTimeout(function(){
+        var fl=document.getElementById(&#x27;dsrFutureLink&#x27;); if(!fl) return;
+        var det=null;
+        document.querySelectorAll(&#x27;#dsrSelfBox details&#x27;).forEach(function(d){ if(!det &amp;&amp; d.textContent.indexOf(&#x27;일용소득 입력 안내&#x27;)&gt;=0) det=d; });
+        if(!det) return;
+        var row=document.createElement(&#x27;div&#x27;);
+        row.style.cssText=&#x27;display:flex; align-items:flex-start; gap:6px;&#x27;;
+        det.parentNode.insertBefore(row, det);
+        det.style.flex=&#x27;1&#x27;; det.style.minWidth=&#x27;0&#x27;;
+        row.appendChild(det);
+        fl.style.cssText=&#x27;flex:none; margin-left:auto; font-size:10px; font-weight:800; color:var(--gold); cursor:pointer; white-space:nowrap;&#x27;;
+        row.appendChild(fl);
+        fl.addEventListener(&#x27;click&#x27;,function(e){ e.stopPropagation(); });
+      },400);
+    }
+    /* 26.12.17: 상시 여부 옆 ? — 누르면 상시·비상시소득 기준 표시 */
+    if(!window.__regQ){ window.__regQ=1;
+      setTimeout(function(){
+        document.querySelectorAll(&#x27;select[id$=&quot;Reg&quot;]&#x27;).forEach(function(sel){
+          var lab=sel.previousElementSibling;
+          if(!lab||lab.querySelector(&#x27;.reg-q&#x27;)) return;
+          var q=document.createElement(&#x27;span&#x27;); q.className=&#x27;reg-q&#x27;; q.textContent=&#x27; ❓&#x27;;
+          q.style.cssText=&#x27;cursor:pointer; font-size:10px;&#x27;;
+          q.title=&#x27;상시·비상시소득 기준&#x27;;
+          q.addEventListener(&#x27;click&#x27;,function(e){
+            e.stopPropagation();
+            var pop=document.getElementById(&#x27;regInfoBox&#x27;);
+            var bReg=document.querySelector(&#x27;#regInfoSeg .sp-b[data-k=&quot;reg&quot;]&#x27;);
+            var bNon=document.querySelector(&#x27;#regInfoSeg .sp-b[data-k=&quot;non&quot;]&#x27;);
+            if(pop&amp;&amp;bReg&amp;&amp;bNon){
+              if(pop.style.display===&#x27;none&#x27;||!pop.innerHTML) bReg.click();
+              var h1=pop.innerHTML;
+              bNon.click(); var h2=pop.innerHTML;
+              pop.innerHTML=h1+&#x27;&lt;div style=&quot;border-top:1px dashed #E3C21F; margin:6px 0;&quot;&gt;&lt;/div&gt;&#x27;+h2;
+              pop.style.display=&#x27;block&#x27;;
+              pop.scrollIntoView({behavior:&#x27;smooth&#x27;,block:&#x27;center&#x27;});
+            }
+          });
+          lab.appendChild(q);
+        });
+      },500);
+    }
+    /* 26.12.17: 네모박스에서 상시소득 기준?·비상시소득이란? 삭제 (상시 여부 ❓에서 표시) */
+    setTimeout(function(){ document.querySelectorAll(&#x27;#regInfoSeg .sp-b[data-k=&quot;reg&quot;], #regInfoSeg .sp-b[data-k=&quot;non&quot;]&#x27;).forEach(function(b){ b.style.display=&#x27;none&#x27;; }); },600);
+    /* 26.12.17: 소득산정기준?를 소득자료 입력 줄 오른쪽 끝으로 이동 */
+    if(!window.__critMove){ window.__critMove=1;
+      setTimeout(function(){
+        var b=document.getElementById(&#x27;btnIncomeCriteriaDoc&#x27;);
+        var lb=document.getElementById(&#x27;lblIncomeInput&#x27;);
+        var head=lb&amp;&amp;lb.closest(&#x27;.panel-head&#x27;);
+        if(b&amp;&amp;head){ b.style.marginLeft=&#x27;auto&#x27;; head.appendChild(b); }
+      },700);
+    }
+    /* 26.12.17: DSR기준 ?·DSR제외기준 ?를 기타부채 제목 아래줄 오른쪽으로 이동 */
+    if(!window.__dsrMove){ window.__dsrMove=1;
+      setTimeout(function(){ var w=document.getElementById(&#x27;regLinkWrap&#x27;); if(!w) return; var vis=false; w.querySelectorAll(&#x27;button,span,a&#x27;).forEach(function(x){ if(x.offsetParent!==null &amp;&amp; x.textContent.trim()) vis=true; }); if(!vis) w.style.display=&#x27;none&#x27;; },1200);
+      setTimeout(function(){
+        var b1=document.getElementById(&#x27;btnDsrOfficialDoc&#x27;), b2=document.getElementById(&#x27;btnDsrExcludeDoc&#x27;);
+        var panel=document.querySelector(&#x27;.panel-other-input&#x27;);
+        var head=panel&amp;&amp;panel.querySelector(&#x27;.panel-head&#x27;);
+        if(!b1||!b2||!head) return;
+        var row=document.createElement(&#x27;div&#x27;);
+        row.style.cssText=&#x27;display:flex; justify-content:flex-end; gap:14px; padding:6px 8px 2px; background:#fff;&#x27;;
+        head.parentNode.insertBefore(row, head.nextSibling);
+        [b1,b2].forEach(function(b){ b.style.flex=&#x27;none&#x27;; b.style.width=&#x27;auto&#x27;; b.style.whiteSpace=&#x27;nowrap&#x27;; b.style.fontSize=&#x27;9px&#x27;; }); head.style.flexWrap=&#x27;nowrap&#x27;; head.style.gap=&#x27;3px&#x27;; head.style.overflow=&#x27;hidden&#x27;;
+        var ttl=head.querySelector(&#x27;span&#x27;); if(ttl){ ttl.style.fontSize=&#x27;11px&#x27;; ttl.style.padding=&#x27;2px 5px&#x27;; }
+        var clr=head.querySelector(&#x27;.clear-other-btn&#x27;); if(clr){ clr.style.fontSize=&#x27;9px&#x27;; clr.style.padding=&#x27;2px 5px&#x27;; clr.style.whiteSpace=&#x27;nowrap&#x27;; }
+        head.querySelectorAll(&#x27;.ref-toggle&#x27;).forEach(function(x){ x.style.fontSize=&#x27;9px&#x27;; x.style.whiteSpace=&#x27;nowrap&#x27;; });
+        if(row&amp;&amp;row.style) row.style.gap=&#x27;5px&#x27;;
+        row.appendChild(b1); row.appendChild(b2);
+      },800);
+    }
     var fld=document.getElementById(&#x27;dsrIncomeTypeField&#x27;), lbl=document.getElementById(&#x27;lblIncomeInput&#x27;);
     /* 26.12.16: 담보 상품 선택을 본인소득 위칸으로 */
     var pf=document.getElementById(&#x27;dsrAptProdField&#x27;), sb=document.getElementById(&#x27;dsrSelfBox&#x27;);
     if(pf&amp;&amp;sb&amp;&amp;sb.parentNode){ pf.style.margin=&#x27;0 0 6px&#x27;; sb.parentNode.insertBefore(pf, sb); }
+    /* 26.12.17: 소득자료 입력 제목·초기화와 아래 탭 박스를 대출상품 선택 아래로 이동 */
+    if(!window.__headMove){ window.__headMove=1;
+      setTimeout(function(){
+        var pf2=document.getElementById(&#x27;dsrAptProdField&#x27;), sb2=document.getElementById(&#x27;dsrSelfBox&#x27;);
+        var lb=document.getElementById(&#x27;lblIncomeInput&#x27;);
+        var head=lb&amp;&amp;lb.closest(&#x27;.panel-head&#x27;);
+        var wrap=document.getElementById(&#x27;regLinkWrap&#x27;);
+        if(pf2&amp;&amp;sb2&amp;&amp;head&amp;&amp;sb2.parentNode){
+          if(wrap) sb2.parentNode.insertBefore(wrap, pf2);
+          var pop=document.getElementById(&#x27;regInfoBox&#x27;);
+          if(pop) sb2.parentNode.insertBefore(pop, pf2);
+          sb2.parentNode.insertBefore(head, sb2);
+        }
+      },300);
+    }
     sel.style.display=&#x27;none&#x27;; sel.value=&#x27;상시소득&#x27;;
     var box=document.createElement(&#x27;div&#x27;); box.className=&#x27;seg-pick&#x27;; box.id=&#x27;regInfoSeg&#x27;;
     box.innerHTML=&#x27;&lt;div class=&quot;sp-b&quot; data-k=&quot;reg&quot;&gt;상시소득 기준?&lt;/div&gt;&#x27;
@@ -16763,7 +16890,7 @@ function noticeJumpTitle(id){
       /* 26.12.16: 두 줄을 네모박스 하나로 감싸기 */
       if(box.parentNode&amp;&amp;!document.getElementById(&#x27;regLinkWrap&#x27;)){
         var wrap=document.createElement(&#x27;div&#x27;); wrap.id=&#x27;regLinkWrap&#x27;;
-        wrap.style.cssText=&#x27;margin:2px 8px 4px; background:#FFFBEA; border:1px solid var(--gold); border-radius:8px; box-sizing:border-box;&#x27;;
+        wrap.style.cssText=&#x27;margin:-10px 0 10px; width:100%; background:#FFFBEA; border:1px solid var(--gold); border-radius:8px; box-sizing:border-box;&#x27;;
         box.parentNode.insertBefore(wrap, box); wrap.appendChild(box); wrap.appendChild(row);
         if(pop) wrap.parentNode.insertBefore(pop, wrap.nextSibling);
       }
@@ -17188,7 +17315,10 @@ window.addEventListener(&#x27;message&#x27;,function(e){ var d=e.data; if(!d||d.
 (function(){
   function wrap(label,color,bg){ var w=document.createElement(&#x27;div&#x27;); w.className=&#x27;inc-grp&#x27;;
     w.style.cssText=&#x27;border:2px solid &#x27;+color+&#x27;; border-radius:9px; padding:3px 6px 5px; margin:6px 0 8px; background:&#x27;+bg+&#x27;;&#x27;;
-    var h=document.createElement(&#x27;div&#x27;); h.style.cssText=&#x27;display:inline-block; max-width:100%; box-sizing:border-box; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin:-1px 0 3px; padding:1px 6px; border-radius:999px; background:&#x27;+color+&#x27;; color:#fff; font-size:9px; letter-spacing:-.4px; font-weight:800; letter-spacing:-.3px;&#x27;; h.innerHTML=label; w.appendChild(h); return w; }
+    var h=document.createElement(&#x27;div&#x27;); h.style.cssText=&#x27;display:inline-block; max-width:100%; box-sizing:border-box; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin:-1px 0 3px; padding:1px 6px; border-radius:999px; background:&#x27;+color+&#x27;; color:#fff; font-size:9px; letter-spacing:-.4px; font-weight:800; letter-spacing:-.3px;&#x27;; var parts=String(label).split(&#x27; &lt;span style=&quot;font-size:8.5px; font-weight:700;&quot;&gt;부부합산불가&lt;/span&gt;&#x27;);
+    h.innerHTML=parts[0]; w.appendChild(h);
+    if(parts.length&gt;1){ var o=document.createElement(&#x27;span&#x27;); o.textContent=&#x27;부부합산불가&#x27;; o.style.cssText=&#x27;font-size:8.5px; font-weight:700; color:#8E6BB3; margin-left:4px; vertical-align:middle;&#x27;; w.appendChild(o); }
+    return w; }
   var G=function(id){ var e=document.getElementById(id); return e? (e.closest(&#x27;.grid2&#x27;)||e) : null; };
   function build(sp){
     var first=document.getElementById(sp?&#x27;dsrSpBizHead&#x27;:&#x27;dsrBizHead&#x27;)||document.getElementById(sp?&#x27;dsrSpBizRow&#x27;:&#x27;dsrBizRow&#x27;); if(!first || first.closest(&#x27;.inc-grp&#x27;)) return;
@@ -17199,7 +17329,7 @@ window.addEventListener(&#x27;message&#x27;,function(e){ var d=e.data; if(!d||d.
     var pub=G(sp?&#x27;dsrSpPubPension&#x27;:&#x27;dsrPubPension&#x27;), pn=document.getElementById(sp?&#x27;dsrSpPrivNotice&#x27;:&#x27;dsrPrivNotice&#x27;), ie=G(sp?&#x27;dsrSpIntDiv&#x27;:&#x27;dsrIntDiv&#x27;), et=G(sp?&#x27;dsrSpEtcProof&#x27;:&#x27;dsrEtcProof&#x27;);
     [pub,pn,ie,et].forEach(function(e){ if(e) proof.appendChild(e); }); /* 26.12.16: 기타소득 칸도 연금·이자·배당 묶음 안으로 */
     var after=proof;
-    if(!sp){ var rec=G(&#x27;dsrPension&#x27;); if(rec){ var w2=wrap(&#x27;&lt;span style=&quot;font-size:11px;&quot;&gt;인정소득&lt;/span&gt; (국민연금·건강보험)&#x27;,&#x27;#8E6BB3&#x27;,&#x27;rgba(155,126,184,.07)&#x27;); box.insertBefore(w2, after.nextSibling); w2.appendChild(rec); after=w2; addOpt(w2,&#x27;rec&#x27;); } }
+    if(!sp){ var rec=G(&#x27;dsrPension&#x27;); if(rec){ var w2=wrap(&#x27;&lt;span style=&quot;font-size:11px;&quot;&gt;인정소득&lt;/span&gt; (국민연금·건강보험) &lt;span style=&quot;font-size:8.5px; font-weight:700;&quot;&gt;부부합산불가&lt;/span&gt;&#x27;,&#x27;#8E6BB3&#x27;,&#x27;rgba(155,126,184,.07)&#x27;); box.insertBefore(w2, after.nextSibling); w2.appendChild(rec); after=w2; addOpt(w2,&#x27;rec&#x27;); } }
     var c1=G(sp?&#x27;dsrSpCard&#x27;:&#x27;dsrCard&#x27;), c2=G(sp?&#x27;dsrSpRent&#x27;:&#x27;dsrRentIncome&#x27;);
     if(c1||c2){ var w3=wrap(&#x27;&lt;span style=&quot;font-size:11px;&quot;&gt;추정(신고)소득&lt;/span&gt; (카드·적립식·임대·금융)&#x27;,&#x27;#D18A3A&#x27;,&#x27;rgba(224,164,88,.07)&#x27;); box.insertBefore(w3, after.nextSibling); [c1,c2].forEach(function(e){ if(e) w3.appendChild(e); }); addOpt(w3, sp?&#x27;estSp&#x27;:&#x27;est&#x27;); }
   }
@@ -40227,7 +40357,7 @@ window.addEventListener('message',function(e){ var d=e.data; if(!d||d.type!=='wd
       if(!onA) continue;
       var lq=String((cq.length>=7?cq[1]:cq[0]).textContent).replace(/\s+/g,''), vq=parseFloat(String(cq[cq.length-1].textContent).replace(/[^0-9.\-]/g,''));
       if(!isFinite(vq)) continue;
-      var kq=/변동금리\(5년\)/.test(lq)?'y5':/신규COFIX.*6개월/.test(lq)?'new6':/신잔액COFIX.*6개월/.test(lq)?'res6':null;
+      var kq=/변동금리\(5년\)/.test(lq)?'y5':/신규COFIX.*6개월/.test(lq)?'new6':/신규COFIX.*1년/.test(lq)?'new12':/신잔액COFIX.*6개월/.test(lq)?'res6':/신잔액COFIX.*1년/.test(lq)?'res12':null;
       if(kq && az[kq]==null) az[kq]=vq; }
     var rz={}, onR=false;
     for(var w=0;w<rows.length;w++){ var cw=rows[w].cells; if(!cw.length) continue;
@@ -40235,7 +40365,7 @@ window.addEventListener('message',function(e){ var d=e.data; if(!d||d.type!=='wd
       if(!onR) continue;
       var lw=String((cw.length>=7?cw[1]:cw[0]).textContent).replace(/\s+/g,''), vw=parseFloat(String(cw[cw.length-1].textContent).replace(/[^0-9.\-]/g,''));
       if(!isFinite(vw)) continue;
-      var kw=/변동금리\(5년\)/.test(lw)?'y5':/신규COFIX.*6개월/.test(lw)?'new6':/신잔액COFIX.*6개월/.test(lw)?'res6':null;
+      var kw=/변동금리\(5년\)/.test(lw)?'y5':/신규COFIX.*6개월/.test(lw)?'new6':/신규COFIX.*1년/.test(lw)?'new12':/신잔액COFIX.*6개월/.test(lw)?'res6':/신잔액COFIX.*1년/.test(lw)?'res12':null;
       if(kw && rz[kw]==null) rz[kw]=vw; }
     var bz={}, grp='';
     var cb=document.getElementById('cofixBody1');
