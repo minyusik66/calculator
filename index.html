@@ -20034,19 +20034,18 @@ renderHistory(0);
   body.jsm-calc #inst-receiptdate, body.jsm-calc #inst-dagagu, body.jsm-calc #inst-disclosure, body.jsm-calc #inst-cmp3, body.jsm-calc #inst-akkim, body.jsm-calc #inst-sgicalc, body.jsm-calc #inst-mainguide, body.jsm-calc #inst-joint, body.jsm-calc #inst-jshfhouse, body.jsm-calc #inst-jshfstd, body.jsm-calc #inst-jsrenew, body.jsm-calc #inst-jsdaehan, body.jsm-calc #inst-js3sa, body.jsm-calc #inst-jsrate1201, body.jsm-calc #inst-priceguide, body.jsm-calc #inst-incomeguide, body.jsm-calc #inst-jshfincome, body.jsm-calc #inst-writeguide, body.jsm-calc #inst-jeonsedsr, body.jsm-calc #inst-jsrepay, body.jsm-calc #inst-jsprice1030, body.jsm-calc #inst-jsnoret1001, body.jsm-calc #inst-jsrestrict, body.jsm-calc #inst-jshugspouse, body.jsm-calc #inst-jsuser{display:none !important;}
   body.jsm-etc #p-basic, body.jsm-etc #p-discount, body.jsm-etc #p-result, body.jsm-etc .jsm-calc-only{display:none !important;}
   &lt;/style&gt;
-  &lt;div class=&quot;jsm-bar&quot; id=&quot;jsmBar&quot;&gt;&lt;button type=&quot;button&quot; data-m=&quot;calc&quot; onclick=&quot;jsMode(&#x27;calc&#x27;,true)&quot;&gt;🧾 대출가능여부계산&lt;/button&gt;&lt;button type=&quot;button&quot; data-m=&quot;etc&quot; onclick=&quot;jsMode(&#x27;etc&#x27;,true)&quot;&gt;🧰 기타계산&lt;/button&gt;&lt;/div&gt;
-  &lt;!-- ============ SPECIAL REFERENCE TABS ============ --&gt;
+  &lt;div class=&quot;jsm-bar&quot; id=&quot;jsmBar&quot;&gt;&lt;button type=&quot;button&quot; data-m=&quot;calc&quot; onclick=&quot;jsMode(&#x27;calc&#x27;,true)&quot;&gt;🧾 대출가능여부계산&lt;/button&gt;&lt;button type=&quot;button&quot; data-m=&quot;etc&quot; onclick=&quot;jsMode(&#x27;etc&#x27;,true)&quot;&gt;🧰 기타계산&lt;/button&gt;&lt;/div&gt;&lt;!-- ============ SPECIAL REFERENCE TABS ============ --&gt;
   &lt;div class=&quot;tabs tabs-top-tools&quot;&gt;
     &lt;div class=&quot;tab&quot; data-inst=&quot;receiptdate&quot; onclick=&quot;switchTab(&#x27;receiptdate&#x27;)&quot;&gt;접수가능일&lt;/div&gt;
-    &lt;div class=&quot;tab&quot; data-inst=&quot;dagagu&quot; onclick=&quot;switchTab(&#x27;dagagu&#x27;)&quot;&gt;다가구 가능여부&lt;/div&gt;
+    &lt;div class=&quot;tab&quot; data-inst=&quot;dagagu&quot; onclick=&quot;switchTab(&#x27;dagagu&#x27;)&quot; style=&quot;font-size:6px; letter-spacing:-1.8px; padding-left:5px; text-align:center;&quot;&gt;다가구가능여부&lt;/div&gt;
     &lt;div class=&quot;tab&quot; data-inst=&quot;disclosure&quot; onclick=&quot;switchTab(&#x27;disclosure&#x27;)&quot;&gt;공시가계산&lt;/div&gt;
-      &lt;div class=&quot;tab&quot; data-inst=&quot;cmp3&quot; onclick=&quot;switchTab(&#x27;cmp3&#x27;)&quot;&gt;3사비교표&lt;/div&gt;
+      
       &lt;div class=&quot;tab&quot; data-inst=&quot;sgicalc&quot; onclick=&quot;switchTab(&#x27;sgicalc&#x27;)&quot;&gt;SGI보증&lt;/div&gt;
   &lt;/div&gt;
   &lt;div class=&quot;tabs tabs-top-tools second-row&quot;&gt;
     &lt;div class=&quot;tab&quot; data-inst=&quot;akkim&quot; onclick=&quot;switchTab(&#x27;akkim&#x27;)&quot;&gt;아낌e보증&lt;/div&gt;
     &lt;div class=&quot;tab tab-main&quot; data-inst=&quot;mainguide&quot; onclick=&quot;switchTab(&#x27;mainguide&#x27;)&quot;&gt;주택가격/소득기준/연대보증/작성방법 등&lt;/div&gt;
-  &lt;/div&gt;
+  &lt;/div&gt;&lt;div class=&quot;tabs tabs-top-tools&quot; id=&quot;jsMemoTabs&quot;&gt;&lt;div class=&quot;tab&quot; data-inst=&quot;split&quot; onclick=&quot;switchTab(&#x27;split&#x27;)&quot;&gt;원금분할&lt;/div&gt;&lt;div class=&quot;tab&quot; data-inst=&quot;income&quot; onclick=&quot;switchTab(&#x27;income&#x27;)&quot;&gt;필요소득&lt;/div&gt;&lt;div class=&quot;tab&quot; data-inst=&quot;credit&quot; onclick=&quot;switchTab(&#x27;credit&#x27;)&quot;&gt;신용점수&lt;/div&gt;&lt;div class=&quot;tab&quot; data-inst=&quot;cmp3&quot; onclick=&quot;switchTab(&#x27;cmp3&#x27;)&quot;&gt;3사비교표&lt;/div&gt;&lt;/div&gt;
 
   &lt;!-- ============ INPUTS ============ --&gt;
   &lt;div class=&quot;panel&quot; id=&quot;p-basic&quot;&gt;
@@ -20406,11 +20405,7 @@ renderHistory(0);
     &lt;div class=&quot;tab&quot; data-inst=&quot;sgi&quot; onclick=&quot;switchTab(&#x27;sgi&#x27;)&quot;&gt;&lt;span class=&quot;badge&quot;&gt;S&lt;/span&gt;&lt;span&gt;서울보증&lt;/span&gt;&lt;/div&gt;
     &lt;div class=&quot;tab&quot; data-inst=&quot;hf&quot; onclick=&quot;switchTab(&#x27;hf&#x27;)&quot;&gt;&lt;span class=&quot;badge&quot;&gt;F&lt;/span&gt;&lt;span&gt;주택보증&lt;/span&gt;&lt;/div&gt;
   &lt;/div&gt;
-  &lt;div class=&quot;tabs tabs-secondary&quot;&gt;
-    &lt;div class=&quot;tab&quot; data-inst=&quot;split&quot; onclick=&quot;switchTab(&#x27;split&#x27;)&quot;&gt;&lt;span class=&quot;badge&quot;&gt;원&lt;/span&gt;&lt;span&gt;원금분할&lt;/span&gt;&lt;/div&gt;
-    &lt;div class=&quot;tab&quot; data-inst=&quot;income&quot; onclick=&quot;switchTab(&#x27;income&#x27;)&quot;&gt;&lt;span class=&quot;badge&quot;&gt;필&lt;/span&gt;&lt;span&gt;필요소득&lt;/span&gt;&lt;/div&gt;
-    &lt;div class=&quot;tab&quot; data-inst=&quot;credit&quot; onclick=&quot;switchTab(&#x27;credit&#x27;)&quot;&gt;&lt;span class=&quot;badge&quot;&gt;신&lt;/span&gt;&lt;span&gt;신용점수&lt;/span&gt;&lt;/div&gt;
-  &lt;/div&gt;
+
   &lt;!-- ============ HUG ============ --&gt;
   &lt;div class=&quot;inst-panel active&quot; id=&quot;inst-hug&quot;&gt;
     &lt;div class=&quot;panel&quot; style=&quot;margin-bottom:12px;&quot;&gt;
@@ -20474,7 +20469,7 @@ renderHistory(0);
       &lt;div class=&quot;fit1line&quot; style=&quot;display:flex; justify-content:space-between; align-items:center; gap:8px; white-space:nowrap; overflow:hidden; font-weight:800; font-size:13px; color:var(--sgi); background:#fff; border:1.5px solid var(--sgi); padding:8px 10px; border-radius:8px;&quot;&gt;&lt;span&gt;💰 월 예상이자&lt;/span&gt;&lt;span class=&quot;num&quot; id=&quot;sgiMonthInt&quot; style=&quot;font-size:1.1em;&quot;&gt;-&lt;/span&gt;&lt;/div&gt;
       &lt;div class=&quot;ref-note fit1line&quot; id=&quot;sgiMonthIntNote&quot; style=&quot;white-space:nowrap; overflow:hidden; font-size:11px; letter-spacing:-.3px; margin-top:4px;&quot;&gt;&lt;/div&gt;
       &lt;div class=&quot;fit1line&quot; style=&quot;display:flex; justify-content:space-between; align-items:center; gap:8px; white-space:nowrap; overflow:hidden; font-weight:800; font-size:13px; color:var(--sgi); background:#fff; border:1.5px dashed var(--sgi); padding:8px 10px; border-radius:8px; margin-top:8px;&quot;&gt;&lt;span&gt;📉 매월 분할상환 원금 (원금 10%)&lt;/span&gt;&lt;span class=&quot;num&quot; id=&quot;sgiMonthPrin&quot; style=&quot;font-size:1.1em;&quot;&gt;-&lt;/span&gt;&lt;/div&gt;
-      &lt;div class=&quot;ref-note fit1line&quot; id=&quot;sgiMonthPrinNote&quot; style=&quot;white-space:nowrap; overflow:hidden; font-size:11px; letter-spacing:-.3px; margin-top:4px;&quot;&gt;&lt;/div&gt;
+      &lt;div class=&quot;ref-note fit1line&quot; id=&quot;sgiMonthPrinNote&quot; style=&quot;white-space:nowrap; overflow:hidden; font-size:11px; letter-spacing:-.3px; margin-top:4px;&quot;&gt;&lt;/div&gt;&lt;div id=&quot;sgiMonthPrinDetail&quot; style=&quot;font-size:11.5px; line-height:1.7; margin-top:6px;&quot;&gt;&lt;/div&gt;
     &lt;/div&gt;
     &lt;div class=&quot;ref-box&quot; id=&quot;sgiInsBox&quot;&gt;
       &lt;h4 style=&quot;font-size:15.5px; font-weight:900; color:#0B1F33; letter-spacing:-.3px; white-space:nowrap;&quot;&gt;전세금보장신용보험 보증료 산정&lt;span class=&quot;toggle-label toggle-open&quot;&gt;닫기&lt;/span&gt;&lt;span class=&quot;toggle-label toggle-closed&quot;&gt;펼치기&lt;/span&gt;&lt;/h4&gt;
@@ -20715,7 +20710,7 @@ renderHistory(0);
       &lt;div class=&quot;fit1line&quot; style=&quot;display:flex; justify-content:space-between; align-items:center; gap:8px; white-space:nowrap; overflow:hidden; font-weight:800; font-size:13px; color:var(--hf); background:#fff; border:1.5px solid var(--hf); padding:8px 10px; border-radius:8px;&quot;&gt;&lt;span&gt;💰 월 예상이자&lt;/span&gt;&lt;span class=&quot;num&quot; id=&quot;hfMonthInt&quot; style=&quot;font-size:1.1em;&quot;&gt;-&lt;/span&gt;&lt;/div&gt;
       &lt;div class=&quot;ref-note fit1line&quot; id=&quot;hfMonthIntNote&quot; style=&quot;white-space:nowrap; overflow:hidden; font-size:11px; letter-spacing:-.3px; margin-top:4px;&quot;&gt;&lt;/div&gt;
       &lt;div class=&quot;fit1line&quot; style=&quot;display:flex; justify-content:space-between; align-items:center; gap:8px; white-space:nowrap; overflow:hidden; font-weight:800; font-size:13px; color:var(--hf); background:#fff; border:1.5px dashed var(--hf); padding:8px 10px; border-radius:8px; margin-top:8px;&quot;&gt;&lt;span&gt;📉 매월 분할상환 원금 (원금 10%)&lt;/span&gt;&lt;span class=&quot;num&quot; id=&quot;hfMonthPrin&quot; style=&quot;font-size:1.1em;&quot;&gt;-&lt;/span&gt;&lt;/div&gt;
-      &lt;div class=&quot;ref-note fit1line&quot; id=&quot;hfMonthPrinNote&quot; style=&quot;white-space:nowrap; overflow:hidden; font-size:11px; letter-spacing:-.3px; margin-top:4px;&quot;&gt;&lt;/div&gt;
+      &lt;div class=&quot;ref-note fit1line&quot; id=&quot;hfMonthPrinNote&quot; style=&quot;white-space:nowrap; overflow:hidden; font-size:11px; letter-spacing:-.3px; margin-top:4px;&quot;&gt;&lt;/div&gt;&lt;div id=&quot;hfMonthPrinDetail&quot; style=&quot;font-size:11.5px; line-height:1.7; margin-top:6px;&quot;&gt;&lt;/div&gt;
     &lt;/div&gt;
   &lt;/div&gt;
 
@@ -26417,6 +26412,7 @@ function render(){
       if(r.error){ v.textContent=&#x27;-&#x27;; if(n) n.textContent=r.error; return; }
       v.textContent = won(r.monthly);
       if(n) n.textContent = &#x27;24개월 · 상환원금 &#x27;+won(r.totalK)+&#x27; (첫달 &#x27;+won(r.firstMonth)+&#x27;) · 이자+원금 월 &#x27;+won(mi + r.monthly);
+      { const d=document.getElementById(p+&#x27;MonthPrinDetail&#x27;); if(d) d.innerHTML=&#x27;매월 분할상환 원금액 &lt;b&gt;&#x27;+won(r.monthly)+&#x27;&lt;/b&gt;&lt;br&gt;첫달 상환원금액(우수리처리) &lt;b&gt;&#x27;+won(r.firstMonth)+&#x27;&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;color:#C62828; font-weight:900;&quot;&gt;만기일시상환 지정금액 &#x27;+won(r.lumpSum)+&#x27;&lt;/span&gt;&lt;br&gt;분할상환 총액 &lt;b&gt;&#x27;+won(r.installTotal)+&#x27;&lt;/b&gt;&lt;br&gt;[참고] 만기한달 전 분할상환 총액 &lt;b&gt;&#x27;+won(r.beforeMaturityTotal)+&#x27;&lt;/b&gt;&#x27;; }
     });
   }
 
@@ -26522,10 +26518,10 @@ function renderSplitResult(el, r){
     &lt;tr&gt;&lt;th&gt;입력상환비율&lt;/th&gt;&lt;td class=&quot;num&quot;&gt;${pct(r.ratio/100,2)}&lt;/td&gt;&lt;/tr&gt;
     &lt;tr&gt;&lt;th&gt;환산상환비율&lt;/th&gt;&lt;td class=&quot;num&quot;&gt;${pct(r.adjRatio/100,2)}&lt;/td&gt;&lt;/tr&gt;
     &lt;tr&gt;&lt;th style=&quot;color:var(--split); font-weight:700; font-size:14px;&quot;&gt;매월 분할상환 원금액&lt;/th&gt;&lt;td class=&quot;num&quot; style=&quot;color:var(--split); font-weight:700; font-size:16px;&quot;&gt;${won(r.monthly)}&lt;/td&gt;&lt;/tr&gt;
-    &lt;tr&gt;&lt;th&gt;첫달 상환원금액&lt;/th&gt;&lt;td class=&quot;num&quot;&gt;${won(r.firstMonth)}&lt;/td&gt;&lt;/tr&gt;
-    &lt;tr&gt;&lt;th&gt;만기일시상환 지정금액&lt;/th&gt;&lt;td class=&quot;num&quot;&gt;${won(r.lumpSum)}&lt;/td&gt;&lt;/tr&gt;
+    &lt;tr&gt;&lt;th&gt;첫달 상환원금액(우수리처리)&lt;/th&gt;&lt;td class=&quot;num&quot;&gt;${won(r.firstMonth)}&lt;/td&gt;&lt;/tr&gt;
+    &lt;tr&gt;&lt;th style=&quot;color:#C62828; font-weight:900;&quot;&gt;만기일시상환 지정금액&lt;/th&gt;&lt;td class=&quot;num&quot;&gt;${won(r.lumpSum)}&lt;/td&gt;&lt;/tr&gt;
     &lt;tr&gt;&lt;th&gt;분할상환 총액&lt;/th&gt;&lt;td class=&quot;num&quot;&gt;${won(r.installTotal)}&lt;/td&gt;&lt;/tr&gt;
-    &lt;tr class=&quot;total&quot;&gt;&lt;th&gt;만기 한달 전 분할상환 총액&lt;/th&gt;&lt;td class=&quot;num&quot;&gt;${won(r.beforeMaturityTotal)}&lt;/td&gt;&lt;/tr&gt;
+    &lt;tr class=&quot;total&quot;&gt;&lt;th&gt;[참고] 만기한달 전 분할상환 총액&lt;/th&gt;&lt;td class=&quot;num&quot;&gt;${won(r.beforeMaturityTotal)}&lt;/td&gt;&lt;/tr&gt;
     &lt;tr&gt;&lt;th&gt;검증&lt;/th&gt;&lt;td class=&quot;num&quot; style=&quot;color:${r.verify?&#x27;inherit&#x27;:&#x27;var(--red)&#x27;};&quot;&gt;${r.verify?&#x27;OK&#x27;:&#x27;Fault&#x27;}&lt;/td&gt;&lt;/tr&gt;
   `;
 }
@@ -31867,7 +31863,7 @@ function openDsrFromJeonse(){
   setInterval(wire,700); wire();
 })();
 &lt;/script&gt;
-&lt;/body&gt;
+&lt;style&gt;.tabs.tabs-top-tools{display:flex !important; gap:6px;} .tabs.tabs-top-tools .tab{flex:1 1 0 !important; min-width:0 !important; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;}&lt;/style&gt;&lt;/body&gt;
 
 
 &lt;/html&gt;"></iframe>
