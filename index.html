@@ -29884,7 +29884,7 @@ document.querySelectorAll(&#x27;.won-input&#x27;).forEach(el=&gt;{
     const hh = Math.max(selfProof,0)+spP;
     const rH = n(&#x27;jsHealth&#x27;)? recH(n(&#x27;jsHealth&#x27;)) : 0, rP = n(&#x27;jsPension&#x27;)? recP(n(&#x27;jsPension&#x27;)) : 0, eC = n(&#x27;jsCard&#x27;)? estC(n(&#x27;jsCard&#x27;)) : 0;
     const hhLim = Math.max(selfProof,0) + (ST.sp===&#x27;proof&#x27;? n(&#x27;spProof&#x27;) : 0); /* 26.12.17: 2,400만원 기준은 합산모드가 꺼져도 배우자 증빙값 포함, 본인 마이너스는 0원 */
-    const sgiOk = selfProof===0 || (selfProof&lt;0 ? hhLim&lt;24000000 : hhLim&lt;=24000000); /* 26.12.17: 본인 양수면 2,400만원 이하 가능, 마이너스면 미만만 가능 */
+    const sgiOk = selfProof===0 || hhLim&lt;=24000000; /* 26.12.18: 규정(부부합산 2천4백만원 이하)대로 본인 양수·마이너스 모두 이하 (마이너스는 0원으로 합산) */
     const P = (bas)=&gt;({v:hh, me:selfProof, sp:spP, bas:&#x27;proof&#x27;});
     /* 26.12.15: 선택한 소득 탭(증빙/인정/추정)만 계산 — 다른 탭에 남아 있는 입력값은 사용 안 함 */
     const O=(v,b)=&gt;({v:v, me:v, sp:0, bas:(v&gt;0? b : &#x27;na&#x27;)});
