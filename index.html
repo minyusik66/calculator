@@ -20452,8 +20452,8 @@ renderHistory(0);
         &lt;div class=&quot;result-summary-row&quot; style=&quot;display:none;&quot;&gt;&lt;span class=&quot;tight-label&quot;&gt;대출가능금액(우대)&lt;/span&gt;&lt;strong class=&quot;num&quot; id=&quot;sumHfSpecial&quot;&gt;-&lt;/strong&gt;&lt;/div&gt;
         &lt;div class=&quot;result-summary-row&quot;&gt;&lt;span class=&quot;tight-label sum-color-hf blink-highlight&quot;&gt;대출가능금액 채권보전(일반)&lt;/span&gt;&lt;strong class=&quot;num sum-color-hf blink-highlight&quot; id=&quot;sumHfBondGeneral&quot;&gt;-&lt;/strong&gt;&lt;/div&gt;
         &lt;div class=&quot;result-summary-row&quot;&gt;&lt;span class=&quot;tight-label&quot;&gt;대출가능금액 채권보전(우대)&lt;/span&gt;&lt;strong class=&quot;num&quot; id=&quot;sumHfBondSpecial&quot;&gt;-&lt;/strong&gt;&lt;small class=&quot;hf-pref-mini&quot; style=&quot;display:block; flex:0 0 100%; width:100%; text-align:right; font-size:9.5px; font-weight:700; color:#2F5597; letter-spacing:-.3px; margin-top:1px; cursor:pointer; text-decoration:underline; text-underline-offset:2px;&quot; onclick=&quot;pgOpen(&#x27;hfpref&#x27;,&#x27;🏠 HF 보증한도 우대 대상가구&#x27;)&quot;&gt;보증한도 우대대상 ⓘ&lt;/small&gt;&lt;/div&gt;
-        &lt;div class=&quot;result-summary-row&quot;&gt;&lt;span&gt;필요소득(채권보전_일반)&lt;/span&gt;&lt;strong class=&quot;num&quot; id=&quot;sumHfIncome&quot;&gt;-&lt;/strong&gt;&lt;/div&gt;
-        &lt;div class=&quot;result-summary-row&quot;&gt;&lt;span&gt;필요소득(채권보전_우대)&lt;/span&gt;&lt;strong class=&quot;num&quot; id=&quot;sumHfIncomeSpecial&quot;&gt;-&lt;/strong&gt;&lt;/div&gt;
+        &lt;div class=&quot;result-summary-row&quot;&gt;&lt;span style=&quot;white-space:nowrap; font-size:.84em; letter-spacing:-.5px;&quot;&gt;필요소득(채권보전_일반)&lt;/span&gt;&lt;strong class=&quot;num&quot; id=&quot;sumHfIncome&quot;&gt;-&lt;/strong&gt;&lt;/div&gt;
+        &lt;div class=&quot;result-summary-row&quot;&gt;&lt;span style=&quot;white-space:nowrap; font-size:.84em; letter-spacing:-.5px;&quot;&gt;필요소득(채권보전_우대)&lt;/span&gt;&lt;strong class=&quot;num&quot; id=&quot;sumHfIncomeSpecial&quot;&gt;-&lt;/strong&gt;&lt;/div&gt;
       &lt;/div&gt;
     &lt;/div&gt;
     &lt;div class=&quot;result-summary-note fit1line&quot; style=&quot;white-space:nowrap; overflow:hidden; letter-spacing:-.3px;&quot;&gt;※ 세부 산식·판정 근거는 아래 HUG안심전세 / SGI 서울보증 / HF주택보증 탭에서 확인할 수 있습니다.&lt;/div&gt;
@@ -26694,6 +26694,11 @@ function updateResultSummary(h,s,f,inp){
   set(&#x27;sumHfSpecial&#x27;,won(f.limitSpecial));
   set(&#x27;sumHfBondGeneral&#x27;,won(f.limitBondGeneral));
   set(&#x27;sumHfBondSpecial&#x27;,won(f.limitBondSpecial));
+  { /* 26.12.19: 보증한도 우대대상 여부로 적용 칸 구분 — 적용 안 되는 칸은 흐리게, 우대대상이면 우대 칸(대출가능금액·필요소득) 깜박임 */
+    const P=!!f.hfPref, row=id=&gt;{ const e=document.getElementById(id); return e &amp;&amp; e.closest(&#x27;.result-summary-row&#x27;); };
+    const setRow=(id,on,blink)=&gt;{ const r=row(id); if(!r) return; r.style.opacity = on? &#x27;&#x27; : &#x27;.4&#x27;; r.classList.toggle(&#x27;hf-apply&#x27;, !!on); r.querySelectorAll(&#x27;:scope &gt; span, :scope &gt; strong&#x27;).forEach(x=&gt;x.classList.toggle(&#x27;blink-highlight&#x27;, !!blink)); };
+    setRow(&#x27;sumHfBondGeneral&#x27;, !P, !P); setRow(&#x27;sumHfBondSpecial&#x27;, P, P);
+    setRow(&#x27;sumHfIncome&#x27;, !P, false); setRow(&#x27;sumHfIncomeSpecial&#x27;, P, P); }
   set(&#x27;sumHfIncome&#x27;,won(f.needIncome)); set(&#x27;sumHfIncomeSpecial&#x27;,won(f.needIncomeSpecial));
 }
 
@@ -32052,7 +32057,7 @@ function openDsrFromJeonse(){
   }
   if(document.readyState===&#x27;loading&#x27;) document.addEventListener(&#x27;DOMContentLoaded&#x27;,init); else init();
   setTimeout(init,500);
-})();&lt;/script&gt;&lt;/body&gt;
+})();&lt;/script&gt;&lt;style&gt;/* 26.12.19: 전세대출계산 화면에서는 기타계산 탭줄(원금분할 등) 숨김 — 12.18 균등 배치 규칙이 숨김을 덮어쓰던 문제 */ body.jsm-calc .tabs.tabs-top-tools, body.jsm-calc #jsMemoTabs{display:none !important;}&lt;/style&gt;&lt;style&gt;/* 26.12.19: HF 결과 — 적용되는 칸만 바깥 테두리 */.result-summary-row:has(#sumHfBondGeneral):not(.hf-apply), .result-summary-row:has(#sumHfBondSpecial):not(.hf-apply){border-color:transparent !important;}.result-summary-row.hf-apply:has(#sumHfIncome){border:2px solid #C8742F !important; border-radius:8px !important; margin:4px 0 !important; padding-left:6px !important; padding-right:6px !important;}.result-summary-row.hf-apply:has(#sumHfIncomeSpecial){border:2px solid #2F5597 !important; border-radius:8px !important; margin:4px 0 !important; padding-left:6px !important; padding-right:6px !important;}&lt;/style&gt;&lt;/body&gt;
 
 
 &lt;/html&gt;"></iframe>
@@ -34136,6 +34141,10 @@ footer h4{margin:6px 0 1px;font-size:13px;color:var(--ink)}footer ul{margin:0;pa
       &lt;label class=&quot;f&quot;&gt;직전년도&lt;div class=&quot;unit&quot;&gt;&lt;input type=&quot;text&quot; inputmode=&quot;numeric&quot; class=&quot;inc27won&quot; style=&quot;width:100%; min-width:0; box-sizing:border-box;&quot; id=&quot;inc27a1&quot; value=&quot;&quot;&gt;&lt;span&gt;만원&lt;/span&gt;&lt;/div&gt;&lt;/label&gt;
       &lt;label class=&quot;f&quot;&gt;전년도&lt;div class=&quot;unit&quot;&gt;&lt;input type=&quot;text&quot; inputmode=&quot;numeric&quot; class=&quot;inc27won&quot; style=&quot;width:100%; min-width:0; box-sizing:border-box;&quot; id=&quot;inc27a0&quot; value=&quot;&quot;&gt;&lt;span&gt;만원&lt;/span&gt;&lt;/div&gt;&lt;/label&gt;
     &lt;/div&gt;
+    &lt;div style=&quot;display:grid; grid-template-columns:0.9fr 1.3fr 0.9fr; gap:5px; margin-top:5px; align-items:end;&quot;&gt;&lt;label class=&quot;f&quot;&gt;소득종류&lt;select id=&quot;inc27aKind&quot; style=&quot;width:100%; min-width:0; box-sizing:border-box;&quot;&gt;&lt;option value=&quot;W&quot;&gt;근로소득&lt;/option&gt;&lt;option value=&quot;B&quot;&gt;사업소득&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;&lt;label class=&quot;f&quot;&gt;&lt;span id=&quot;inc27aStartL&quot;&gt;📅 입사/복직일&lt;/span&gt;&lt;input type=&quot;date&quot; id=&quot;inc27aStart&quot; style=&quot;width:100%; min-width:0; box-sizing:border-box;&quot;&gt;&lt;/label&gt;&lt;label id=&quot;inc27aLeaveL&quot; style=&quot;display:flex; align-items:center; gap:3px; font-size:11.5px; font-weight:700; white-space:nowrap; padding-bottom:8px;&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;inc27aLeave&quot; style=&quot;width:16px; height:16px; margin:0;&quot;&gt;휴직 중&lt;/label&gt;&lt;/div&gt;
+    &lt;div id=&quot;inc27aDtNote&quot; style=&quot;display:none; font-size:10.5px; margin-top:3px; line-height:1.4;&quot;&gt;&lt;/div&gt;
+    &lt;div style=&quot;display:grid; grid-template-columns:1fr 1fr; gap:5px; margin-top:5px;&quot;&gt;&lt;label class=&quot;f&quot;&gt;소득발생기간&lt;select id=&quot;inc27aPer&quot; style=&quot;width:100%; min-width:0; box-sizing:border-box;&quot;&gt;&lt;option value=&quot;&quot;&gt;1년 초과&lt;/option&gt;&lt;option value=&quot;1&quot;&gt;1년 이하 (연환산)&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;&lt;label class=&quot;f&quot; id=&quot;inc27aRegL&quot; style=&quot;visibility:hidden;&quot;&gt;상시 여부&lt;select id=&quot;inc27aReg&quot; style=&quot;width:100%; min-width:0; box-sizing:border-box;&quot;&gt;&lt;option value=&quot;Y&quot;&gt;상시소득&lt;/option&gt;&lt;option value=&quot;N&quot;&gt;비상시 (−10%)&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;&lt;/div&gt;
+    &lt;div id=&quot;inc27aHint&quot; style=&quot;display:none; font-size:10.5px; color:#64748B; margin-top:3px; line-height:1.4;&quot;&gt;※ 1년 이하: 「전년도」 칸에 연환산 금액 입력 · 비상시소득은 10% 차감 (근로소득은 상시소득으로 간주, 계약기간 1년 미만 제외)&lt;/div&gt;
   &lt;/div&gt;
   &lt;div style=&quot;border:1.5px solid #8E44AD; border-radius:8px; padding:7px 8px; background:#FAF4FC;&quot;&gt;
     &lt;div style=&quot;font-weight:900; color:#8E44AD; margin-bottom:5px;&quot;&gt;💑 배우자소득&lt;/div&gt;
@@ -34144,6 +34153,10 @@ footer h4{margin:6px 0 1px;font-size:13px;color:var(--ink)}footer ul{margin:0;pa
       &lt;label class=&quot;f&quot;&gt;직전년도&lt;div class=&quot;unit&quot;&gt;&lt;input type=&quot;text&quot; inputmode=&quot;numeric&quot; class=&quot;inc27won&quot; style=&quot;width:100%; min-width:0; box-sizing:border-box;&quot; id=&quot;inc27b1&quot; value=&quot;&quot;&gt;&lt;span&gt;만원&lt;/span&gt;&lt;/div&gt;&lt;/label&gt;
       &lt;label class=&quot;f&quot;&gt;전년도&lt;div class=&quot;unit&quot;&gt;&lt;input type=&quot;text&quot; inputmode=&quot;numeric&quot; class=&quot;inc27won&quot; style=&quot;width:100%; min-width:0; box-sizing:border-box;&quot; id=&quot;inc27b0&quot; value=&quot;&quot;&gt;&lt;span&gt;만원&lt;/span&gt;&lt;/div&gt;&lt;/label&gt;
     &lt;/div&gt;
+    &lt;div style=&quot;display:grid; grid-template-columns:0.9fr 1.3fr 0.9fr; gap:5px; margin-top:5px; align-items:end;&quot;&gt;&lt;label class=&quot;f&quot;&gt;소득종류&lt;select id=&quot;inc27bKind&quot; style=&quot;width:100%; min-width:0; box-sizing:border-box;&quot;&gt;&lt;option value=&quot;W&quot;&gt;근로소득&lt;/option&gt;&lt;option value=&quot;B&quot;&gt;사업소득&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;&lt;label class=&quot;f&quot;&gt;&lt;span id=&quot;inc27bStartL&quot;&gt;📅 입사/복직일&lt;/span&gt;&lt;input type=&quot;date&quot; id=&quot;inc27bStart&quot; style=&quot;width:100%; min-width:0; box-sizing:border-box;&quot;&gt;&lt;/label&gt;&lt;label id=&quot;inc27bLeaveL&quot; style=&quot;display:flex; align-items:center; gap:3px; font-size:11.5px; font-weight:700; white-space:nowrap; padding-bottom:8px;&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;inc27bLeave&quot; style=&quot;width:16px; height:16px; margin:0;&quot;&gt;휴직 중&lt;/label&gt;&lt;/div&gt;
+    &lt;div id=&quot;inc27bDtNote&quot; style=&quot;display:none; font-size:10.5px; margin-top:3px; line-height:1.4;&quot;&gt;&lt;/div&gt;
+    &lt;div style=&quot;display:grid; grid-template-columns:1fr 1fr; gap:5px; margin-top:5px;&quot;&gt;&lt;label class=&quot;f&quot;&gt;소득발생기간&lt;select id=&quot;inc27bPer&quot; style=&quot;width:100%; min-width:0; box-sizing:border-box;&quot;&gt;&lt;option value=&quot;&quot;&gt;1년 초과&lt;/option&gt;&lt;option value=&quot;1&quot;&gt;1년 이하 (연환산)&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;&lt;label class=&quot;f&quot; id=&quot;inc27bRegL&quot; style=&quot;visibility:hidden;&quot;&gt;상시 여부&lt;select id=&quot;inc27bReg&quot; style=&quot;width:100%; min-width:0; box-sizing:border-box;&quot;&gt;&lt;option value=&quot;Y&quot;&gt;상시소득&lt;/option&gt;&lt;option value=&quot;N&quot;&gt;비상시 (−10%)&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;&lt;/div&gt;
+    &lt;div id=&quot;inc27bHint&quot; style=&quot;display:none; font-size:10.5px; color:#64748B; margin-top:3px; line-height:1.4;&quot;&gt;※ 1년 이하: 「전년도」 칸에 연환산 금액 입력 · 비상시소득은 10% 차감 (근로소득은 상시소득으로 간주, 계약기간 1년 미만 제외)&lt;/div&gt;
   &lt;/div&gt;
   &lt;div id=&quot;inc27Result&quot; style=&quot;font-size:12px; font-weight:800; color:#1F3B57; margin-top:6px;&quot;&gt;&lt;/div&gt;
 &lt;/section&gt;
@@ -34626,22 +34639,24 @@ function calc(){
 
   /* ---------- 보금자리론 ---------- */
   const b=[]; let bOk=true, bWarn=false;
+  const __g=window.__bgInc||{}, __gOn=(__g.a!=null||__g.b!=null), bInc1=(__gOn&amp;&amp;__g.a!=null)?Math.round(__g.a):inc1, bInc2=marital===&quot;single&quot;?0:((__gOn&amp;&amp;__g.b!=null)?Math.round(__g.b):inc2), bInc=bInc1+bInc2; /* 26.12.19: 보금자리론 소득 = 업무처리기준 2개년 산정 */
+  if(__gOn &amp;&amp; bInc!==inc1+inc2) add(b,&quot;warn&quot;,`보금자리론 소득은 업무처리기준(최근 2개년·증감률 20%)으로 산정 → ${won(bInc)} (위 3개년 산정 ${won(inc1+inc2)}과 다름)`);
   if(houses===0) add(b,&quot;ok&quot;,&quot;무주택&quot;); else if(houses===1){add(b,&quot;warn&quot;,&quot;1주택: 기존주택 대출실행 후 3년 내 처분조건&quot;); bWarn=true;} else {add(b,&quot;bad&quot;,&quot;2주택 이상 불가&quot;); bOk=false;}
   let bIncLim=7000, bTag=marital===&quot;single&quot;?&quot;본인 소득&quot;:&quot;일반&quot;, bSpecial=false;
   if(newly&amp;&amp;8500&gt;bIncLim){bIncLim=8500;bTag=&quot;신혼가구&quot;;}
   if(kids===1&amp;&amp;9000&gt;bIncLim){bIncLim=9000;bTag=&quot;미성년 자녀 1명&quot;;}
   if(kids&gt;=2){bIncLim=10000;bTag=&quot;미성년 자녀 2명 이상&quot;;}
   if(fraud) add(b,&quot;ok&quot;,&quot;전세사기피해자등: 소득기준 없음 (결정문 정본 확인 · 공사 사전심사 건만 취급)&quot;);
-  else if(inc&lt;=bIncLim) add(b,&quot;ok&quot;,`소득 ${won(inc)} ≤ ${bTag} 기준 ${won(bIncLim)}`);
-  else if(newly&amp;&amp;marital!==&quot;single&quot;&amp;&amp;inc1&lt;=7000) {bSpecial=true; add(b,&quot;ok&quot;,`합산 ${won(inc)} 초과지만 채무자 소득 ${won(inc1)} ≤ 7천만 → 신혼소득특례 (DTI 채무자 기준)`);}
-  else {add(b,&quot;bad&quot;,`소득 ${won(inc)} &gt; ${bTag} 기준 ${won(bIncLim)}`); bOk=false;}
+  else if(bInc&lt;=bIncLim) add(b,&quot;ok&quot;,`소득 ${won(bInc)} ≤ ${bTag} 기준 ${won(bIncLim)}`);
+  else if(newly&amp;&amp;marital!==&quot;single&quot;&amp;&amp;bInc1&lt;=7000) {bSpecial=true; add(b,&quot;ok&quot;,`합산 ${won(bInc)} 초과지만 채무자 소득 ${won(bInc1)} ≤ 7천만 → 신혼소득특례 (DTI 채무자 기준)`);}
+  else {add(b,&quot;bad&quot;,`소득 ${won(bInc)} &gt; ${bTag} 기준 ${won(bIncLim)}`); bOk=false;}
   if(type===&quot;officetel&quot;){ if(fraud){add(b,&quot;warn&quot;,&quot;주거용 오피스텔 가능(피해자): 기타주택 LTV · 연립·다세대 방공제 · 국세청 기준시가 · 주거용·전입 확인&quot;); bWarn=true;} else {add(b,&quot;bad&quot;,&quot;오피스텔은 담보주택 대상 아님&quot;); bOk=false;} }
   const bPriceLim=fraud?90000:60000;
   if(basis&lt;=bPriceLim) add(b,&quot;ok&quot;,`시세·감정·매매가 최고 ${won(basis)} ≤ ${won(bPriceLim)}`); else {add(b,&quot;bad&quot;,`시세·감정·매매가 중 ${won(basis)} &gt; ${won(bPriceLim)}`); bOk=false;}
   if(credit) add(b,&quot;ok&quot;,&quot;신용점수 271점 이상&quot;); else {add(b,&quot;bad&quot;,&quot;NICE 271점 미만 또는 제한정보&quot;); bOk=false;}
   add(b,&quot;ok&quot;,&quot;순자산 기준 없음&quot;);
   /* 26.11.05: 규제지역 — LTV·DTI 10%p 차감 (실수요자·생애최초 제외), 가산금리 +0.2%p */
-  const bReal=houses===0&amp;&amp;basis&lt;=60000&amp;&amp;inc&lt;=7000, bExempt=bReal||first||fraud;
+  const bReal=houses===0&amp;&amp;basis&lt;=60000&amp;&amp;bInc&lt;=7000, bExempt=bReal||first||fraud;
   if(reg&amp;&amp;fraud) add(b,&quot;ok&quot;,&quot;규제지역이나 전세사기피해자 → LTV·DTI 차감 없음 · 가산금리 미적용&quot;);
   else if(reg){ add(b,bExempt?&quot;ok&quot;:&quot;warn&quot;,bExempt?`규제지역이나 ${first?&quot;생애최초&quot;:&quot;실수요자(무주택·6억·7천 이하)&quot;} → LTV·DTI 차감 없음 (가산금리 +0.2%p)`:&quot;규제지역: LTV·DTI 10%p 차감 · 가산금리 +0.2%p&quot;); }
   const bCap=first?42000:((kids&gt;=2||fraud)?40000:36000);   /* 전세사기피해자 4억 */   /* 다자녀(2자녀 이상) 4억 */
@@ -34650,11 +34665,11 @@ function calc(){
   if(fLtv) bLtv=Math.max(bLtv,fLtv/100);   /* 특례구입자금보증 80% / 경·공매 낙찰가 100% */
   const bLtvAmt=basis*bLtv;
   const bTerm=+$(&quot;bTerm&quot;).value, bBaseRate=num(&quot;bRate&quot;)||5;
-  autoItem(&quot;bp_new&quot;,newly&amp;&amp;inc&lt;=7000); autoItem(&quot;bp_baby&quot;,$(&quot;baby&quot;).checked&amp;&amp;inc&lt;=7000);   /* 26.11.05: 부부합산 7천 이하 */
-  autoItem(&quot;bp_kid&quot;,kids&gt;=2&amp;&amp;inc&lt;=10000,kids&gt;=3?0.7:0.5,kids&gt;=3?&quot;다자녀 3명 이상 (자동)&quot;:&quot;2자녀 (자동)&quot;);
-  condItem(&quot;bp_soc&quot;,inc&lt;=7000,&quot;연소득 7천만원 초과 → 미적용&quot;);
+  autoItem(&quot;bp_new&quot;,newly&amp;&amp;bInc&lt;=7000); autoItem(&quot;bp_baby&quot;,$(&quot;baby&quot;).checked&amp;&amp;bInc&lt;=7000);   /* 26.11.05: 부부합산 7천 이하 */
+  autoItem(&quot;bp_kid&quot;,kids&gt;=2&amp;&amp;bInc&lt;=10000,kids&gt;=3?0.7:0.5,kids&gt;=3?&quot;다자녀 3명 이상 (자동)&quot;:&quot;2자녀 (자동)&quot;);
+  condItem(&quot;bp_soc&quot;,bInc&lt;=7000,&quot;연소득 7천만원 초과 → 미적용&quot;);
   autoItem(&quot;bp_fraud&quot;,fraud);
-  autoItem(&quot;bp_youth&quot;,age&amp;&amp;age&lt;40&amp;&amp;inc&lt;=7000);
+  autoItem(&quot;bp_youth&quot;,age&amp;&amp;age&lt;40&amp;&amp;bInc&lt;=7000);
   const bPrefRaw=prefPick(&quot;b&quot;), bPrefV=prefOut(&quot;bPrefOut&quot;,bPrefRaw,1.0);
   $(&quot;bPrefSum&quot;).textContent=`선택 합계 ${bPrefRaw.toFixed(2)}%p → 적용 ${bPrefV.toFixed(2)}%p (상한 1.0)`;
   const bAddReg=reg&amp;&amp;!fraud?0.2:0;
@@ -34665,7 +34680,7 @@ function calc(){
   if(bAgeLim){ if(!age){add(b,&quot;warn&quot;,`${bTerm}년 만기: 만 ${bAgeLim}세 미만만 가능 → 생년월일 입력`); bWarn=true;}
     else if(age&gt;=bAgeLim){add(b,&quot;bad&quot;,`${bTerm}년 만기: 만 ${bAgeLim}세 미만${newly?&quot;(신혼)&quot;:&quot;&quot;}만 가능 (현재 만 ${age}세)`); bOk=false;}
     else add(b,&quot;ok&quot;,`${bTerm}년 만기 가능 (만 ${age}세 &lt; ${bAgeLim}세${newly?&quot;, 신혼&quot;:&quot;&quot;})`); }
-  const bDtiPct=fraud?1.0:reg&amp;&amp;!bExempt?0.5:0.6, bDtiInc=bSpecial?inc1:inc;
+  const bDtiPct=fraud?1.0:reg&amp;&amp;!bExempt?0.5:0.6, bDtiInc=bSpecial?bInc1:bInc;
   const bDtiAmt=principalFrom(Math.max(0,bDtiInc*bDtiPct-other)/12,bRate,bTerm);
   if(fraud){ add(b,&quot;ok&quot;,&quot;피해자 특례: 이용 1회(배우자 합산) · 거치 최장 3년 · 중도상환수수료 면제 · 담보 9억 이하&quot;);
     add(b,&quot;warn&quot;,&quot;결정 취소·철회 시 즉시 상환 또는 금리 +3%p&quot;); bWarn=true; }
@@ -35023,25 +35038,90 @@ header h1{color:#1E5A9C !important}
 &lt;/script&gt;
 &lt;style&gt;/* 26.11.17: 헤드타이틀 글꼴 통일(Arial + 맑은고딕) */ h1:not(.gc-calc__head &gt; h1), h1:not(.gc-calc__head &gt; h1) *{font-family:Arial,&quot;Malgun Gothic&quot;,sans-serif !important;} h1:not(.gc-calc__head &gt; h1), h1:not(.gc-calc__head &gt; h1) &gt; span:first-child{font-weight:800 !important;-webkit-text-stroke:0 !important;} h1 &gt; span:not(:first-child){-webkit-text-stroke:0 !important;}&lt;/style&gt;&lt;script&gt;
 (function(){
+  /* 26.12.19: 산정 근거 표시 + 3개년 칸을 다 지우면 자동 반영된 연소득도 비움 */
+  function f(n){ return Math.round(n).toLocaleString(&#x27;ko-KR&#x27;); }
   function r27(a2,a1,a0){
-    if(!a0 &amp;&amp; !a1 &amp;&amp; !a2) return 0;
-    if(!a1) return a0;
-    var rate=(a0-a1)/a1*100;
-    if(rate&lt;=20) return a0;
+    if(!a0 &amp;&amp; !a1 &amp;&amp; !a2) return null;
+    if(!a1) return {v:a0, t:&#x27;직전년도 없음 → 최근년도 &#x27;+f(a0)};
+    var inc=a0-a1, rp=((a0/a1-1)*100).toFixed(1)+&#x27;%&#x27;;
+    if(inc&lt;0) return {v:a0, t:&#x27;감소(&#x27;+rp+&#x27;) → 최근년도 &#x27;+f(a0)};
+    if(inc*5&lt;=a1) return {v:a0, t:&#x27;증가율 &#x27;+rp+&#x27; (20% 이하) → 최근년도 &#x27;+f(a0)};
     var avg2=(a0+a1)/2;
-    if(rate&lt;=30) return avg2;
-    var avg3=a2?(a0+a1+a2)/3:avg2;
-    return Math.min(avg2,avg3);
+    if(inc*10&lt;=a1*3) return {v:avg2, t:&#x27;증가율 &#x27;+rp+&#x27; (20% 초과~30% 이하) → 2개년 평균 &#x27;+f(avg2)};
+    if(!a2) return {v:avg2, t:&#x27;증가율 &#x27;+rp+&#x27; (30% 초과) · 직직전년도 없음 → 2개년 평균 &#x27;+f(avg2)};
+    var avg3=(a0+a1+a2)/3, m=Math.min(avg2,avg3);
+    return {v:m, t:&#x27;증가율 &#x27;+rp+&#x27; (30% 초과) → 3개년 평균 &#x27;+f(avg3)+&#x27; · 2개년 평균 &#x27;+f(avg2)+&#x27; 중 낮은 금액 &#x27;+f(m)};
   }
+  /* 26.12.19: 보금자리론은 업무처리기준(제6장 2항) — 최근 2개년, 증감률 20% 이하 최근년도 / 20% 초과 2개년 평균 */
+  function rBg(a1,a0){
+    if(!a0 &amp;&amp; !a1) return null;
+    if(!a1) return {v:a0, t:&#x27;직전년도 없음 → 최근년도 &#x27;+f(a0)+&#x27;만원 (소득발생기간 1년 이하면 연환산 후 10% 차감, 상시소득은 미차감)&#x27;};
+    var d=Math.abs(a0-a1), rp=((a0/a1-1)*100).toFixed(1)+&#x27;%&#x27;;
+    if(d*5&lt;=a1) return {v:a0, t:&#x27;증감률 &#x27;+rp+&#x27; (20% 이하) → 최근년도 &#x27;+f(a0)+&#x27;만원&#x27;};
+    var avg2=(a0+a1)/2; return {v:avg2, t:&#x27;증감률 &#x27;+rp+&#x27; (20% 초과) → 2개년 평균 &#x27;+f(avg2)+&#x27;만원 (상시소득 입증 시 최근년도)&#x27;};
+  }
+  /* 26.12.19: 소득발생기간 1년 이하 → 연환산 소득, 비상시소득은 10% 차감 (보금자리론·은행 27년 기준 공통) */
+  /* 26.12.19: 입사/복직일·개업일·휴직 — 날짜로 소득발생기간 자동 판단 (보금자리론 업무처리기준 제6장 2~3항) */
+  function baseD(){ var bd=null; try{ var be=window.parent &amp;&amp; window.parent.document.getElementById(&#x27;wdBaseDate&#x27;); if(be &amp;&amp; be.value) bd=be.value; }catch(x){} if(!bd){ var t=new Date(); bd=t.getFullYear()+&#x27;-&#x27;+String(t.getMonth()+1).padStart(2,&#x27;0&#x27;)+&#x27;-&#x27;+String(t.getDate()).padStart(2,&#x27;0&#x27;); } return new Date(bd+&#x27;T00:00:00&#x27;); }
+  function addM(d,m){ var x=new Date(d.getTime()); x.setMonth(x.getMonth()+m); return x; }
+  function leave(p){ var e=document.getElementById(&#x27;inc27&#x27;+p+&#x27;Leave&#x27;); return !!(e &amp;&amp; e.checked &amp;&amp; kind(p)===&#x27;W&#x27;); }
+  function kind(p){ var e=document.getElementById(&#x27;inc27&#x27;+p+&#x27;Kind&#x27;); return e? e.value : &#x27;W&#x27;; }
+  var under1m={a:false,b:false};
+  function dateUI(){ [&#x27;a&#x27;,&#x27;b&#x27;].forEach(function(p){
+    var k=kind(p), sl=document.getElementById(&#x27;inc27&#x27;+p+&#x27;StartL&#x27;), ll=document.getElementById(&#x27;inc27&#x27;+p+&#x27;LeaveL&#x27;), st=document.getElementById(&#x27;inc27&#x27;+p+&#x27;Start&#x27;),
+        per=document.getElementById(&#x27;inc27&#x27;+p+&#x27;Per&#x27;), rg=document.getElementById(&#x27;inc27&#x27;+p+&#x27;Reg&#x27;), nt=document.getElementById(&#x27;inc27&#x27;+p+&#x27;DtNote&#x27;);
+    if(sl) sl.textContent = k===&#x27;B&#x27;? &#x27;📅 개업일&#x27; : &#x27;📅 입사/복직일&#x27;;
+    if(ll) ll.style.visibility = k===&#x27;B&#x27;? &#x27;hidden&#x27; : &#x27;visible&#x27;;
+    under1m[p]=false; var msg=&#x27;&#x27;, col=&#x27;#475569&#x27;;
+    if(per){ per.disabled=false; } if(rg){ rg.disabled=false; rg.style.outline=&#x27;&#x27;; if(rg.dataset.lk){ rg.value=&#x27;Y&#x27;; delete rg.dataset.lk; } }
+    if(leave(p)){ msg=&#x27;휴직 중 → 휴직 직전 2개년 확인 후 &lt;b&gt;휴직 전 최근년도 소득&lt;/b&gt;으로 산정 (「전년도」 칸에 휴직 전 최근년도 소득 입력) · 복직 후 3개월 미만도 휴직자로 볼 수 있음&#x27;; }
+    else if(st &amp;&amp; st.value){
+      var s=new Date(st.value+&#x27;T00:00:00&#x27;), b=baseD();
+      if(b &lt; addM(s,1)){ under1m[p]=true; msg=&#x27;⚠️ 소득발생기간 1개월 미만 → 소득 인정 불가 (최소 1개월 이상)&#x27;; col=&#x27;#C62828&#x27;; }
+      else if(b &lt;= addM(s,12)){ if(per){ per.value=&#x27;1&#x27;; per.disabled=true; }
+        var mo=Math.floor((b-s)/86400000/30.4375);
+        msg=&#x27;소득발생기간 약 &#x27;+mo+&#x27;개월 (1년 이하) → 연환산&#x27;+(k===&#x27;B&#x27;? &#x27; · 사업소득 1년 이하는 상시소득 인정 불가 → 10% 차감&#x27; : &#x27; · 근로소득은 상시소득 간주 (계약기간 1년 미만이면 비상시)&#x27;);
+        if(k===&#x27;B&#x27; &amp;&amp; rg){ rg.value=&#x27;N&#x27;; rg.disabled=true; rg.dataset.lk=&#x27;1&#x27;; rg.style.outline=&#x27;2px solid #C62828&#x27;; }
+        if(k===&#x27;W&#x27; &amp;&amp; b &lt; addM(s,3)) msg+=&#x27; · 복직 후 3개월 미만이면 「휴직 중」 체크로 휴직자 처리 가능&#x27;;
+      } else { if(per){ per.value=&#x27;&#x27;; per.disabled=true; } var y=((b-s)/86400000/365.25).toFixed(1); msg=&#x27;소득발생기간 약 &#x27;+y+&#x27;년 (1년 초과)&#x27;+(b&lt;addM(s,36)?&#x27; · 3년 미만: 1년 미만 연도 소득은 연환산해서 입력&#x27;:&#x27;&#x27;); }
+    }
+    if(nt){ nt.style.display=msg?&#x27;&#x27;:&#x27;none&#x27;; nt.style.color=col; nt.innerHTML=msg?(&#x27;※ &#x27;+msg):&#x27;&#x27;; }
+  }); }
+  function short(p){ var e=document.getElementById(&#x27;inc27&#x27;+p+&#x27;Per&#x27;); return !!(e &amp;&amp; e.value===&#x27;1&#x27;); }
+  function cut(p,a0){ if(!a0) return null; var rg=document.getElementById(&#x27;inc27&#x27;+p+&#x27;Reg&#x27;), n=rg &amp;&amp; rg.value===&#x27;N&#x27;;
+    var u=arguments[2]?&#x27;만원&#x27;:&#x27;&#x27;;
+    return n? {v:a0*0.9, t:&#x27;소득발생기간 1년 이하 · 비상시(10% 차감) → 연환산 &#x27;+f(a0)+&#x27; × 90% = &#x27;+f(a0*0.9)+u} : {v:a0, t:&#x27;소득발생기간 1년 이하 · 상시소득(차감 미적용) → 연환산 &#x27;+f(a0)+u}; }
+  function perUI(){ [&#x27;a&#x27;,&#x27;b&#x27;].forEach(function(p){ var s=short(p), l=document.getElementById(&#x27;inc27&#x27;+p+&#x27;RegL&#x27;), h=document.getElementById(&#x27;inc27&#x27;+p+&#x27;Hint&#x27;); if(l) l.style.visibility=s?&#x27;visible&#x27;:&#x27;hidden&#x27;; if(h) h.style.display=s?&#x27;&#x27;:&#x27;none&#x27;; }); }
   function v(id){ var e=document.getElementById(id); return e? (+String(e.value).replace(/[^\d]/g,&#x27;&#x27;)||0):0; }
+  function put(id,res){ var e=document.getElementById(id); if(!e) return;
+    if(res){ e.value=Math.round(res.v); e.dataset.by27=&#x27;1&#x27;; }
+    else if(e.dataset.by27===&#x27;1&#x27;){ e.value=&#x27;&#x27;; delete e.dataset.by27; }
+    else return;
+    e.dispatchEvent(new Event(&#x27;input&#x27;,{bubbles:true})); e.dispatchEvent(new Event(&#x27;change&#x27;,{bubbles:true})); }
   function upd(){
-    var a=r27(v(&#x27;inc27a2&#x27;),v(&#x27;inc27a1&#x27;),v(&#x27;inc27a0&#x27;));
-    var b=r27(v(&#x27;inc27b2&#x27;),v(&#x27;inc27b1&#x27;),v(&#x27;inc27b0&#x27;));
-    if(a){ var e1=document.getElementById(&#x27;inc1&#x27;); if(e1){ e1.value=Math.round(a); e1.dispatchEvent(new Event(&#x27;input&#x27;,{bubbles:true})); e1.dispatchEvent(new Event(&#x27;change&#x27;,{bubbles:true})); } }
-    if(b){ var e2=document.getElementById(&#x27;inc2&#x27;); if(e2){ e2.value=Math.round(b); e2.dispatchEvent(new Event(&#x27;input&#x27;,{bubbles:true})); e2.dispatchEvent(new Event(&#x27;change&#x27;,{bubbles:true})); } }
-    var r=document.getElementById(&#x27;inc27Result&#x27;);
-    if(r) r.textContent=(a||b)?(&#x27;산정소득 본인 &#x27;+Math.round(a).toLocaleString()+&#x27;만원 · 배우자 &#x27;+Math.round(b).toLocaleString()+&#x27;만원 · 합산 &#x27;+Math.round(a+b).toLocaleString()+&#x27;만원&#x27;):&#x27;&#x27;;
+    dateUI(); perUI();
+    function one(p,x2,x1,x0,rule){ if(under1m[p]) return x0? {v:0, t:&#x27;소득발생기간 1개월 미만 → 소득 인정 불가 · 0&#x27;} : null; if(leave(p)) return x0? {v:x0, t:&#x27;휴직 중 → 휴직 전 최근년도 &#x27;+f(x0)} : null; return short(p)? cut(p,x0) : rule(x2,x1,x0); }
+    var a=one(&#x27;a&#x27;,v(&#x27;inc27a2&#x27;),v(&#x27;inc27a1&#x27;),v(&#x27;inc27a0&#x27;),r27);
+    var b=one(&#x27;b&#x27;,v(&#x27;inc27b2&#x27;),v(&#x27;inc27b1&#x27;),v(&#x27;inc27b0&#x27;),r27);
+    var bd=null; try{ var be=window.parent &amp;&amp; window.parent.document.getElementById(&#x27;wdBaseDate&#x27;); if(be &amp;&amp; be.value) bd=be.value; }catch(x){}
+    if(!bd){ var t=new Date(); bd=t.getFullYear()+&#x27;-&#x27;+String(t.getMonth()+1).padStart(2,&#x27;0&#x27;)+&#x27;-&#x27;+String(t.getDate()).padStart(2,&#x27;0&#x27;); }
+    var bg27 = bd&gt;=&#x27;2027-01-01&#x27;; /* 26.12.19: 보금자리론 업무처리기준(26.12.03 개정) — 27.1.1부터 3개년 기준(은행 27년 기준과 동일), 그 전은 현행 2개년 */
+    function oneB(p,x1,x0){ if(under1m[p]) return x0? {v:0, t:&#x27;소득발생기간 1개월 미만 → 소득 인정 불가 (0만원)&#x27;} : null; if(leave(p)) return x0? {v:x0, t:&#x27;휴직 중 → 휴직 전 최근년도 &#x27;+f(x0)+&#x27;만원&#x27;} : null; return short(p)? cut(p,x0,1) : rBg(x1,x0); }
+    var ga=bg27?null:oneB(&#x27;a&#x27;,v(&#x27;inc27a1&#x27;),v(&#x27;inc27a0&#x27;)), gb=bg27?null:oneB(&#x27;b&#x27;,v(&#x27;inc27b1&#x27;),v(&#x27;inc27b0&#x27;));
+    window.__bgInc={a:ga?ga.v:null, b:gb?gb.v:null};
+    put(&#x27;inc1&#x27;,a); put(&#x27;inc2&#x27;,b); try{ if(typeof calc===&#x27;function&#x27;) calc(); }catch(x){}
+    var r=document.getElementById(&#x27;inc27Result&#x27;); if(!r) return;
+    if(!a &amp;&amp; !b){ r.innerHTML=&#x27;&#x27;; return; }
+    var av=a?a.v:0, bv=b?b.v:0, h=&#x27;&#x27;;
+    if(a) h+=&#x27;&lt;div style=&quot;font-weight:700; color:#2E6DA4;&quot;&gt;👤 본인: &#x27;+a.t+&#x27;만원&lt;/div&gt;&#x27;;
+    if(b) h+=&#x27;&lt;div style=&quot;font-weight:700; color:#8E44AD;&quot;&gt;💑 배우자: &#x27;+b.t+&#x27;만원&lt;/div&gt;&#x27;;
+    h+=&#x27;&lt;div style=&quot;margin-top:3px;&quot;&gt;산정소득 본인 &#x27;+f(av)+&#x27;만원 · 배우자 &#x27;+f(bv)+&#x27;만원 · 합산 &#x27;+f(av+bv)+&#x27;만원&lt;/div&gt;&#x27;;
+    if(bg27){ h+=&#x27;&lt;div style=&quot;margin-top:6px; padding:5px 7px; border-radius:6px; background:#FFF7E6; border:1px solid #F0C27A; color:#7A4A00; font-weight:700;&quot;&gt;🏠 보금자리론: 업무처리기준(27.1.1 개정) 3개년 기준 → 위 산정소득과 동일 적용&lt;/div&gt;&#x27;; }
+    if(ga||gb){ var gav=ga?ga.v:0, gbv=gb?gb.v:0; h+=&#x27;&lt;div style=&quot;margin-top:6px; padding:5px 7px; border-radius:6px; background:#FFF7E6; border:1px solid #F0C27A; color:#7A4A00; font-weight:700;&quot;&gt;🏠 보금자리론 (현행 업무처리기준 · 최근 2개년 · 26.12.31까지, 27.1.1부터 3개년 기준으로 자동 전환)&#x27;+(ga?&#x27;&lt;br&gt;· 본인: &#x27;+ga.t:&#x27;&#x27;)+(gb?&#x27;&lt;br&gt;· 배우자: &#x27;+gb.t:&#x27;&#x27;)+&#x27;&lt;br&gt;→ 본인 &#x27;+f(gav)+&#x27;만원 · 배우자 &#x27;+f(gbv)+&#x27;만원 · 합산 &#x27;+f(gav+gbv)+&#x27;만원&lt;/div&gt;&#x27;; }
+    r.innerHTML=h;
   }
+  [&#x27;inc1&#x27;,&#x27;inc2&#x27;].forEach(function(id){ var e=document.getElementById(id); if(e) e.addEventListener(&#x27;input&#x27;,function(ev){ if(ev.isTrusted) delete e.dataset.by27; }); });
+  [&#x27;inc27aPer&#x27;,&#x27;inc27aReg&#x27;,&#x27;inc27bPer&#x27;,&#x27;inc27bReg&#x27;,&#x27;inc27aKind&#x27;,&#x27;inc27bKind&#x27;,&#x27;inc27aStart&#x27;,&#x27;inc27bStart&#x27;,&#x27;inc27aLeave&#x27;,&#x27;inc27bLeave&#x27;].forEach(function(id){ var e=document.getElementById(id); if(e) e.addEventListener(&#x27;change&#x27;,upd); });
   [&#x27;inc27a2&#x27;,&#x27;inc27a1&#x27;,&#x27;inc27a0&#x27;,&#x27;inc27b2&#x27;,&#x27;inc27b1&#x27;,&#x27;inc27b0&#x27;].forEach(function(id){
     var e=document.getElementById(id); if(e) e.addEventListener(&#x27;input&#x27;,function(){ var raw=String(e.value).replace(/[^\d]/g,&#x27;&#x27;); e.value=raw? (+raw).toLocaleString():&#x27;&#x27;; upd(); });
   });
