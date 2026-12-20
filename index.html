@@ -17410,6 +17410,72 @@ window.addEventListener(&#x27;message&#x27;,function(e){ var d=e.data; if(!d||d.
   if(document.readyState===&#x27;loading&#x27;) document.addEventListener(&#x27;DOMContentLoaded&#x27;,function(){ setTimeout(go,0); }); else setTimeout(go,0);
 })();
 &lt;/script&gt;
+&lt;script&gt;/* 26.12.20: 근로·사업소득 탭 선택 — 탭을 고르면 해당 입력화면만 표시 (숨긴 탭 값도 계산에는 그대로 합산) */
+(function(){
+  if(window.__incTab1220) return; window.__incTab1220=1;
+  var st=document.createElement(&#x27;style&#x27;);
+  st.textContent=&#x27;.inc-tabbar{display:flex; gap:5px; margin:4px 0 2px;}&#x27;
+   +&#x27;.inc-tabbar button{flex:1 1 0; min-width:0; height:38px; border-radius:9px; border:2px solid var(--c); background:#fff; color:var(--c); font-size:13px; font-weight:900; letter-spacing:-.4px; white-space:nowrap; overflow:hidden; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:4px; padding:0 4px;}&#x27;
+   +&#x27;.inc-tabbar button.on{background:var(--c); color:#fff; box-shadow:0 2px 6px rgba(0,0,0,.18);}&#x27;
+   +&#x27;.inc-tabbar .dot{display:none; font-size:9.5px; font-weight:800; padding:1px 5px; border-radius:999px; background:#FFE082; color:#7A4F00; letter-spacing:-.3px;}&#x27;
+   +&#x27;.inc-tabbar button.has .dot{display:inline-block;}&#x27;
+   +&#x27;.src-blk.inc-tabbed .grp-opt{display:none !important;}&#x27;
+   +&#x27;.src-blk.inc-tabbed.tab-off{display:none !important;}&#x27;
+   +&#x27;.inc-tabbar + .src-blk, .inc-tabbar + .src-blk + .src-blk{margin-top:4px !important;}&#x27;;
+  document.head.appendChild(st);
+  function hasVal(w){ var f=false; w.querySelectorAll(&#x27;input&#x27;).forEach(function(el){ if(f) return; if(el.type===&#x27;checkbox&#x27;||el.type===&#x27;date&#x27;||el.type===&#x27;hidden&#x27;) return; if(el.closest(&#x27;.grp-opt&#x27;)) return; if((Number(String(el.value).replace(/[^0-9.]/g,&#x27;&#x27;))||0)&gt;=1) f=true; }); return f; }
+  var sets=[];
+  /* 26.12.20: 탭에 직전년도 소득금액 표시 (예: 3천만원, 1억 2,500만원) */
+  function wonKo(n){ var m=Math.floor(n/10000); if(m&lt;=0) return &#x27;&#x27;; var e=Math.floor(m/10000), r=m%10000, s=&#x27;&#x27;;
+    if(e&gt;0) s+=e.toLocaleString(&#x27;ko-KR&#x27;)+&#x27;억&#x27;;
+    if(r&gt;0) s+=(s?&#x27; &#x27;:&#x27;&#x27;)+(r%1000===0? (r/1000)+&#x27;천만&#x27; : r.toLocaleString(&#x27;ko-KR&#x27;)+&#x27;만&#x27;);
+    return s+&#x27;원&#x27;; }
+  function setup(sp){
+    var P=sp?&#x27;dsrSp&#x27;:&#x27;dsr&#x27;, bh=document.getElementById(P+&#x27;BizHead&#x27;), wh=document.getElementById(P+&#x27;WorkHead&#x27;);
+    var biz=bh&amp;&amp;bh.closest(&#x27;.src-blk&#x27;), work=wh&amp;&amp;wh.closest(&#x27;.src-blk&#x27;);
+    if(!biz||!work||biz.classList.contains(&#x27;inc-tabbed&#x27;)) return false;
+    var bar=document.createElement(&#x27;div&#x27;); bar.className=&#x27;inc-tabbar&#x27;;
+    function mk(txt,c){ var b=document.createElement(&#x27;button&#x27;); b.type=&#x27;button&#x27;; b.style.setProperty(&#x27;--c&#x27;,c); b.innerHTML=&#x27;&lt;span&gt;&#x27;+txt+&#x27;&lt;/span&gt;&lt;span class=&quot;dot&quot;&gt;&lt;/span&gt;&#x27;; bar.appendChild(b); return b; }
+    var bW=mk(&#x27;근로소득&#x27;,&#x27;#4F7FBF&#x27;), bB=mk(&#x27;사업소득&#x27;,&#x27;#5E9E6E&#x27;);
+    biz.parentNode.insertBefore(bar, biz);
+    biz.parentNode.insertBefore(work, biz); /* 근로 → 사업 순서 */
+    [biz,work].forEach(function(b){ b.classList.add(&#x27;inc-tabbed&#x27;); delete b.dataset.optKey; b.classList.remove(&#x27;grp-closed&#x27;); var c=b.querySelector(&#x27;.grp-opt input&#x27;); if(c) c.checked=true; });
+    var o={sp:sp,biz:biz,work:work,bW:bW,bB:bB,cur:&#x27;work&#x27;};
+    o.vis=function(){ var k=o.cur, vw=(k===&#x27;work&#x27;)||hasVal(work), vb=(k===&#x27;biz&#x27;)||hasVal(biz); /* 26.12.20: 입력값 있는 소득은 탭과 관계없이 항상 표시 */
+      work.classList.toggle(&#x27;tab-off&#x27;,!vw); biz.classList.toggle(&#x27;tab-off&#x27;,!vb); bW.classList.toggle(&#x27;on&#x27;,vw); bB.classList.toggle(&#x27;on&#x27;,vb); };
+    o.show=function(k){ o.cur=k; o.vis(); var tg=(k===&#x27;work&#x27;?work:biz); if(hasVal(work)&amp;&amp;hasVal(biz)){ try{ tg.scrollIntoView({behavior:&#x27;smooth&#x27;,block:&#x27;start&#x27;}); }catch(e){} }
+      var t=(k===&#x27;work&#x27;?work:biz); t.classList.remove(&#x27;grp-closed&#x27;); try{ window.dispatchEvent(new Event(&#x27;resize&#x27;)); }catch(e){} };
+    o.mark=function(){ o.vis(); (o.dels||[]).forEach(function(d){ var has=[&#x27;Prev2&#x27;,&#x27;Prev&#x27;,&#x27;Now&#x27;].some(function(x){ var el=document.getElementById(d[1]+x); return el &amp;&amp; (Number(String(el.value).replace(/[^0-9]/g,&#x27;&#x27;))||0)&gt;0; }); d[0].style.display=has?&#x27;inline-block&#x27;:&#x27;none&#x27;; }); [[bW,&#x27;Work&#x27;,6],[bB,&#x27;Biz&#x27;,3]].forEach(function(a){ var sum=0, sN=0, sP=0, sP2=0; for(var i=1;i&lt;=a[2];i++){ var k=P+a[1]+(i&gt;1?i:&#x27;&#x27;), row=document.getElementById(k+&#x27;Row&#x27;); if(i&gt;1 &amp;&amp; row &amp;&amp; row.style.display===&#x27;none&#x27;) continue; var v=function(x){ var e=document.getElementById(k+x); return e? (Number(String(e.value).replace(/[^0-9]/g,&#x27;&#x27;))||0) : 0; }; sN+=v(&#x27;Now&#x27;); sP+=v(&#x27;Prev&#x27;); sP2+=v(&#x27;Prev2&#x27;); } sum= sN&gt;0? sN : (sP&gt;0? sP : sP2); /* 26.12.20: 전년도 값이 있으면 전년도 합계만, 없으면 직전년도→직직전년도 */
+      var d=a[0].querySelector(&#x27;.dot&#x27;), t=wonKo(sum); if(d.textContent!==t) d.textContent=t; a[0].classList.toggle(&#x27;has&#x27;,sum&gt;0); }); };
+    bW.addEventListener(&#x27;click&#x27;,function(e){ e.stopPropagation(); o.show(&#x27;work&#x27;); });
+    bB.addEventListener(&#x27;click&#x27;,function(e){ e.stopPropagation(); o.show(&#x27;biz&#x27;); });
+    o.show(hasVal(biz)&amp;&amp;!hasVal(work)?&#x27;biz&#x27;:&#x27;work&#x27;); o.mark();
+    /* 26.12.20: 첫 번째 소득칸에도 「－ 삭제」 (입력값 지우기, ②·③은 그대로) */
+    o.dels=[];
+    [[&#x27;Work&#x27;,wh],[&#x27;Biz&#x27;,bh]].forEach(function(t){ var p=P+t[0], h=t[1], db=document.createElement(&#x27;button&#x27;); db.type=&#x27;button&#x27;; db.className=&#x27;inc1-del&#x27;; db.textContent=&#x27;－ 삭제&#x27;;
+      db.style.cssText=&#x27;display:none; margin-left:auto; padding:1px 8px; border:1px dashed #C62828; border-radius:999px; background:#FDECEC; color:#C62828; font-size:10px; font-weight:800; letter-spacing:-.4px; white-space:nowrap; cursor:pointer; flex:0 0 auto;&#x27;;
+      var ib=h.querySelector(&#x27;.inc2-btn&#x27;); if(ib){ ib.style.marginLeft=&#x27;0&#x27;; h.insertBefore(db, ib); } else h.appendChild(db);
+      db.addEventListener(&#x27;click&#x27;,function(e){ e.stopPropagation(); var nm=(t[0]===&#x27;Work&#x27;?&#x27;근로소득&#x27;:&#x27;사업소득&#x27;);
+        if(!confirm(nm+&#x27; 첫 번째 칸 입력값을 지울까요?&#x27;)) return;
+        [&#x27;Prev2&#x27;,&#x27;Prev&#x27;,&#x27;Now&#x27;].forEach(function(x){ var el=document.getElementById(p+x); if(el) el.value=&#x27;0&#x27;; });
+        var sd=document.getElementById(p+&#x27;Start&#x27;); if(sd) sd.value=&#x27;&#x27;;
+        [&#x27;X60&#x27;,&#x27;Leave&#x27;].forEach(function(x){ var el=document.getElementById(p+x); if(el) el.checked=false; });
+        [&#x27;Short&#x27;,&#x27;Months&#x27;,&#x27;Reg&#x27;].forEach(function(x){ var el=document.getElementById(p+x); if(el &amp;&amp; el.tagName===&#x27;SELECT&#x27;){ el.selectedIndex=0; el.dispatchEvent(new Event(&#x27;change&#x27;,{bubbles:true})); } });
+        try{ renderDsr(); }catch(x){} try{ saveInputMemory(); }catch(x){}
+        var me=(t[0]===&#x27;Work&#x27;?&#x27;work&#x27;:&#x27;biz&#x27;), other=(me===&#x27;work&#x27;?&#x27;biz&#x27;:&#x27;work&#x27;), ob=(other===&#x27;work&#x27;?work:biz), mb=(me===&#x27;work&#x27;?work:biz);
+        if(!hasVal(mb) &amp;&amp; hasVal(ob)) o.cur=other; o.mark(); });
+      o.dels.push([db,p]); });
+    sets.push(o); return true;
+  }
+  function go(){ var a=setup(false), b=setup(true); return (a||document.querySelector(&#x27;#dsrSelfBox .inc-tabbar&#x27;)) &amp;&amp; (b||document.querySelector(&#x27;#dsrSpouseBox .inc-tabbar&#x27;)); }
+  var n=0, iv=setInterval(function(){ if(go()||++n&gt;40) clearInterval(iv); },250);
+  document.addEventListener(&#x27;click&#x27;,function(e){ var t=e.target; if(!t.closest) return; var h=t.closest(&#x27;.src-blk.inc-tabbed &gt; .src-head:first-child&#x27;); if(h &amp;&amp; !t.closest(&#x27;input,button,label,.inc2-btn,select&#x27;)) e.stopPropagation(); },true); /* 탭 안 제목 눌러도 접히지 않게 */
+  document.addEventListener(&#x27;input&#x27;,function(){ sets.forEach(function(o){ o.mark(); }); },true);
+  document.addEventListener(&#x27;change&#x27;,function(e){ sets.forEach(function(o){ o.mark(); });
+    if(e.target&amp;&amp;(e.target.id===&#x27;dsrSelfReportOk&#x27;||e.target.id===&#x27;dsrSpReportOk&#x27;)&amp;&amp;!e.target.checked){ sets.forEach(function(o){ o.biz.classList.remove(&#x27;grp-closed&#x27;); o.work.classList.remove(&#x27;grp-closed&#x27;); }); } },true);
+  setInterval(function(){ sets.forEach(function(o){ o.mark(); if(o.biz.classList.contains(&#x27;grp-closed&#x27;)||o.work.classList.contains(&#x27;grp-closed&#x27;)){ var cb=document.getElementById(o.sp?&#x27;dsrSpReportOk&#x27;:&#x27;dsrSelfReportOk&#x27;); if(!cb||!cb.checked){ o.biz.classList.remove(&#x27;grp-closed&#x27;); o.work.classList.remove(&#x27;grp-closed&#x27;); } } }); },1000);
+})();
+&lt;/script&gt;
 &lt;script&gt;/* 26.12.18: 자동맞춤 — 칸 안 글자가 잘리면(넘치면) 글자 크기를 자동으로 줄여 한 줄에 맞춤 */
 (function(){
   if(window.__autoFit1218) return; window.__autoFit1218=1;
