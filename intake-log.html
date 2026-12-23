@@ -84,11 +84,11 @@ body.tmode .fab{bottom:calc(24px + env(safe-area-inset-bottom))}
 .strike,.strike td,.strike .ttl,.strike .grid,.strike .memo{text-decoration:line-through;text-decoration-color:rgba(0,0,0,.55)}
 .note{font-size:10px;font-weight:700;color:#b4380b;margin-top:3px}
 .t td.nt{min-width:90px;max-width:160px;white-space:normal;word-break:keep-all;color:#b4380b;font-weight:600}
-.tabs{display:flex;gap:4px;margin-top:8px}
-.tabs button{flex:1;border:0;border-radius:9px;padding:7px 0;font-size:11.5px;letter-spacing:-.3px;font-weight:700;background:rgba(255,255,255,.18);color:#fff}
+.tabs{display:flex;gap:3px;margin-top:8px}
+.tabs button{flex:1;border:0;border-radius:9px;padding:7px 1px;font-size:11px;letter-spacing:-.6px;white-space:nowrap;font-weight:700;background:rgba(255,255,255,.18);color:#fff}
 .tabs button.on{background:#fff;color:var(--pri)}
 [hidden]{display:none!important}
-body.tmode #pLog,body.tmode #pSend,body.tmode #pMiss,body.tmode #pAgt,body.tmode #pApp{flex:1;min-height:0;display:flex;flex-direction:column}
+body.tmode #pLog,body.tmode #pSend,body.tmode #pMiss,body.tmode #pAgt,body.tmode #pApp,#pSms{flex:1;min-height:0;display:flex;flex-direction:column}
 body.tmode #sList,body.tmode #mList,body.tmode #aList{flex:1;min-height:0}
 #sList .t td{background:#fff}
 #sList .t tr.memo-r td{background:#fbf7ea}
@@ -111,14 +111,14 @@ body.tmode #sList,body.tmode #mList,body.tmode #aList{flex:1;min-height:0}
 .tbtn{flex:none}
 .t td.wr.nm{min-width:0}
 .t td.wr.md{min-width:120px;max-width:200px}
-#appFrame{border:0;width:100%;flex:1;min-height:0;background:#f2f4f8;border-radius:12px}
-body.tab-app .search{display:none}body.tab-app .fab{display:none}body.tab-app .wrap{padding:6px 0 0}body.tab-app #appFrame{border-radius:0}
+#appFrame,#smsFrame{border:0;width:100%;flex:1;min-height:0;background:#f2f4f8;border-radius:12px}
+body.tab-app .search,body.tab-sms .search{display:none}body.tab-app .fab,body.tab-sms .fab{display:none}body.tab-app .wrap,body.tab-sms .wrap{padding:6px 0 0}body.tab-app #appFrame{border-radius:0}body.tab-sms #smsFrame{border-radius:0}
 </style></head><body>
 <header>
  <h1>📋 대출 접수일지 <small id="today"></small></h1>
  <div class="search"><input id="q" type="search" placeholder="부동산·차주·내용 검색"><button class="btn" id="btnMenu">⋯</button></div>
  <div id="bkBar" style="font-size:10.5px;opacity:.85;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
- <div class="tabs" id="tabs"><button data-t="log" class="on">접수일지</button><button data-t="send">발송내역</button><button data-t="miss">미비서류</button><button data-t="agt">부동산</button><button data-t="app">신청명세</button></div>
+ <div class="tabs" id="tabs"><button data-t="log" class="on">접수일지</button><button data-t="send">발송내역</button><button data-t="miss">미비서류</button><button data-t="agt">부동산</button><button data-t="app">신청명세</button><button data-t="sms">승인문자</button></div>
 </header>
 <div class="wrap">
 <div id="pLog">
@@ -168,6 +168,7 @@ body.tab-app .search{display:none}body.tab-app .fab{display:none}body.tab-app .w
  <div id="mList"></div>
 </div>
 <div id="pApp" hidden><iframe id="appFrame" title="대출신청명세"></iframe></div>
+<div id="pSms" hidden><iframe id="smsFrame" title="승인문자 변환"></iframe></div>
 <div id="pAgt" hidden>
  <div class="topz">
  <div class="panel">
@@ -291,6 +292,149 @@ body.tab-app .search{display:none}body.tab-app .fab{display:none}body.tab-app .w
  <div class="act"><button class="btn ghost" onclick="dMenu.close()">닫기</button></div>
 </div></dialog>
 
+<script type="text/plain" id="smsSrc"><!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>승인문자 변환</title>
+<style>
+:root{--bg:#eef2f6;--card:#fff;--ink:#15202e;--sub:#56657a;--line:#cfd8e3;--main:#0b5cad;--soft:#e5effa;--ok:#0c7a4d;--bad:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;background:transparent;color:var(--ink);font:16px/1.55 Pretendard,"Noto Sans KR","Noto Sans CJK KR",sans-serif;word-break:keep-all}
+main{max-width:640px;margin:0 auto;padding:10px 10px 96px}
+h1{font-size:19px;margin:0;white-space:nowrap}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.who{display:flex;align-items:center;gap:7px;min-width:0}
+.who label{white-space:nowrap}
+#name{width:130px;min-width:0;height:40px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font:inherit;font-size:15px;color:var(--ink);background:#fff}
+#name::placeholder{color:#6b798c}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px}
+.head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+label{font-weight:700;font-size:14px}
+textarea{display:block;width:100%;border:1px solid var(--line);border-radius:8px;padding:12px;font:inherit;font-variant-numeric:tabular-nums;color:var(--ink);background:#fff;resize:vertical;overflow-wrap:anywhere}
+textarea::placeholder{color:#6b798c}
+textarea:focus-visible,#name:focus-visible,button:focus-visible{outline:3px solid #7fb2e8;outline-offset:1px}
+#src,#dst{font-size:13px;line-height:1.42;padding:9px 10px;resize:none;overflow:hidden}
+#src{min-height:96px}
+#dst{min-height:96px;background:#f8fbff}
+button{min-height:46px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);font:inherit;font-weight:700;padding:0 14px;white-space:nowrap;transition:transform .12s,background-color .12s}
+button:active{transform:scale(.97)}
+button:disabled{background:#aab6c4!important;border-color:#aab6c4!important;color:#fff}
+.btns{display:flex;gap:8px}
+.btns button{position:relative;min-height:32px;font-size:13px;padding:0 11px;border-radius:8px}
+.btns button::after{content:"";position:absolute;inset:-6px -4px} /* 보이는 크기는 작아도 누르는 영역은 넉넉하게 */
+#paste{background:var(--soft);border-color:#b5d0ec;color:var(--main)}
+#msg{margin:6px 0 0;font-size:13.5px;color:var(--sub)}
+#msg.ok{color:var(--ok)}#msg.bad{color:var(--bad);font-weight:700}
+#cut{margin:8px 0 0;font-size:13px;color:var(--sub)}
+#cut ul{margin:4px 0 0;padding-left:18px}#cut li{overflow-wrap:anywhere}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+#copy{display:block;width:100%;max-width:612px;margin:0 auto;min-height:54px;font-size:18px;background:var(--main);border-color:var(--main);color:#fff}
+#copy.done{background:var(--ok);border-color:var(--ok)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><h1>승인문자 변환</h1>
+  <div class="who"><label for="name">담당자</label><input id="name" type="text" maxlength="20" autocomplete="off" placeholder="이름 입력"></div></div>
+<section>
+  <div class="head"><label for="src">받은 문자</label>
+    <div class="btns"><button id="clear" type="button">지우기</button><button id="paste" type="button">붙여넣기</button></div></div>
+  <textarea id="src" spellcheck="false" placeholder="은행에서 받은 승인 문자를 여기에 붙여넣으세요."></textarea>
+  <p id="msg" role="status"></p>
+</section>
+<section>
+  <div class="head"><label for="dst">고객용 문자</label></div>
+  <textarea id="dst" spellcheck="false" placeholder="바뀐 문자가 여기에 나옵니다. 직접 고칠 수도 있습니다."></textarea>
+  <div id="cut" hidden>뺀 내용<ul></ul></div>
+</section>
+</main>
+<div class="bar"><button id="copy" type="button" disabled>고객용 문자 복사</button></div>
+<script>
+// ===== 문구를 바꾸려면 여기만 고치세요 =====
+const CLOSING = '기타 문의사항 있으시면 연락주세요.';
+const SIGN = '우리은행 SR ';                  // 맨 아래 담당자명 앞에 붙는 말
+const DEFAULT_NAME = '민유식';             // 처음 열었을 때 담당자 이름
+const HIDE = /담당|수수료|상담사|모집인/;   // 이 말이 들어간 항목은 고객용에서 뺌
+// =========================================
+const $ = id => document.getElementById(id);
+
+function convert(text){
+  const lines = text.replace(/\r\n?/g,'\n').replace(/\u00a0/g,' ').split('\n').map(s=>s.trim()).filter(Boolean);
+  let head='[우리은행]', intro='고객님이 접수하신 대출건에 대해 아래와 같이 안내드립니다.';
+  const fields=[], cut=[]; let names=0;
+  for(const l of lines){
+    const f = l.match(/^[-–—•·]\s*([^:：]+?)\s*[:：]\s*(.*)$/);
+    if(f){
+      if(f[1].replace(/\s/g,'')==='고객명') names++;
+      if(HIDE.test(l)) cut.push(l); else fields.push(` - ${f[1]} : ${f[2]}`);
+    }else if(/^\[[^\]]*은행\]$/.test(l)) head=l;
+    else if(/접수하신/.test(l)){
+      const i=l.replace(/^.*?상담사\s*님이/,'고객님이');
+      if(!HIDE.test(i)) intro=i;
+    }else if(l!==CLOSING && !l.startsWith(SIGN)) cut.push(l);
+  }
+  if(names>1) return {error:'문자가 2건 이상 들어 있습니다. 고객 정보가 섞이지 않게 한 건씩 넣어 주세요.'};
+  if(!fields.length) return {error:'접수일·고객명 같은 항목을 찾지 못했습니다. 문자 전체를 붙여넣어 주세요.'};
+  return {out:[head,intro,' ',...fields,'',CLOSING].join('\n'),cut};
+}
+
+// 맨 아래 담당자 줄만 바꿔 끼움 (직접 고친 내용은 그대로 둠)
+function sign(text){
+  const a=text.split('\n'); if(a[a.length-1].startsWith(SIGN)) a.pop();
+  const n=$('name').value.trim();
+  return a.join('\n')+(n?'\n'+SIGN+n:'');
+}
+let timer;
+function resetCopy(){clearTimeout(timer);$('copy').textContent='고객용 문자 복사';$('copy').classList.remove('done');$('copy').disabled=!$('dst').value.trim();}
+// 항목 줄이 한 줄에 들어가도록 글자를 13~11px로 자동 축소하고, 칸 높이를 내용에 맞춤
+const pen=document.createElement('canvas').getContext('2d');
+function fit(){
+  for(const d of [$('src'),$('dst')]){
+    pen.font='13px '+getComputedStyle(d).fontFamily;
+    const w=Math.max(1,...d.value.split('\n').filter(l=>/^\s*[-–—•·]/.test(l)).map(l=>pen.measureText(l).width));
+    d.style.fontSize=Math.max(11,Math.min(13,13*(d.clientWidth-22)/w))+'px';
+    d.style.height='auto';d.style.height=d.scrollHeight+2+'px';
+  }
+}
+function say(t,c){$('msg').textContent=t;$('msg').className=c||'';}
+function run(){
+  const t=$('src').value, r=t.trim()?convert(t):{out:'',cut:[]};
+  $('dst').value=r.out?sign(r.out):'';
+  const c=r.cut||[], ul=$('cut').querySelector('ul');
+  ul.replaceChildren(...c.map(x=>{const li=document.createElement('li');li.textContent=x;return li;}));
+  $('cut').hidden=!c.length;
+  if(r.error) say(r.error,'bad'); else say(r.out?'변환했습니다. 아래 내용을 확인하고 복사하세요.':'','ok');
+  fit();resetCopy();
+}
+try{$('name').value=localStorage.getItem('sms_sr_name')??DEFAULT_NAME;}catch(e){$('name').value=DEFAULT_NAME;}
+$('name').addEventListener('input',()=>{
+  try{localStorage.setItem('sms_sr_name',$('name').value.trim());}catch(e){}
+  if($('dst').value.trim()){$('dst').value=sign($('dst').value);fit();resetCopy();}
+});
+$('src').addEventListener('input',run);
+$('dst').addEventListener('input',()=>{fit();resetCopy();});
+$('clear').onclick=()=>{$('src').value='';run();$('src').focus();};
+$('paste').onclick=async()=>{
+  try{const t=await navigator.clipboard.readText();if(!t.trim())return say('복사해 둔 문자가 없습니다.','bad');$('src').value=t;run();}
+  catch(e){$('src').focus();say('자동 붙여넣기가 막혀 있습니다. 입력칸을 길게 눌러 붙여넣어 주세요.','bad');}
+};
+$('copy').onclick=async()=>{
+  const d=$('dst');let ok=false;
+  try{await navigator.clipboard.writeText(d.value);ok=true;}
+  catch(e){d.focus();d.select();try{ok=document.execCommand('copy');}catch(_){}
+    if(ok){d.setSelectionRange(0,0);d.blur();}}
+  if(ok){$('copy').textContent='복사했습니다';$('copy').classList.add('done');clearTimeout(timer);timer=setTimeout(resetCopy,2000);}
+  else say('복사가 막혀 있습니다. 고객용 문자를 길게 눌러 복사해 주세요.','bad');
+};
+addEventListener('resize',fit);
+if(document.fonts) document.fonts.ready.then(fit);
+<\/script>
+</body>
+</html>
+</script>
 <script type="text/plain" id="appSrc"><!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -1431,9 +1575,10 @@ function exportSend(rows,label){
  xlsxOut(H,W,rows.map(r=>[dtv(r),[r.frm],[r.to],[r.name],[r.doc],[r.doc2],[r.doc3],[r.doc4],[(r.memo?'[이전메모] ':'')+(r.note||'')]]),null,'발송내역',`발송내역_${label}_${TODAY}.xlsx`)}
 $('#sXls').onclick=()=>exportSend(sview(),'필터');$('#sBak2').onclick=()=>backup(false);
 function renderA2(){if(TAB!=='app')return;$('#today').textContent='대출신청명세 · 오늘 '+TODAY.slice(2).replace(/-/g,'.');const f=$('#appFrame');if(!f.dataset.on){f.dataset.on=1;f.srcdoc=document.getElementById('appSrc').textContent.replace(/<\\\/script/g,'</script')}}
-function renderTab(){({send:renderS,miss:renderM,agt:renderA,app:renderA2}[TAB]||render)()}
+function renderSms(){if(TAB!=='sms')return;$('#today').textContent='승인문자 변환 · 오늘 '+TODAY.slice(2).replace(/-/g,'.');const f=$('#smsFrame');if(!f.dataset.on){f.dataset.on=1;f.srcdoc=document.getElementById('smsSrc').textContent.replace(/<\\\/script/g,'</script')}}
+function renderTab(){({send:renderS,miss:renderM,agt:renderA,app:renderA2,sms:renderSms}[TAB]||render)()}
 function setTab(t){TAB=t;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
- $('#pLog').hidden=t!=='log';$('#pSend').hidden=t!=='send';$('#pMiss').hidden=t!=='miss';$('#pAgt').hidden=t!=='agt';$('#pApp').hidden=t!=='app';document.body.classList.toggle('tab-app',t==='app');
+ $('#pLog').hidden=t!=='log';$('#pSend').hidden=t!=='send';$('#pMiss').hidden=t!=='miss';$('#pAgt').hidden=t!=='agt';$('#pApp').hidden=t!=='app';$('#pSms').hidden=t!=='sms';document.body.classList.toggle('tab-app',t==='app');document.body.classList.toggle('tab-sms',t==='sms');
  $('#q').placeholder={send:'차주·담당자·서류 검색',miss:'차주·서류 검색',agt:'부동산·성명·지역·번호 검색'}[t]||'부동산·차주·내용 검색';
  if(t!=='log'){document.body.classList.add('tmode');$('.wrap').classList.add('wide')}renderTab()}
 const hdrCount=n=>{$('#today').textContent=n+'건 · 오늘 '+TODAY.slice(2).replace(/-/g,'.')};
