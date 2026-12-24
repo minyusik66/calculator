@@ -6081,8 +6081,8 @@ body.rate-only #apt tbody td:nth-child(2),body.rate-only #real tbody td:nth-chil
       var p=document.getElementById(pid); if(!p||p.querySelector(&#x27;.fitmode-seg&#x27;)) return;
       var w=p.querySelector(&#x27;.table-wrap&#x27;); if(!w) return;
       var d=document.createElement(&#x27;div&#x27;); d.className=&#x27;fitmode-seg&#x27;;
-      d.innerHTML=&#x27;&lt;button type=&quot;button&quot; class=&quot;fitmode-one&quot;&gt;&lt;span data-m=&quot;fit&quot;&gt;▣ 한화면&lt;/span&gt;&lt;span class=&quot;fm-sw&quot;&gt;|&lt;/span&gt;&lt;span data-m=&quot;scroll&quot;&gt;↔ 기본화면&lt;/span&gt;&lt;span class=&quot;fm-sw&quot;&gt;|&lt;/span&gt;&lt;span data-m=&quot;rate&quot;&gt;％ 금리만&lt;/span&gt;&lt;/button&gt;&#x27;;
-      d.addEventListener(&#x27;click&#x27;,function(e){var sp=e.target.closest(&#x27;span[data-m]&#x27;); var order=[&#x27;fit&#x27;,&#x27;scroll&#x27;,&#x27;rate&#x27;]; var cur=(document.querySelector(&#x27;.fitmode-seg span.on&#x27;)||{dataset:{m:&#x27;fit&#x27;}}).dataset.m; apply(sp?sp.dataset.m:order[(order.indexOf(cur)+1)%3]);});
+      d.innerHTML=&#x27;&lt;button type=&quot;button&quot; class=&quot;fitmode-one&quot;&gt;&lt;span data-m=&quot;fit&quot;&gt;▣ 한화면&lt;/span&gt;&lt;span class=&quot;fm-sw&quot;&gt;|&lt;/span&gt;&lt;span data-m=&quot;rate&quot;&gt;％ 기본화면&lt;/span&gt;&lt;span class=&quot;fm-sw&quot;&gt;|&lt;/span&gt;&lt;span data-m=&quot;scroll&quot;&gt;↔ 전체화면&lt;/span&gt;&lt;/button&gt;&#x27;;
+      d.addEventListener(&#x27;click&#x27;,function(e){var sp=e.target.closest(&#x27;span[data-m]&#x27;); var order=[&#x27;fit&#x27;,&#x27;rate&#x27;,&#x27;scroll&#x27;]; var cur=(document.querySelector(&#x27;.fitmode-seg span.on&#x27;)||{dataset:{m:&#x27;fit&#x27;}}).dataset.m; apply(sp?sp.dataset.m:order[(order.indexOf(cur)+1)%3]);});
       var h=w.previousElementSibling; w.parentNode.insertBefore(d,(h&amp;&amp;h.tagName===&#x27;H3&#x27;)?h:w);
     });
     apply(get());
@@ -13372,6 +13372,7 @@ function renderDsr(){
   const __biz1=bizIncome, __work1=workIncome;
   I2note(&#x27;dsrInc2Note&#x27;,[{k:&#x27;근로소득&#x27;,a:workIncome,r:w2R},{k:&#x27;사업소득&#x27;,a:bizIncome,r:b2R}]);
   workIncome += w2R.v; bizIncome += b2R.v;
+  try{ const __ev=(L,k)=&gt;{ const x=(L.list||[]).find(y=&gt;y.k===k); return x? x.r.v : 0; }; window.__incEnt=window.__incEnt||{}; window.__incEnt.Work=[__work1,__ev(w2R,2),__ev(w2R,3),__ev(w2R,4),__ev(w2R,5),__ev(w2R,6)]; window.__incEnt.Biz=[__biz1,__ev(b2R,2),__ev(b2R,3)]; }catch(__e){} /* 26.12.24: 소득 산정 상세 건별 적용금액 */
   { const tf=g(&#x27;dsrIncomeTypeField&#x27;); if(tf) tf.style.display = &#x27;&#x27;; }
   document.querySelectorAll(&#x27;#tab-dsr .dsr-prev2&#x27;).forEach(el=&gt;{ el.style.display = use27? &#x27;&#x27;:&#x27;none&#x27;; });
   document.querySelectorAll(&#x27;#tab-dsr .dsr-inc-row&#x27;).forEach(el=&gt;{ el.style.gridTemplateColumns = use27? &#x27;repeat(3, minmax(0,1fr))&#x27; : &#x27;&#x27;; el.style.alignItems=&#x27;end&#x27;; });
@@ -13427,6 +13428,7 @@ function renderDsr(){
   const __spBiz1=spBizIncome, __spWork1=spWorkIncome; let __sw2=null, __sb2=null;
   { const sw2=(()=&gt;{let v=0,n=0,t=&#x27;&#x27;,list=[];[2,3,4,5,6].forEach(k=&gt;{const r=I2(&#x27;dsrSpWork&#x27;+k);v+=r.v;n+=r.n;if(r.t)t=r.t;if(r.n&gt;0)list.push({k:k,r:r});});return{v,n,t,list};})(), sb2=(()=&gt;{let v=0,n=0,t=&#x27;&#x27;,list=[];[2,3].forEach(k=&gt;{const r=I2(&#x27;dsrSpBiz&#x27;+k);v+=r.v;n+=r.n;if(r.t)t=r.t;if(r.n&gt;0)list.push({k:k,r:r});});return{v,n,t,list};})(); __sw2=sw2; __sb2=sb2;
     I2note(&#x27;dsrSpInc2Note&#x27;,[{k:&#x27;근로소득&#x27;,a:spWorkIncome,r:sw2},{k:&#x27;사업소득&#x27;,a:spBizIncome,r:sb2}]);
+    try{ const __ev=(L,k)=&gt;{ const x=(L.list||[]).find(y=&gt;y.k===k); return x? x.r.v : 0; }; window.__incEnt=window.__incEnt||{}; window.__incEnt.SpWork=[__spWork1,__ev(sw2,2),__ev(sw2,3),__ev(sw2,4),__ev(sw2,5),__ev(sw2,6)]; window.__incEnt.SpBiz=[__spBiz1,__ev(sb2,2),__ev(sb2,3)]; }catch(__e){}
     spWorkIncome += sw2.v; spBizIncome += sb2.v; }
   const spPrivPension = spouseCombine? num(&#x27;dsrSpPrivPension&#x27;) : 0; /* 26.12.22: 공적·사적연금 분리 */
   const spPubRaw = num(&#x27;dsrSpPubPension&#x27;), spIE = num(&#x27;dsrSpIntDiv&#x27;)+num(&#x27;dsrSpEtcProof&#x27;); /* 26.12.15: 증명원 이자·배당·기타 = 증빙소득 · 26.12.22: 사적연금 인정 시 이자·배당 합산 불가 */
@@ -13446,6 +13448,7 @@ function renderDsr(){
 
   g(&#x27;dsrBizIncome&#x27;).textContent = won(bizIncome);
   g(&#x27;dsrWorkIncome&#x27;).textContent = won(workIncome);
+  try{ if(window.updIncYears) setTimeout(window.updIncYears,0); }catch(__e){}
   /* 26.12.15: 산출근거 자세히용 값 보관 */
   try{ window.__cd={use27:use27, isReg:isRegular, ruleHtml:(function(){ const fl=g(&#x27;dsrIncomeRuleFlag&#x27;); return fl? (fl.__lines||&#x27;&#x27;) : &#x27;&#x27;; })(), ruleHtml2:(function(){ const fl=g(&#x27;dsrIncomeRuleFlag&#x27;); return fl? (fl.__lines2||&#x27;&#x27;) : &#x27;&#x27;; })(), zones:(function(){ const fl=g(&#x27;dsrIncomeRuleFlag&#x27;); return fl? (fl.__zones||{}) : {}; })(),
     bRaw:{p2:num(&#x27;dsrBizPrev2&#x27;),p:num(&#x27;dsrBizPrev&#x27;),n:bizRaw}, bEff:{p2:bizPrev2,p:bizPrev,n:bizNow}, bM:bM, DB:DB, bizRule:bizRule? bizRule.t:null, biz1:__biz1, bReg:NC(DB,RG(&#x27;dsrBizReg&#x27;,false,isRegular),1),
@@ -13569,6 +13572,7 @@ function renderDsr(){
     }
   }
   const selfRentFinIncome = (selfRentIncome+selfFinIncome)&gt;0? Math.min(selfRentIncome+selfFinIncome, 50000000) : 0;
+  try{ window.__incHeadV={pension:pensionIncome, health:healthIncome, card:cardIncome, etc:selfEtcReport, rentFin:selfRentFinIncome, sales:salesIncome, spCard:spCardIncome, spEtc:spEtcReport, spRentFin:(spRentIncome+spFinIncome)&gt;0?Math.min(spRentIncome+spFinIncome,50000000):0, spSales:spSalesIncome}; if(window.updBizPrevSum) setTimeout(window.updBizPrevSum,0); }catch(__e){} /* 26.12.24: 인정·추정소득 제목 아래 산정소득 표시용 */
   const selfIncomeCalc = calcSelfIncome(
     selfProofIncome,
     selfFinForProof,
@@ -17737,7 +17741,157 @@ window.addEventListener(&#x27;message&#x27;,function(e){ var d=e.data; if(!d||d.
   var orig=window.toggleRefNote; if(typeof orig!==&#x27;function&#x27;) return;
   window.toggleRefNote=function(id){ var r=orig.apply(this,arguments); if(ids.indexOf(id)&gt;=0) ensure(id); return r; };
   try{ toggleRefNote=window.toggleRefNote; }catch(e){}
-})();&lt;/script&gt;&lt;/body&gt;
+})();&lt;/script&gt;
+&lt;script id=&quot;bizPrevSumJs&quot;&gt;/* 26.12.24: 사업·근로·연금이자배당기타 묶음 제목 아래 소득합계 표시 */
+(function(){
+  function num(id){ var e=document.getElementById(id); return e?(+String(e.value||&#x27;&#x27;).replace(/[^\d]/g,&#x27;&#x27;)||0):0; }
+  function put(h,id,label,t,col,col2){ if(!h) return; var el=document.getElementById(id);
+    if(!el){ el=document.createElement(&#x27;div&#x27;); el.id=id; el.className=&#x27;biz-prev-sum&#x27;;
+      el.style.cssText=&#x27;flex:0 0 100%; order:99; margin-top:3px; font-size:10.5px; font-weight:800; color:&#x27;+col+&#x27;; letter-spacing:-.3px; white-space:nowrap; overflow:hidden;&#x27;;
+      if(getComputedStyle(h).display!==&#x27;flex&#x27;){ h.style.display=&#x27;flex&#x27;; h.style.alignItems=&#x27;center&#x27;; }
+      h.style.flexWrap=&#x27;wrap&#x27;; h.appendChild(el); }
+    el.innerHTML=label+&#x27; &lt;b style=&quot;font-size:12px; color:&#x27;+col2+&#x27;;&quot;&gt;&#x27;+t.toLocaleString(&#x27;ko-KR&#x27;)+&#x27;&lt;/b&gt;원&#x27;; }
+  function sum(P,a){ return a.reduce(function(s,k){ return s+num(P+k); },0); }
+  function one(sp){
+    var P=sp?&#x27;dsrSp&#x27;:&#x27;dsr&#x27;;
+    put(document.getElementById(P+&#x27;BizHead&#x27;),P+&#x27;BizPrevSum&#x27;,&#x27;전년도 소득합계&#x27;,sum(P,[&#x27;BizNow&#x27;,&#x27;Biz2Now&#x27;,&#x27;Biz3Now&#x27;]),&#x27;#2F6B3E&#x27;,&#x27;#1F5130&#x27;);
+    put(document.getElementById(P+&#x27;WorkHead&#x27;),P+&#x27;WorkNowSum&#x27;,&#x27;전년도 소득합계&#x27;,sum(P,[&#x27;WorkNow&#x27;,&#x27;Work2Now&#x27;,&#x27;Work3Now&#x27;,&#x27;Work4Now&#x27;,&#x27;Work5Now&#x27;,&#x27;Work6Now&#x27;]),&#x27;#2F5E9E&#x27;,&#x27;#1B3F70&#x27;);
+    var pb=document.getElementById(P+&#x27;PubPension&#x27;), blk=pb&amp;&amp;pb.closest(&#x27;.src-blk&#x27;);
+    put(blk&amp;&amp;blk.firstElementChild,P+&#x27;EtcHeadSum&#x27;,&#x27;연간 소득합계&#x27;,sum(P,[&#x27;PubPension&#x27;,&#x27;PrivPension&#x27;,&#x27;IntDiv&#x27;,&#x27;EtcProof&#x27;]),&#x27;#8A6D1E&#x27;,&#x27;#5E4A10&#x27;);
+  }
+
+  function grp(key,id,items,col){ var w=document.querySelector(&#x27;[data-opt-key=&quot;&#x27;+key+&#x27;&quot;]&#x27;); if(!w||!w.firstElementChild) return; var h=w.firstElementChild;
+    var el=document.getElementById(id); if(!el){ el=document.createElement(&#x27;div&#x27;); el.id=id; el.className=&#x27;biz-prev-sum&#x27;; el.style.cssText=&#x27;margin:3px 0 2px; padding-right:4px; font-size:10.5px; font-weight:800; color:&#x27;+col+&#x27;; letter-spacing:-.3px; white-space:nowrap; overflow:hidden; line-height:1.4;&#x27;; w.insertBefore(el,h.nextSibling); if(!document.getElementById(&#x27;incHeadSumCss&#x27;)){ var st=document.createElement(&#x27;style&#x27;); st.id=&#x27;incHeadSumCss&#x27;; st.textContent=&#x27;.inc-grp.grp-closed &gt; div.biz-prev-sum.biz-prev-sum{display:block !important}&#x27;; document.head.appendChild(st); } }
+    var on=items.filter(function(x){return x[1]&gt;0;});
+    el.innerHTML=&#x27;산정소득 &#x27;+(on.length? on.map(function(x){return x[0]+&#x27; &lt;b style=&quot;font-size:11.5px;&quot;&gt;&#x27;+x[1].toLocaleString(&#x27;ko-KR&#x27;)+&#x27;&lt;/b&gt;원&#x27;;}).join(&#x27; · &#x27;) : &#x27;&lt;b style=&quot;font-size:11.5px;&quot;&gt;0&lt;/b&gt;원&#x27;);
+    var fs=10.5; el.style.fontSize=fs+&#x27;px&#x27;; while(el.scrollWidth&gt;el.clientWidth+1 &amp;&amp; fs&gt;7){ fs-=.5; el.style.fontSize=fs+&#x27;px&#x27;; [].forEach.call(el.querySelectorAll(&#x27;b&#x27;),function(b){b.style.fontSize=(fs+1)+&#x27;px&#x27;;}); }
+  }
+  function grps(){ var V=window.__incHeadV||{};
+    grp(&#x27;rec&#x27;,&#x27;dsrRecHeadSum&#x27;,[[&#x27;국민연금&#x27;,V.pension||0],[&#x27;건강보험&#x27;,V.health||0]],&#x27;#5B3F86&#x27;);
+    grp(&#x27;est&#x27;,&#x27;dsrEstHeadSum&#x27;,[[&#x27;카드&#x27;,V.card||0],[&#x27;적립식&#x27;,V.etc||0],[&#x27;임대·금융&#x27;,V.rentFin||0],[&#x27;매출&#x27;,V.sales||0]],&#x27;#8A4B0F&#x27;);
+    grp(&#x27;estSp&#x27;,&#x27;dsrSpEstHeadSum&#x27;,[[&#x27;카드&#x27;,V.spCard||0],[&#x27;적립식&#x27;,V.spEtc||0],[&#x27;임대·금융&#x27;,V.spRentFin||0],[&#x27;매출&#x27;,V.spSales||0]],&#x27;#8A4B0F&#x27;);
+  }
+  function upd(){ try{ one(false); one(true); }catch(e){} try{ grps(); }catch(e){} }
+  window.updBizPrevSum=upd;
+  document.addEventListener(&#x27;input&#x27;,function(e){ if(e.target&amp;&amp;/^dsr/.test(e.target.id||&#x27;&#x27;)) upd(); },true);
+  document.addEventListener(&#x27;change&#x27;,function(){ setTimeout(upd,0); },true);
+  document.addEventListener(&#x27;click&#x27;,function(){ setTimeout(upd,50); },true);
+  [0,300,900,2000,4500].forEach(function(t){ setTimeout(upd,t); });
+})();
+&lt;/script&gt;
+
+&lt;script id=&quot;incYearRowsJs&quot;&gt;/* 26.12.24: 소득 산정 상세 — 사업·근로소득 전전년도·직전년도·전년도(천원, 본인·배우자) + 한화면/기본화면 */
+(function(){
+  function num(id){ var e=document.getElementById(id); return e?(+String(e.value||&#x27;&#x27;).replace(/[^\d]/g,&#x27;&#x27;)||0):0; }
+  function sum(ks,suf){ return ks.reduce(function(a,k){ return a+num(k+suf); },0); }
+  var B=[&#x27;Biz&#x27;,&#x27;Biz2&#x27;,&#x27;Biz3&#x27;], W=[&#x27;Work&#x27;,&#x27;Work2&#x27;,&#x27;Work3&#x27;,&#x27;Work4&#x27;,&#x27;Work5&#x27;,&#x27;Work6&#x27;];
+  function chun(v){ var r=Math.round(v/1000); return r? r.toLocaleString(&#x27;ko-KR&#x27;) : &#x27;&#x27;; }
+  var YR=[[&#x27;Prev2&#x27;,&#x27;직직전년도&#x27;],[&#x27;Prev&#x27;,&#x27;직전년도&#x27;],[&#x27;Now&#x27;,&#x27;전년도&#x27;]];
+  function ytable(){
+    var main=document.getElementById(&#x27;dsrBizIncome&#x27;); if(!main) return; var t=main.closest(&#x27;table&#x27;); if(!t) return;
+    var old=document.getElementById(&#x27;dsrYearTable&#x27;); if(old){ var w=old.closest(&#x27;.iy-wrap&#x27;); (w||old).remove(); }
+    document.querySelectorAll(&#x27;tr.inc-year-row&#x27;).forEach(function(r){ r.remove(); });
+    if(!t.classList.contains(&#x27;iy-split&#x27;)){
+      t.classList.add(&#x27;iy-split&#x27;); var cg=t.querySelector(&#x27;colgroup&#x27;); if(cg) cg.remove();
+      var hr=t.querySelector(&#x27;thead tr&#x27;); var hs=hr.children; /* 소득명,본인,배우자,DSR소득,합산여부 */
+      var yh=YR.map(function(y){ return &#x27;&lt;th class=&quot;iy-yh&quot;&gt;&#x27;+y[1]+&#x27;&lt;/th&gt;&#x27;; }).join(&#x27;&#x27;);
+      var th=t.querySelector(&#x27;thead&#x27;);
+      th.innerHTML=&#x27;&lt;tr&gt;&lt;th rowspan=&quot;2&quot; class=&quot;iy-nm&quot;&gt;소득명&lt;br&gt;&lt;span class=&quot;iy-u&quot;&gt;단위: 천원&lt;/span&gt;&lt;/th&gt;&lt;th colspan=&quot;4&quot; class=&quot;iy-g&quot;&gt;본인&lt;/th&gt;&lt;th colspan=&quot;4&quot; class=&quot;iy-g iyS&quot;&gt;배우자&lt;/th&gt;&lt;th rowspan=&quot;2&quot; class=&quot;iyD&quot;&gt;DSR소득&lt;/th&gt;&lt;th rowspan=&quot;2&quot; class=&quot;iyS iyY&quot;&gt;합산여부&lt;/th&gt;&lt;/tr&gt;&#x27;
+        +&#x27;&lt;tr&gt;&#x27;+yh+&#x27;&lt;th class=&quot;iy-yh iy-ap&quot;&gt;적용&lt;/th&gt;&#x27;+yh.replace(/class=&quot;iy-yh&quot;/g,&#x27;class=&quot;iy-yh iyS&quot;&#x27;)+&#x27;&lt;th class=&quot;iy-yh iy-ap iyS&quot;&gt;적용&lt;/th&gt;&lt;/tr&gt;&#x27;;
+      [].forEach.call(t.querySelectorAll(&#x27;tbody tr&#x27;),function(r){
+        var c=r.children; if(c.length&lt;5) return; var self=c[1], sp=c[2], dsr=c[3], yn=c[4];
+        sp.classList.add(&#x27;iyS&#x27;); yn.classList.add(&#x27;iyS&#x27;); dsr.classList.add(&#x27;iyD&#x27;); self.classList.add(&#x27;iy-ap&#x27;); sp.classList.add(&#x27;iy-ap&#x27;);
+        for(var i=0;i&lt;3;i++){ var a=document.createElement(&#x27;td&#x27;); a.className=&#x27;num iyc iyc-s&#x27;+i; r.insertBefore(a,self); }
+        for(var j=0;j&lt;3;j++){ var b2=document.createElement(&#x27;td&#x27;); b2.className=&#x27;num iyc iyS iyc-p&#x27;+j; r.insertBefore(b2,sp); }
+      });
+    }
+    [].forEach.call(t.querySelectorAll(&#x27;td.iy-ap,td.iyD&#x27;),function(c){ var tx=c.textContent.replace(/\s+/g,&#x27; &#x27;).trim(); var mm=tx.match(/^(.*?)(-?[\d,]+)\s*원?$/);
+      if(mm){ var n=+mm[2].replace(/,/g,&#x27;&#x27;); var kk=Math.round(n/1000), om=(mode()===&#x27;orig&#x27;); c.setAttribute(&#x27;data-k&#x27;,(kk||om)? ((c.children.length?&#x27;\u00a0&#x27;:&#x27;&#x27;)+kk.toLocaleString(&#x27;ko-KR&#x27;)) : &#x27;&#x27;); c.classList.add(&#x27;iyk&#x27;); } else { c.removeAttribute(&#x27;data-k&#x27;); c.classList.remove(&#x27;iyk&#x27;); } });
+    var map={dsrBizIncome:[&#x27;사업&#x27;,B], dsrWorkIncome:[&#x27;근로&#x27;,W]};
+    var spOn=!t.classList.contains(&#x27;no-sp&#x27;);
+    t.querySelectorAll(&#x27;tr.iy-sub&#x27;).forEach(function(r){ r.remove(); });
+    function has(id){ return num(id+&#x27;Prev2&#x27;)&gt;0||num(id+&#x27;Prev&#x27;)&gt;0||num(id+&#x27;Now&#x27;)&gt;0; }
+    function yv(id,i){ return chun(num(id+YR[i][0])); }
+    var NUMS=[&#x27;①&#x27;,&#x27;②&#x27;,&#x27;③&#x27;,&#x27;④&#x27;,&#x27;⑤&#x27;,&#x27;⑥&#x27;];
+    [].forEach.call(t.querySelectorAll(&#x27;tbody tr&#x27;),function(r){
+      if(r.classList.contains(&#x27;iy-sub&#x27;)) return;
+      var self=r.querySelector(&#x27;td.iy-ap:not(.iyS)&#x27;); var mp=self&amp;&amp;map[self.id];
+      var i;
+      for(i=0;i&lt;3;i++){ var a0=r.querySelector(&#x27;.iyc-s&#x27;+i), b0=r.querySelector(&#x27;.iyc-p&#x27;+i); if(a0) a0.textContent=&#x27;&#x27;; if(b0) b0.textContent=&#x27;&#x27;; }
+      if(!mp) return;
+      var ks=mp[1], list=[];
+      ks.forEach(function(k,n){ var sid=&#x27;dsr&#x27;+k, pid=&#x27;dsrSp&#x27;+k; var hs=has(sid), hp=spOn&amp;&amp;has(pid); if(hs||hp) list.push({n:n,sid:sid,pid:pid,hs:hs,hp:hp}); });
+      if(list.length&lt;=1){ r.classList.remove(&#x27;iy-hide&#x27;); var e=list[0]||{sid:&#x27;dsr&#x27;+ks[0],pid:&#x27;dsrSp&#x27;+ks[0]};
+        for(i=0;i&lt;3;i++){ r.querySelector(&#x27;.iyc-s&#x27;+i).textContent=yv(e.sid,i); r.querySelector(&#x27;.iyc-p&#x27;+i).textContent=yv(e.pid,i); }
+        return; }
+      r.classList.add(&#x27;iy-hide&#x27;); var EN=window.__incEnt||{}, key=(mp[0]===&#x27;근로&#x27;?&#x27;Work&#x27;:&#x27;Biz&#x27;);
+      var ynTxt=(r.lastElementChild&amp;&amp;r.lastElementChild.textContent)||&#x27;&#x27;;
+      function ap(v,ok){ return v&gt;0? (&#x27;&lt;span style=&quot;color:#14632D;font-weight:900;font-size:8.5px;&quot;&gt;○&lt;/span&gt; &#x27;+chun(v)) : &#x27;&#x27;; }
+      var prev=r;
+      list.forEach(function(e){ var sr=document.createElement(&#x27;tr&#x27;); sr.className=&#x27;iy-sub&#x27;;
+        var h=&#x27;&lt;th class=&quot;iy-subth&quot;&gt;&#x27;+mp[0]+&#x27;소득&#x27;+NUMS[e.n]+&#x27;&lt;/th&gt;&#x27;;
+        for(i=0;i&lt;3;i++) h+=&#x27;&lt;td class=&quot;num iyc&quot;&gt;&#x27;+(e.hs?yv(e.sid,i):&#x27;&#x27;)+&#x27;&lt;/td&gt;&#x27;;
+        var sv=((EN[key]||[])[e.n])||0, pv=spOn? (((EN[&#x27;Sp&#x27;+key]||[])[e.n])||0) : 0;
+        h+=&#x27;&lt;td class=&quot;num iy-ap iy-subap&quot;&gt;&#x27;+(e.hs?ap(sv,true):&#x27;&#x27;)+&#x27;&lt;/td&gt;&#x27;;
+        for(i=0;i&lt;3;i++) h+=&#x27;&lt;td class=&quot;num iyc iyS&quot;&gt;&#x27;+(e.hp?yv(e.pid,i):&#x27;&#x27;)+&#x27;&lt;/td&gt;&#x27;;
+        h+=&#x27;&lt;td class=&quot;num iy-ap iyS iy-subap&quot;&gt;&#x27;+(e.hp?ap(pv,true):&#x27;&#x27;)+&#x27;&lt;/td&gt;&lt;td class=&quot;num iyD&quot;&gt;&#x27;+chun(sv+pv)+&#x27;&lt;/td&gt;&lt;td class=&quot;iyS&quot;&gt;&#x27;+ynTxt+&#x27;&lt;/td&gt;&#x27;;
+        sr.innerHTML=h; prev.after(sr); prev=sr; });
+    });
+  }
+  var ORIG_HEAD=&#x27;&lt;tr&gt;&lt;th&gt;소득명 &lt;span class=&quot;iy-u&quot;&gt;(천원)&lt;/span&gt;&lt;/th&gt;&lt;th&gt;본인&lt;/th&gt;&lt;th class=&quot;iyS&quot;&gt;배우자&lt;/th&gt;&lt;th class=&quot;iyD&quot;&gt;DSR소득&lt;/th&gt;&lt;th class=&quot;iyS&quot;&gt;합산여부&lt;/th&gt;&lt;/tr&gt;&#x27;;
+  function post(){ var main=document.getElementById(&#x27;dsrBizIncome&#x27;); if(!main) return; var t=main.closest(&#x27;table&#x27;); if(!t||!t.classList.contains(&#x27;iy-split&#x27;)) return; var th=t.querySelector(&#x27;thead&#x27;);
+    if(!t.__splitHead) t.__splitHead=th.innerHTML;
+    if(mode()===&#x27;orig&#x27;){ if(th.innerHTML!==ORIG_HEAD) th.innerHTML=ORIG_HEAD; t.querySelectorAll(&#x27;tr.iy-sub&#x27;).forEach(function(r){ r.remove(); }); t.querySelectorAll(&#x27;tr.iy-hide&#x27;).forEach(function(r){ r.classList.remove(&#x27;iy-hide&#x27;); }); }
+    else if(th.innerHTML===ORIG_HEAD){ th.innerHTML=t.__splitHead; } }
+  function css(){ if(document.getElementById(&#x27;incYearCss&#x27;)) return; var st=document.createElement(&#x27;style&#x27;); st.id=&#x27;incYearCss&#x27;;
+    st.textContent=&#x27;.inc-table tr.inc-year-row th,.inc-table tr.inc-year-row td{background:#F8FAFC !important;color:#475569;font-size:.92em;padding-top:2px;padding-bottom:2px;border-bottom:1px dashed #E2E8F0;}&#x27;
+     +&#x27;.inc-table tr.inc-year-row th.iy-th{padding-left:10px;font-weight:600;letter-spacing:-.5px;}&#x27;
+     +&#x27;.inc-table tr.inc-year-row .iy-u{font-size:.85em;color:#94A3B8;font-weight:500;}&#x27;
+     +&#x27;.inc-table tr.inc-year-row td:nth-child(4){background:#FBF7EE !important;}&#x27;
+     +&#x27;.inc-mode{display:inline-flex;align-items:center;border:1.5px solid #1F4E79;border-radius:999px;background:#fff;padding:1px;margin-right:6px;font-size:10.5px;font-weight:800;white-space:nowrap;cursor:pointer;vertical-align:middle;}&#x27;
+     +&#x27;.inc-mode span{padding:2px 7px;border-radius:999px;color:#1F4E79;}.inc-mode span.on{background:#1F4E79;color:#fff;}&#x27;
+     +&#x27;.inc-scroll.inc-wide-on{overflow-x:auto !important;-webkit-overflow-scrolling:touch;}&#x27;
+     +&#x27;.inc-table.inc-wide{width:max-content !important;min-width:100%;table-layout:auto !important;font-size:12px !important;}&#x27;
+     +&#x27;.inc-table.inc-wide th,.inc-table.inc-wide td{padding:5px 8px !important;overflow:visible !important;white-space:nowrap !important;}&#x27;
+     +&#x27;.inc-table.inc-wide col{width:auto !important;}.iy-table.inc-wide{width:max-content !important;min-width:100%;table-layout:auto !important;font-size:12px !important;}.iy-table.inc-wide th,.iy-table.inc-wide td{padding:5px 8px !important;}&#x27;+&#x27;.iy-table{width:100%;border-collapse:collapse;font-size:9.5px;letter-spacing:-.4px;table-layout:fixed;}.iy-table th,.iy-table td{padding:4px 3px;border-bottom:1px solid #E5EAF1;white-space:nowrap;overflow:hidden;}.iy-table thead th{background:#F1F5F9;font-weight:800;}.iy-table tbody th{font-weight:600;}.iy-table th,.iy-table td{text-align:center !important;}.iy-table tbody td{text-align:right !important;}&#x27;+&#x27;.iy-table thead th.iy-g{background:#E6EEF7;border-bottom:1px solid #CBD5E1;}.iy-table thead th.iy-h{font-size:.92em;font-weight:700;}&#x27;+&#x27;.iy-table .iy-name{text-align:left !important;width:20%;}.iy-table .iy-u{font-size:.85em;color:#94A3B8;font-weight:500;}&#x27;+&#x27;.iy-table tbody th{text-align:left !important;}.iy-table td.iy-sp,.iy-table th.iy-sp{background:#F7F4FB !important;}&#x27;+&#x27;.iy-table thead th.iy-sp:first-of-type{border-left:2px solid #CBD5E1;}.iy-table tbody td.iy-sp:nth-child(5){border-left:2px solid #CBD5E1 !important;}&#x27;+&#x27;.iy-table.iy-nosp .iy-sp{display:none !important;}&#x27;+&#x27;.inc-table.iy-split.no-sp th:nth-child(3),.inc-table.iy-split.no-sp td:nth-child(3),.inc-table.iy-split.no-sp th:nth-child(5),.inc-table.iy-split.no-sp td:nth-child(5){display:table-cell;}&#x27;+&#x27;.inc-table.iy-split.no-sp .iyS{display:none !important;}&#x27;+&#x27;.inc-table.iy-split th:nth-child(4),.inc-table.iy-split td:nth-child(4),.inc-table.iy-split.no-sp td:nth-child(4),.inc-table.iy-split.no-sp tr.inc-proof-row td:nth-child(4),.inc-table.iy-split.no-sp tr.inc-report-row td:nth-child(4),.inc-table.iy-split.no-sp tr.inc-recog-row td:nth-child(4),.inc-table.iy-split tbody tr:last-child td:nth-child(4){border-left:0;border-right:0;}&#x27;+&#x27;.inc-table.iy-split td:nth-child(4){background:transparent;}.inc-table.iy-split thead th:nth-child(4){background:#F1F5F9;border-top:0;}&#x27;+&#x27;.inc-table.iy-split tr.inc-proof-row td{background:#F2F7FB !important;}.inc-table.iy-split tr.total td{background:#EEF4FB !important;}&#x27;+&#x27;.inc-table.iy-split .iyD{border-left:2px solid #D8C49A !important;border-right:2px solid #D8C49A !important;background:#FBF7EE !important;}.inc-table.iy-split thead th.iyD{border-top:2px solid #D8C49A !important;}.inc-table.iy-split tbody tr:last-child td.iyD{border-bottom:2px solid #D8C49A !important;}&#x27;+&#x27;.inc-table.iy-split tr.inc-proof-row td.iyD{border-right:2px solid #8FB3D1 !important;}&#x27;+&#x27;.inc-table.iy-split.no-sp tr.inc-proof-row td.iyD{border-right:2px solid #8FB3D1 !important;}.inc-table.iy-split.no-sp tr.inc-report-row td.iyD{border-right:2px solid #E0A458 !important;}.inc-table.iy-split.no-sp tr.inc-recog-row td.iyD{border-right:2px solid #9B7EB8 !important;}&#x27;+&#x27;.inc-table.iy-split td.iyc{color:#64748B;background:#FAFBFD;}.inc-table.iy-split td.iyc.iyc-s0,.inc-table.iy-split td.iyc.iyc-p0{border-left:1px solid #E2E8F0;}&#x27;+&#x27;.inc-table.iy-split td.iy-ap{border-left:1px dashed #CBD5E1;}.inc-table.iy-split th.iy-g{text-align:center !important;background:#E6EEF7 !important;border-bottom:1px solid #CBD5E1;}&#x27;+&#x27;.inc-table.iy-split th.iy-yh{text-align:center !important;font-size:.88em;font-weight:700;letter-spacing:-.6px;}.inc-table.iy-split th.iy-ap{color:#1F4E79;}&#x27;+&#x27;.inc-table.iy-split .iy-nm{text-align:left !important;vertical-align:middle;}.inc-table.iy-split .iy-u{font-size:.8em;color:#94A3B8;font-weight:500;}&#x27;+&#x27;.inc-table.iy-split thead th.iyD,.inc-table.iy-split thead th.iyY{vertical-align:middle;}&#x27;+&#x27;.inc-table.iy-split{table-layout:auto !important;}.inc-table.iy-split:not(.inc-wide){width:max-content !important;min-width:100%;font-size:9.5px;letter-spacing:-.4px;}.inc-table.iy-split:not(.inc-wide) th,.inc-table.iy-split:not(.inc-wide) td{padding:3px 3px;}.inc-table.iy-split th:first-child{width:auto !important;}&#x27;+&#x27;.inc-table.iy-split:not(.inc-wide) td.iyc{font-size:.92em;}&#x27;+&#x27;.inc-table.iy-split.iy-orig td.iyc,.inc-table.iy-split.iy-orig tr.iy-sub{display:none !important;}.inc-table.iy-split.iy-orig tr.iy-hide{display:table-row !important;}&#x27;+&#x27;.inc-table.iy-split.iy-orig{width:100% !important;min-width:0 !important;table-layout:fixed !important;font-size:9.5px !important;letter-spacing:-.4px;}.inc-table.iy-split.iy-orig th,.inc-table.iy-split.iy-orig td{padding:4px 3px !important;}&#x27;+&#x27;.inc-table.iy-split.iy-orig thead th{text-align:right !important;}.inc-table.iy-split.iy-orig thead th:first-child{text-align:left !important;width:23% !important;}.inc-table.iy-split.iy-orig thead th:last-child{text-align:center !important;}.inc-table.iy-split.iy-orig td.iy-ap{border-left:0;}&#x27;+&#x27;.inc-table.iy-split tr.iy-hide{display:none !important;}.inc-table.iy-split tr.iy-sub th.iy-subth{font-weight:700 !important;color:#0F172A !important;font-size:1em !important;padding-left:4px !important;}.inc-table.iy-split tr.iy-sub td{color:#0F172A;}.inc-table.iy-split tr.iy-sub td.iyc{color:#64748B;}&#x27;+&#x27;.inc-table.iy-split tr.iy-sub th,.inc-table.iy-split tr.iy-sub td{padding-top:2px;padding-bottom:2px;border-bottom:1px dashed #E2E8F0;}.inc-table.iy-split tr.iy-sub th.iy-subth{padding-left:8px;font-weight:600;color:#475569;font-size:.92em;}&#x27;+&#x27;.inc-table.iy-split td.iyk{font-size:0 !important;letter-spacing:0 !important;}.inc-table.iy-split td.iyk::after{content:attr(data-k);font-size:9.5px;letter-spacing:-.4px;}.inc-table.iy-split.inc-wide td.iyk::after{font-size:12px;}&#x27;+&#x27;.iy-table:not(.inc-wide) th,.iy-table:not(.inc-wide) td{padding:3px 2px !important;}&#x27;;
+    document.head.appendChild(st); }
+  var KEY=&#x27;incTableMode_v1&#x27;;
+  function mode(){ var v; try{ v=localStorage.getItem(KEY)||&#x27;fit&#x27;; }catch(e){ v=&#x27;fit&#x27;; } return ({fit:1,wide:1,orig:1}[v])? v : &#x27;fit&#x27;; }
+  function applyMode(m){ try{ localStorage.setItem(KEY,m); }catch(e){}
+    document.querySelectorAll(&#x27;.inc-table,.iy-table&#x27;).forEach(function(t){ t.classList.toggle(&#x27;iy-orig&#x27;,m===&#x27;orig&#x27;); t.classList.toggle(&#x27;inc-wide&#x27;,m===&#x27;wide&#x27;); var w=t.closest(&#x27;.inc-scroll&#x27;); if(w) w.classList.toggle(&#x27;inc-wide-on&#x27;,m===&#x27;wide&#x27;); });
+    document.querySelectorAll(&#x27;.inc-mode span[data-m]&#x27;).forEach(function(s){ s.classList.toggle(&#x27;on&#x27;,s.dataset.m===m); }); }
+  function btn(){ var t=document.getElementById(&#x27;dsrBizIncome&#x27;); if(!t) return; var panel=t.closest(&#x27;.panel&#x27;); if(!panel) return; var h=panel.querySelector(&#x27;.panel-head&#x27;); if(!h||h.querySelector(&#x27;.inc-mode&#x27;)) return;
+    var b=document.createElement(&#x27;span&#x27;); b.className=&#x27;inc-mode&#x27;; b.innerHTML=&#x27;&lt;span data-m=&quot;fit&quot;&gt;▣한화면&lt;/span&gt;&lt;span data-m=&quot;wide&quot;&gt;↔기본화면&lt;/span&gt;&lt;span data-m=&quot;orig&quot;&gt;Σ합산&lt;/span&gt;&#x27;;
+    b.addEventListener(&#x27;click&#x27;,function(e){ e.stopPropagation(); var sp=e.target.closest(&#x27;span[data-m]&#x27;); var nx=sp?sp.dataset.m:({fit:&#x27;wide&#x27;,wide:&#x27;orig&#x27;,orig:&#x27;fit&#x27;}[mode()]||&#x27;fit&#x27;); applyMode(nx); upd(); });
+    var ref=h.querySelector(&#x27;.ref-toggle&#x27;); var wrap=document.createElement(&#x27;span&#x27;); wrap.style.cssText=&#x27;display:inline-flex;align-items:center;margin-left:auto;&#x27;; wrap.appendChild(b); if(ref){ ref.parentNode.insertBefore(wrap,ref); } else h.appendChild(wrap);
+    applyMode(mode()); fitHead(); }
+  function fitHead(){ var b=document.querySelector(&#x27;.inc-mode&#x27;); if(!b) return; var h=b.closest(&#x27;.panel-head&#x27;); if(!h) return;
+    h.style.flexWrap=&#x27;nowrap&#x27;; h.style.gap=&#x27;4px&#x27;; var t=h.firstElementChild; if(t&amp;&amp;t!==b.parentNode){ t.style.whiteSpace=&#x27;nowrap&#x27;; t.style.flex=&#x27;0 0 auto&#x27;; }
+    var r=h.querySelector(&#x27;.ref-toggle&#x27;); if(r){ r.style.whiteSpace=&#x27;nowrap&#x27;; r.style.flex=&#x27;0 0 auto&#x27;; r.style.fontSize=&#x27;&#x27;; }
+    var w=b.parentNode; w.style.minWidth=&#x27;0&#x27;; w.style.flex=&#x27;0 1 auto&#x27;; w.style.marginRight=&#x27;2px&#x27;;
+    var sp=b.querySelectorAll(&#x27;span[data-m]&#x27;), sw=b.querySelectorAll(&#x27;.fm-sw&#x27;);
+    function pad(p){ [].forEach.call(sp,function(s){ s.style.padding=p; }); }
+    function bad(){ if(h.scrollWidth&gt;h.clientWidth+1) return true; var br=b.getBoundingClientRect(); if(r){ var rr=r.getBoundingClientRect(); if(br.right&gt;rr.left-2) return true; } if(t){ var tr=t.getBoundingClientRect(); if(br.left&lt;tr.right+2) return true; } return br.right&gt;h.getBoundingClientRect().right-2; }
+    var fs=10.5; b.style.fontSize=fs+&#x27;px&#x27;; pad(&#x27;2px 6px&#x27;); if(t&amp;&amp;t!==w) t.style.fontSize=&#x27;&#x27;;
+    while(bad() &amp;&amp; fs&gt;9){ fs-=.5; b.style.fontSize=fs+&#x27;px&#x27;; pad(fs&lt;9.5?&#x27;2px 3px&#x27;:&#x27;2px 5px&#x27;); }
+    if(bad()&amp;&amp;t&amp;&amp;t!==w){ var tf=parseFloat(getComputedStyle(t).fontSize)||14; while(bad() &amp;&amp; tf&gt;10){ tf-=.5; t.style.fontSize=tf+&#x27;px&#x27;; } }
+    while(bad() &amp;&amp; fs&gt;6){ fs-=.5; b.style.fontSize=fs+&#x27;px&#x27;; pad(&#x27;2px 3px&#x27;); }
+    if(bad()&amp;&amp;r){ var rf=parseFloat(getComputedStyle(r).fontSize)||12; while(bad()&amp;&amp;rf&gt;8){ rf-=.5; r.style.fontSize=rf+&#x27;px&#x27;; } } }
+  window.addEventListener(&#x27;resize&#x27;,function(){ setTimeout(fitHead,50); });
+  function fitInc(){ var main=document.getElementById(&#x27;dsrBizIncome&#x27;); if(!main) return; var t=main.closest(&#x27;table&#x27;); if(!t) return;
+    [].forEach.call(t.querySelectorAll(&#x27;td.iy-ap,td.iyD&#x27;),function(c){ c.style.fontSize=&#x27;&#x27;; c.style.letterSpacing=&#x27;&#x27;; });
+    t.style.zoom=&#x27;1&#x27;; if(t.classList.contains(&#x27;inc-wide&#x27;)||t.classList.contains(&#x27;iy-orig&#x27;)) return; var w=t.parentNode; var cw=w.clientWidth; if(!cw) return;
+    var sw=t.getBoundingClientRect().width; if(sw&gt;cw+1){ var z=Math.max(0.5,Math.floor(cw/sw*1000)/1000); t.style.zoom=String(z); } }
+  window.addEventListener(&#x27;resize&#x27;,function(){ setTimeout(fitInc,60); });
+  function upd(){ try{ css(); btn(); ytable(); post(); applyMode(mode()); fitInc(); fitHead(); }catch(e){} }
+  window.updIncYears=upd;
+  document.addEventListener(&#x27;input&#x27;,function(e){ if(e.target&amp;&amp;/^dsr(Sp)?(Biz|Work)\d?(Prev2|Prev|Now)$|^dsrSpouseCombine$/.test(e.target.id||&#x27;&#x27;)) setTimeout(upd,0); },true);
+  document.addEventListener(&#x27;change&#x27;,function(){ setTimeout(upd,30); },true);
+  document.addEventListener(&#x27;click&#x27;,function(){ setTimeout(upd,80); },true);
+  [0,400,1200,3000].forEach(function(t){ setTimeout(upd,t); });
+})();
+&lt;/script&gt;
+&lt;/body&gt;
 
 
 &lt;/html&gt;"></iframe>
