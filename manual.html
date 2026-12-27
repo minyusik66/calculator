@@ -210,6 +210,7 @@ const WOORI_JEONSE_B64 = "PCFET0NUWVBFIGh0bWw+CjxodG1sIGxhbmc9ImtvIj4KPGhlYWQ+Cj
   .gs-it{background:#fff;border:1px solid #dbe1e8;border-radius:10px;padding:7px 10px;margin:6px 0;cursor:pointer}
   .gs-it:active{background:#eaf1fa}
   .gs-tab{font-size:11px;font-weight:800;color:#fff;background:#2f5d8a;border-radius:6px;padding:1px 7px;display:inline-block;margin-bottom:3px}
+  .gs-kind{font-size:10.5px;font-weight:800;color:#fff;border-radius:6px;padding:1px 6px;margin-left:5px;display:inline-block}
   .gs-cnt{font-size:11px;color:#667085;margin-left:5px}
   .gs-sn{font-size:13px;line-height:1.45;color:#1f2937;word-break:break-all}
   .gs-sn mark{background:#ffe066;border-radius:2px;padding:0 1px}
@@ -217,7 +218,7 @@ const WOORI_JEONSE_B64 = "PCFET0NUWVBFIGh0bWw+CjxodG1sIGxhbmc9ImtvIj4KPGhlYWQ+Cj
 <div id="gsPanel">
   <div class="gs-top">
     <div class="gs-tt"><span>🔍 전체 탭 검색</span><button type="button" onclick="gsClose()">닫기</button></div>
-    <div class="gs-row"><input id="gsQ" type="search" placeholder="모든 탭에서 찾을 단어 (예: 배우자, 채무인수)" enterkeyhint="search"><button type="button" class="gs-go" onclick="gsRun()">검색</button></div>
+    <div class="gs-row"><input id="gsQ" type="search" placeholder="모든 탭에서 찾을 단어 (비슷한 말도 함께 찾아요)" enterkeyhint="search"><button type="button" class="gs-go" onclick="gsRun()">검색</button></div>
     <div id="gsChips"></div>
   </div>
   <div id="gsMsg">검색어를 입력하고 [검색]을 누르세요. 결과를 누르면 해당 탭으로 이동해 위치를 표시합니다.</div>
@@ -265,26 +266,72 @@ function build(){
 }
 function dedupe(a){var s={},o=[];a.forEach(function(x){if(!s[x]){s[x]=1;o.push(x);}});return o;}
 function esc(s){return s.replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
-function snip(line,term){var l=line.toLowerCase(),t=term.toLowerCase(),i=l.indexOf(t),a=Math.max(0,i-45),b=Math.min(line.length,i+t.length+75);
-  var s=(a>0?'…':'')+line.slice(a,b)+(b<line.length?'…':'');var e=esc(s),re=new RegExp(term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi');return e.replace(re,function(x){return '<mark>'+x+'</mark>';});}
+function snip(line,hit){var l=line.toLowerCase(),t=(hit||'').toLowerCase(),i=Math.max(0,l.indexOf(t)),a=Math.max(0,i-45),b=Math.min(line.length,i+t.length+75);
+  var s=(a>0?'…':'')+line.slice(a,b)+(b<line.length?'…':'');var e=esc(s);if(!t)return e;var re=new RegExp(esc(hit).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi');return e.replace(re,function(x){return '<mark>'+x+'</mark>';});}
+/* 비슷한 말 사전: 한 줄에 같은 뜻으로 쓰는 말 */
+var SYN=[
+ ['배우자','부부','남편','아내','결혼예정자','배우자예정자'],
+ ['차주','채무자','피보증인','주채무자'],
+ ['임차인','세입자','전세입자'],['임대인','집주인','소유자','건물주'],
+ ['전세대출','전세자금대출','전세론','전세자금'],['주택담보대출','주담대','담보대출','아파트론','부동산론'],
+ ['주택보증','주택금융공사','HF','주금공'],['서울보증','서울보증보험','SGI'],['안심전세','주택도시보증공사','HUG','전세금안심대출'],
+ ['기한연장','기간연장','만기연장'],['갱신계약','재계약','갱신 임대차계약','계약갱신'],
+ ['보증료','보증보험료'],['중도상환수수료','중도상환해약금','중도상환'],
+ ['추정소득','인정소득','소득추정'],['신고소득','카드사용액','신용카드 추정소득'],['증빙소득','소득금액증명원'],
+ ['LTV','담보인정비율'],['DSR','총부채원리금상환비율'],['DTI','총부채상환비율'],
+ ['우대금리','금리우대','금리 우대'],['가산금리','금리가산'],['금리','이율','이자율'],
+ ['무주택','무주택자','무주택세대'],['1주택','1주택자','일시적 2주택'],['다주택','2주택','다주택자'],
+ ['생애최초','생애 최초'],['신혼','신혼부부','신혼가구'],['외국인','재외국민','외국국적동포'],
+ ['전입','전입신고','주민등록'],['확정일자','대항력'],['질권설정','채권양도','질권'],
+ ['감정평가','감정가','감정평가서'],['시세','KB시세','부동산테크','일반평균가'],['공시가격','공시지가','기준시가'],
+ ['잔금','잔금일','잔금지급일'],['계약금','가계약금'],['중개업소','공인중개사','중개사무소'],
+ ['채무인수','채무승계','피보증인 변경','차주변경'],['연대보증','연대입보','보증인'],
+ ['규제지역','투기과열지구','조정대상지역','투기지역'],['토지거래허가','토허','토지거래허가구역'],
+ ['보금자리론','보금자리','아낌e'],['디딤돌','디딤돌대출'],['버팀목','버팀목대출'],
+ ['상환','분할상환','원리금균등','원금균등'],['면책','보증책임 면제'],['사후관리','사후점검']
+];
+function nrm(s){return s.toLowerCase().replace(/[\s·ㆍ.,()\[\]「」『』'"“”‘’\-_/]/g,'');}
+function escRe(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}
+function synsOf(term){var t=nrm(term),out=[];SYN.forEach(function(grp){var hit=grp.some(function(w){var n=nrm(w);return n===t||(t.length>=2&&n.length>=2&&(t.indexOf(n)>=0&&n.length>=t.length-1));});if(hit)grp.forEach(function(w){if(nrm(w)!==t&&out.indexOf(w)<0)out.push(w);});});
+  /* 검색어 안에 사전 단어가 들어 있으면 그 부분만 바꾼 말도 추가 (예: 배우자소득 → 부부소득) */
+  SYN.forEach(function(grp){grp.forEach(function(w){var n=nrm(w);if(n.length>=2&&t!==n&&t.indexOf(n)>=0){grp.forEach(function(o){if(o!==w){var v=t.replace(n,nrm(o));if(out.indexOf(v)<0&&v!==t)out.push(v);}});}});});
+  return out.slice(0,24);}
+function spaceRe(term){var c=nrm(term).split('');if(c.length<2)return null;return new RegExp(c.map(escRe).join('[\\s·ㆍ.,()\\-_/]*'),'i');}
+function typoRes(term){var c=nrm(term).split('');if(c.length<3)return [];var a=[];for(var i=0;i<c.length;i++){var p=c.slice();p[i]='[^\\s]';a.push(new RegExp(p.map(function(x,j){return j===i?x:escRe(x);}).join(''),'i'));}return a;}
+var KIND={exact:['정확히 일치','#1d5fbf'],space:['띄어쓰기 달라도','#0f7b5f'],syn:['비슷한 말','#8a4bd1'],words:['단어 모두 포함','#b4570f'],typo:['비슷한 글자','#6b7280']};
 function render(term){
   var list=document.getElementById('gsList'),chips=document.getElementById('gsChips'),msg=document.getElementById('gsMsg');
   var cnt={},order=[];RES.forEach(function(r){var k=r.g.label;if(!cnt[k]){cnt[k]=0;order.push(k);}cnt[k]++;});
+  var kc={};RES.forEach(function(r){kc[r.k]=(kc[r.k]||0)+1;});
   chips.innerHTML='';
   if(RES.length){var all=document.createElement('button');all.textContent='전체 '+RES.length;all.className=FILTER?'':'on';all.onclick=function(){FILTER='';render(term);};chips.appendChild(all);
+    Object.keys(KIND).forEach(function(k){if(!kc[k]||k==='exact')return;var c=document.createElement('button');c.textContent=KIND[k][0]+' '+kc[k];var on=FILTER==='k:'+k;c.className=on?'on':'';c.style.background=on?'#fff':KIND[k][1];c.style.color=on?KIND[k][1]:'#fff';c.style.borderColor=on?'#fff':KIND[k][1];c.style.fontWeight='800';c.onclick=function(){FILTER='k:'+k;render(term);};chips.appendChild(c);});
     order.forEach(function(k){var c=document.createElement('button');c.textContent=k+' '+cnt[k];c.className=FILTER===k?'on':'';c.onclick=function(){FILTER=k;render(term);};chips.appendChild(c);});}
-  var rs=FILTER?RES.filter(function(r){return r.g.label===FILTER;}):RES;
-  msg.textContent=RES.length?('「'+term+'」 '+RES.length+'곳 ('+order.length+'개 탭)'+(RES.length>=CAP?' · 결과가 많아 '+CAP+'곳까지만 표시':'')+' — 누르면 해당 위치로 이동'):'「'+term+'」 검색 결과가 없습니다.';
-  var h='';rs.forEach(function(r){h+='<div class="gs-it" data-i="'+RES.indexOf(r)+'"><span class="gs-tab">'+esc(r.g.label)+'</span>'+(r.n>1?'<span class="gs-cnt">이 줄에 '+r.n+'회</span>':'')+'<div class="gs-sn">'+snip(r.line,term)+'</div></div>';});
+  var rs=!FILTER?RES:(FILTER.indexOf('k:')===0?RES.filter(function(r){return 'k:'+r.k===FILTER;}):RES.filter(function(r){return r.g.label===FILTER;}));
+  var ex=kc.exact||0,sim=RES.length-ex;
+  msg.textContent=RES.length?('「'+term+'」 정확히 '+ex+'곳'+(sim?' · 비슷한 말 '+sim+'곳':'')+' ('+order.length+'개 탭)'+(RES.length>=CAP?' · '+CAP+'곳까지만 표시':'')+' — 누르면 해당 위치로 이동'):'「'+term+'」 검색 결과가 없습니다. (비슷한 말까지 찾아봤어요)';
+  var h='';rs.forEach(function(r){var K=KIND[r.k];h+='<div class="gs-it" data-i="'+RES.indexOf(r)+'"><span class="gs-tab">'+esc(r.g.label)+'</span>'+(r.k!=='exact'?'<span class="gs-kind" style="background:'+K[1]+'">'+K[0]+(r.k==='syn'||r.k==='typo'||r.k==='space'?' · '+esc(r.hit):'')+'</span>':'')+(r.n>1?'<span class="gs-cnt">이 줄에 '+r.n+'회</span>':'')+'<div class="gs-sn">'+snip(r.line,r.hit)+'</div></div>';});
   list.innerHTML=h;list.scrollTop=0;
 }
 window.gsRun=function(){
   var term=document.getElementById('gsQ').value.trim();if(!term)return;
-  var msg=document.getElementById('gsMsg');msg.textContent='검색 중…';document.getElementById('gsList').innerHTML='';
+  var msg=document.getElementById('gsMsg');msg.textContent='검색 중… (비슷한 말까지 찾는 중)';document.getElementById('gsList').innerHTML='';
   setTimeout(function(){
     if(!IDX){try{build();}catch(e){msg.textContent='색인 오류: '+(e&&e.message||e);return;}}
-    RES=[];FILTER='';var t=term.toLowerCase();
-    for(var g=0;g<IDX.length&&RES.length<CAP;g++){var L=IDX[g].lines;for(var i=0;i<L.length&&RES.length<CAP;i++){var l=L[i].toLowerCase();if(l.indexOf(t)>=0){var n=l.split(t).length-1;RES.push({g:IDX[g],line:L[i],n:n});}}}
+    RES=[];FILTER='';var t=term.toLowerCase(),seen={};
+    function add(g,i,line,k,hit,n){var key=g.label+'|'+i;if(seen[key])return;seen[key]=1;RES.push({g:g,line:line,k:k,hit:hit,n:n||1});}
+    function pass(fn){for(var g=0;g<IDX.length&&RES.length<CAP;g++){var L=IDX[g].lines;for(var i=0;i<L.length&&RES.length<CAP;i++){if(seen[IDX[g].label+'|'+i])continue;fn(IDX[g],i,L[i]);}}}
+    /* 1) 정확히 일치 */
+    pass(function(g,i,line){var l=line.toLowerCase();if(l.indexOf(t)>=0)add(g,i,line,'exact',term,l.split(t).length-1);});
+    /* 2) 띄어쓰기·가운뎃점 무시 */
+    var sr=spaceRe(term);if(sr)pass(function(g,i,line){var m=line.match(sr);if(m)add(g,i,line,'space',m[0]);});
+    /* 3) 비슷한 말 */
+    var sy=synsOf(term);sy.forEach(function(w){var r=spaceRe(w)||new RegExp(escRe(w),'i');pass(function(g,i,line){var m=line.match(r);if(m)add(g,i,line,'syn',m[0]);});});
+    /* 4) 여러 단어를 순서 상관없이 모두 포함 */
+    var ws=term.split(/\s+/).filter(function(x){return x.length>=1;});
+    if(ws.length>1){var wr=ws.map(function(w){return spaceRe(w)||new RegExp(escRe(w),'i');});pass(function(g,i,line){if(wr.every(function(r){return r.test(line);})){var m=line.match(wr[0]);add(g,i,line,'words',m?m[0]:ws[0]);}});}
+    /* 5) 한 글자 다른 말 (3글자 이상) */
+    if(RES.length<CAP){var tr=typoRes(term);if(tr.length)pass(function(g,i,line){for(var k=0;k<tr.length;k++){var m=line.match(tr[k]);if(m){add(g,i,line,'typo',m[0]);break;}}});}
     render(term);
   },30);
 };
@@ -295,7 +342,7 @@ var acks={};
 window.addEventListener('message',function(ev){var d=ev.data;if(d&&d.source==='gsearchAck')acks[d.id]=1;});
 document.getElementById('gsList').addEventListener('click',function(e){
   var it=e.target.closest('.gs-it');if(!it)return;var r=RES[+it.getAttribute('data-i')];if(!r)return;
-  var term=document.getElementById('gsQ').value.trim();
+  var term=r.hit||document.getElementById('gsQ').value.trim();
   gsClose();switchTab(r.g.key);
   var f=document.getElementById('frame-'+r.g.key);if(!f)return;
   var id='g'+Date.now()+Math.random().toString(36).slice(2,6),n=0;
