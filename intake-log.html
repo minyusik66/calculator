@@ -88,7 +88,7 @@ body.tmode .fab{bottom:calc(24px + env(safe-area-inset-bottom))}
 .tabs button{flex:1;border:0;border-radius:9px;padding:7px 1px;font-size:11px;letter-spacing:-.6px;white-space:nowrap;font-weight:700;background:rgba(255,255,255,.18);color:#fff}
 .tabs button.on{background:#fff;color:var(--pri)}
 [hidden]{display:none!important}
-body.tmode #pLog,body.tmode #pSend,body.tmode #pMiss,body.tmode #pAgt,body.tmode #pApp,#pSms{flex:1;min-height:0;display:flex;flex-direction:column}
+body.tmode #pLog,body.tmode #pSend,body.tmode #pMiss,body.tmode #pAgt,body.tmode #pApp,#pSms,#pSc{flex:1;min-height:0;display:flex;flex-direction:column}
 body.tmode #sList,body.tmode #mList,body.tmode #aList{flex:1;min-height:0}
 #sList .t td{background:#fff}
 #sList .t tr.memo-r td{background:#fbf7ea}
@@ -111,14 +111,14 @@ body.tmode #sList,body.tmode #mList,body.tmode #aList{flex:1;min-height:0}
 .tbtn{flex:none}
 .t td.wr.nm{min-width:0}
 .t td.wr.md{min-width:120px;max-width:200px}
-#appFrame,#smsFrame{border:0;width:100%;flex:1;min-height:0;background:#f2f4f8;border-radius:12px}
-body.tab-app .search,body.tab-sms .search{display:none}body.tab-app .fab,body.tab-sms .fab{display:none}body.tab-app .wrap,body.tab-sms .wrap{padding:6px 0 0}body.tab-app #appFrame{border-radius:0}body.tab-sms #smsFrame{border-radius:0}
+#appFrame,#smsFrame,#scFrame{border:0;width:100%;flex:1;min-height:0;background:#f2f4f8;border-radius:12px}
+body.tab-app .search,body.tab-sms .search,body.tab-sc .search{display:none}body.tab-app .fab,body.tab-sms .fab,body.tab-sc .fab{display:none}body.tab-app .wrap,body.tab-sms .wrap,body.tab-sc .wrap{padding:6px 0 0}body.tab-sc #scFrame{border-radius:0}body.tab-app #appFrame{border-radius:0}body.tab-sms #smsFrame{border-radius:0}
 </style></head><body>
 <header>
  <h1>📋 대출 접수일지 <small id="today"></small></h1>
  <div class="search"><input id="q" type="search" placeholder="부동산·차주·내용 검색"><button class="btn" id="btnMenu">⋯</button></div>
  <div id="bkBar" style="font-size:10.5px;opacity:.85;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
- <div class="tabs" id="tabs"><button data-t="log" class="on">접수일지</button><button data-t="send">발송내역</button><button data-t="miss">미비서류</button><button data-t="agt">부동산</button><button data-t="app">신청명세</button><button data-t="sms">승인문자</button></div>
+ <div class="tabs" id="tabs"><button data-t="log" class="on">접수일지</button><button data-t="send">발송내역</button><button data-t="miss">미비서류</button><button data-t="agt">부동산</button><button data-t="app">신청명세</button><button data-t="sms">승인문자</button><button data-t="sc">문자발송</button></div>
 </header>
 <div class="wrap">
 <div id="pLog">
@@ -169,6 +169,7 @@ body.tab-app .search,body.tab-sms .search{display:none}body.tab-app .fab,body.ta
 </div>
 <div id="pApp" hidden><iframe id="appFrame" title="대출신청명세"></iframe></div>
 <div id="pSms" hidden><iframe id="smsFrame" title="승인문자 변환"></iframe></div>
+<div id="pSc" hidden><iframe id="scFrame" title="상담 단축어"></iframe></div>
 <div id="pAgt" hidden>
  <div class="topz">
  <div class="panel">
@@ -292,6 +293,618 @@ body.tab-app .search,body.tab-sms .search{display:none}body.tab-app .fab,body.ta
  <div class="act"><button class="btn ghost" onclick="dMenu.close()">닫기</button></div>
 </div></dialog>
 
+<script type="text/plain" id="scSrc"><!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<title>문자발송</title>
+<style>
+:root{--bg:#eef2f6;--card:#fff;--ink:#14212e;--sub:#526273;--line:#d5dde6;--main:#0b5cab;--soft:#e3eefa;--ok:#14794a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:transparent;color:var(--ink);font-family:"Samsung One UI","SamsungOneKorean",Roboto,"Noto Sans KR","Noto Sans CJK KR",sans-serif;line-height:1.5}
+button,input{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:2;background:#eef2f6;padding:12px 12px 10px;border-bottom:1px solid var(--line)}
+.wrap,main{max-width:680px;margin:auto}
+.top{display:flex;align-items:center;gap:6px;margin:0 0 8px 4px}
+#cnt{flex:1}
+.top button{height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:15px;white-space:nowrap}
+#add{color:var(--main);font-weight:700}
+h1{font-size:20px;margin:0}
+#cnt{font-size:14px;color:var(--sub);font-variant-numeric:tabular-nums}
+.find{position:relative}
+#q{width:100%;height:48px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:0 52px 0 14px;font-size:17px}
+#q:focus{outline:2px solid var(--main);outline-offset:-1px}
+#x{position:absolute;right:2px;top:2px;width:44px;height:44px;border:0;background:none;font-size:22px;color:var(--sub)}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:5px 6px;margin-top:8px}
+.tabs button{height:34px;line-height:1;border:1px solid var(--line);border-radius:9px;background:#fff;padding:0 4px;font-size:15px;white-space:nowrap;overflow:hidden}
+.tabs .on{background:var(--main);border-color:var(--main);color:#fff;font-weight:700}
+main{padding:10px 12px 24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:8px;overflow:hidden}
+.hd{display:flex;align-items:center;gap:6px;padding:8px 8px 0 14px}
+.hd b{font-size:18px;flex:1;min-width:0}
+.cp{min-width:68px;height:44px;border:0;border-radius:10px;background:var(--soft);color:var(--main);font-weight:700;font-size:16px;transition:transform .12s}
+.go{min-width:56px;height:44px;border:1px solid var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--ink);text-decoration:none;font-size:16px}
+.cp:active,.go:active{transform:scale(.96)}
+.cp.done{background:var(--ok);color:#fff}
+.bd{display:block;width:100%;text-align:left;border:0;background:none;padding:4px 14px 12px;color:var(--sub);font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.bd span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.open .bd{color:var(--ink);font-size:16px}.open .bd span{display:block}
+.act{display:none;gap:8px;padding:0 14px 12px}.open .act{display:flex}
+.act button,.row button{flex:1;height:46px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:16px}
+.del{color:#b3261e}
+.row{display:flex;gap:8px}.row .pri{background:var(--main);border-color:var(--main);color:#fff;font-weight:700}.row .bad{background:#b3261e;border-color:#b3261e;color:#fff;font-weight:700}
+dialog{border:0;padding:0;color:var(--ink);background:#fff;border-radius:16px;width:min(92vw,520px)}
+dialog::backdrop{background:rgba(20,33,46,.5)}
+.box{padding:18px;display:flex;flex-direction:column;gap:12px}
+.box h2{font-size:19px;margin:0}.box p{margin:0;color:var(--sub);font-size:15px;white-space:pre-line}
+#ed{width:100%;max-width:680px;height:100dvh;max-height:100dvh;border-radius:0;margin:0 auto}
+#ed .box{height:100%;box-sizing:border-box}
+.box label{font-size:14px;color:var(--sub);display:block}
+.box input[type=text],.box select,.box textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:16px;padding:0 12px;height:46px;margin-top:4px}
+.box textarea{height:100%;padding:10px 12px;line-height:1.5;resize:none}
+.two{display:grid;grid-template-columns:3fr 2fr;gap:8px}
+.grow{flex:1;min-height:120px;display:flex!important;flex-direction:column}.grow textarea{flex:1;min-height:0}
+#err{color:#b3261e;font-size:15px;min-height:0}#err:empty{display:none}
+#warn{background:#fff1d6;color:#5c3b00;border-radius:12px;padding:10px 14px;margin-bottom:8px;font-size:15px}
+.none{text-align:center;color:var(--sub);padding:48px 0}
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:12px;padding:12px 18px;opacity:0;pointer-events:none;transition:opacity .15s;width:max-content;max-width:92vw;z-index:3;display:flex;align-items:center;gap:12px}
+#toast button{border:0;background:none;color:#9cc8ff;font-weight:700;height:40px;margin:-8px;padding:0 10px;white-space:nowrap}#toast.on.has{pointer-events:auto}
+#toast.on{opacity:1}
+</style></head><body>
+<header><div class="wrap">
+<div class="top"><h1>문자발송</h1><span id="cnt"></span><button id="add">+ 추가</button><button id="bk">백업·복원</button></div>
+<div class="find"><input id="q" type="text" placeholder="단축어·내용·초성 검색 (예: ㅅㅇ)" aria-label="검색" autocomplete="off"><button id="x" aria-label="검색어 지우기" hidden>×</button></div>
+<div class="tabs" id="tabs"></div></div></header>
+<main><div id="warn" hidden></div><div id="list"></div></main>
+<dialog id="ed" aria-labelledby="edt"><div class="box"><h2 id="edt"></h2>
+<div class="two"><label>단축어 이름<input id="ek" type="text" maxlength="20" autocomplete="off"></label><label>탭<select id="ec"></select></label></div>
+<label class="grow">내용<textarea id="et"></textarea></label><p id="err" role="alert"></p>
+<div class="row"><button id="eno">취소</button><button id="eok" class="pri">저장</button></div></div></dialog>
+<dialog id="bd"><div class="box"><h2>백업·복원</h2><p id="last"></p>
+<div class="row"><button id="save" class="pri">백업 파일 저장</button></div>
+<div class="row"><button id="load">백업 파일로 복원</button></div><input id="file" type="file" hidden>
+<p>백업 파일은 휴대폰의 다운로드 폴더에 저장됩니다. 복원하면 지금 목록이 백업 당시 목록으로 바뀝니다.</p>
+<div class="row"><button id="bno">닫기</button></div></div></dialog>
+<dialog id="qd"><div class="box"><h2 id="qt"></h2><p id="qm"></p><div class="row"><button id="qn">취소</button><button id="qy"></button></div></div></dialog><div id="toast" role="status"></div>
+<script>
+const D=[
+{
+"k": "1년",
+"c": "서류",
+"t": "• 4대보험 가입증명서\n• 급여명세표 (회사 직인 날인)\n• 급여통장 이체내역 (은행에서 발급)\n• 갑종근로소득에 대한 소득세원천징수확인서 또는 소득자별 근로소득원천징수부 (입사일부터 현재까지)"
+},
+{
+"k": "3자",
+"c": "서류",
+"t": "담보제공자분께서 준비하실 서류 안내드려요.\n\n• 신분증, 인감도장\n• 인감증명서 1부\n• 주민등록초본 1부\n• 등기권리증(등기필정보)\n• 전입세대확인서 (담보로 제공하시는 집 기준)\n\n서류 준비되시면 연락주세요. 감사합니다."
+},
+{
+"k": "4대",
+"c": "발급",
+"t": "▶ 4대보험 가입증명서 발급\n4대사회보험 정보연계센터에서 휴대폰으로 바로 발급받으실 수 있어요.\nhttps://m.4insure.or.kr/pbiz/main/main.do"
+},
+{
+"k": "HF한도",
+"c": "조회링크",
+"t": "HF 전세자금보증 예상보증금액 조회\nhttps://www.hf.go.kr/ko/sub02/sub02_03_01.do"
+},
+{
+"k": "HUG",
+"c": "조회링크",
+"t": "HUG 인터넷보증\nhttps://khig.khug.or.kr/index.jsp?fromLink=Y&MENUID=200800"
+},
+{
+"k": "KYC",
+"c": "절차",
+"t": "▶ 고객확인(KYC) 등록 방법\n우리WON뱅킹 앱에서 미리 등록해 주시면 대출 진행이 빨라집니다.\n\nWON뱅킹 로그인 → 오른쪽 위 [전체메뉴] → [안내지원] → [고객확인등록]"
+},
+{
+"k": "SGI",
+"c": "조회링크",
+"t": "SGI 전세금반환보증보험\nhttps://m.sgic.co.kr/biz/cmw/index.html?p=CMWPRD030301F01\n\n[기본 보험요율] (2026년 3월 조회 기준)\n• 아파트: 개인임차인 연 0.183% / 법인임차인 연 0.240%\n• 기타주택: 개인임차인 연 0.208% / 법인임차인 연 0.273%\n\n※ 주택담보대출비율(LTV) 구간에 따라 할인·할증이 적용됩니다.\n   LTV = (임차보증금 + 선순위채권 등) ÷ 주택가격\n※ 법인: 전세권설정특별약관 할인 42%"
+},
+{
+"k": "갑종",
+"c": "서류",
+"t": "• 갑종근로소득에 대한 소득세원천징수확인서 또는 소득자별 근로소득원천징수부 (입사일부터 현재까지)\n  → 둘 중 하나만 내시면 되고, 회사 경리·인사팀에 요청하시면 발급해 줍니다."
+},
+{
+"k": "갱신",
+"c": "서류",
+"t": "▶ 전세 갱신 계약이고 기존 전세대출이 있으신 경우\n- 금융거래확인서 (인터넷뱅킹에서 발급하시거나 은행에 방문해서 받으시면 됩니다)"
+},
+{
+"k": "거래",
+"c": "발급",
+"t": "▶ 부동산거래신고필증 발급\n국토교통부 부동산거래관리시스템에서 발급받으실 수 있어요.\nhttps://rtms.molit.go.kr/index.jsp\n\n[발급 방법]\n1. 위 사이트 접속\n2. 공동인증서 또는 간편인증으로 로그인\n3. 신고 내역 조회에서 해당 거래를 선택하고 신고필증 출력(PDF 저장)\n\n※ 온라인 발급이 어려우시면 가까운 주민센터에 방문해서 발급받으시면 됩니다."
+},
+{
+"k": "거주자",
+"c": "서류",
+"t": "▶ 프리랜서(3.3% 공제)로 소득을 받으시는 경우\n\n• 거주자의 사업소득 원천징수영수증"
+},
+{
+"k": "계약서류",
+"c": "절차",
+"t": "▶ 전자약정 후 계약서류 확인 방법\n우리은행(1588-5000)에서 계약서류 안내 알림톡이 갑니다.\n알림톡에 있는 [계약서류 URL]을 누르시면 약정서, 약관, 상품설명서 등을 열람(저장)하실 수 있어요.\n\n• PC: 인터넷뱅킹 URL\n• 휴대폰: WON뱅킹 URL\n\n※ 문의: 가까운 우리은행 영업점 또는 고객센터 1588-5000"
+},
+{
+"k": "공동",
+"c": "서류",
+"t": "▶ 공동명의로 하시는 경우\n공동명의자분도 대출 진행하는 날 같이 오셔야 합니다.\n아래 서류를 챙겨 주세요.\n\n• 신분증\n• 인감증명서, 인감도장\n• 주민등록등본·초본 (전체 포함)"
+},
+{
+"k": "공무원",
+"c": "서류",
+"t": "▶ 공무원연금을 받고 계신 경우\n\n• 공무원연금 지급사실확인서\n• 월별 연금 지급내역 확인"
+},
+{
+"k": "공시가격",
+"c": "조회링크",
+"t": "공시가격알리미\nhttps://www.realtyprice.kr/notice/main/main.do#"
+},
+{
+"k": "공재원",
+"c": "카드링크",
+"t": "▶ 우리카드 신청 링크\n우대금리(우리신용카드 사용 0.2%)를 받으시려면 우리신용카드가 필요해요.\n\n👉 꼭 아래 링크로 발급해 주세요!\nhttps://m.wooricard.com/dcmw/yh1/crd/crd02/M1CRD202S00.do?ent_id=00001&QRCODE=Y&RECOM_NO=AA9C06B12330302F82CC1E59C33ADC01"
+},
+{
+"k": "과세",
+"c": "서류",
+"t": "▶ 개인사업자이신 경우\n- 사업자등록증 사본\n- 종합소득세 과세표준 확정신고 및 납부계산서 (직전년도분, 세무사 확인받은 것)"
+},
+{
+"k": "구입",
+"c": "서류",
+"t": "고객님, 주택 구입자금 대출 준비서류 안내드려요.\n\n[본인 서류]\n• 신분증, 인감도장\n• 매매계약서\n• 계약금 은행이체확인증\n• 개인사업자: 사업자등록증 사본\n\n[주민센터 발급서류]\n• 인감증명서 1부\n• 주민등록등본(상세) 1부\n• 주민등록초본(전체 포함) 1부\n• 가족관계증명서 1부\n• 건강보험자격득실확인서 1부\n• 부동산거래신고필증\n• 전입세대확인서 및 외국인체류확인서 (매수하시는 집 기준)\n• 소득금액증명원 (24년, 25년)\n\n[회사 발급서류]\n• 직장인: 재직증명서\n\n[해당되시는 분만]\n▶ 배우자 소득을 합산하는 경우\n• 재직증명서 또는 사업자등록증 사본\n• 소득금액증명원 (24년, 25년)\n• 건강보험자격득실확인서\n\n▶ 세대원(직계존비속) 중 해당시(주민센터 발급)\n• 장애인증명서 1부\n• 국가유공자증명서\n\n▶ 공동명의인 경우 (공동명의자도 같이 오셔야 합니다)\n• 주민등록등·초본(전체 포함)\n• 인감증명서, 인감도장\n• 신분증\n\n※ \"여신거래안심차단서비스\"에 가입하셨다면, 금융기관 영업점에 방문해서 먼저 해제하셔야 대출 진행이 가능합니다.\n\n서류 준비되시면 연락주세요. 감사합니다."
+},
+{
+"k": "근로",
+"c": "서류",
+"t": "▶ 직장인이신 경우\n- 재직증명서\n- 근로소득원천징수영수증 (24년, 25년)"
+},
+{
+"k": "금리",
+"c": "금리",
+"t": "※ 지금 안내드린 금리는 승인일 기준이에요. 최종 금리는 대출 실행일 고시금리로 적용되니, 그사이 금리가 바뀌면 달라질 수 있습니다."
+},
+{
+"k": "금융",
+"c": "서류",
+"t": "▶ 전세 갱신 계약이고 기존 전세대출이 있으신 경우\n- 금융거래확인서 (기존 전세대출 받으신 은행에서 발급 / 인터넷뱅킹 또는 은행 방문)"
+},
+{
+"k": "기존",
+"c": "잔금일",
+"t": "※ 기존 전세대출 상환하시고 \"상환영수증\" 보내주시면, 확인 후 신규 대출금 입금해 드려요."
+},
+{
+"k": "기존담",
+"c": "잔금일",
+"t": "▶ 잔금일에 보내주실 서류\n\n1. 기존 주택 \"소유권이전 접수증\" + 담보대출 \"상환영수증\"\n→ 매수자 쪽 법무사 전화번호를 미리 받아 두셨다가 이 서류를 요청해 주세요.\n\n2. 당일 전입신고 하시고 \"주민등록등본\" 사진 찍어서 보내주세요."
+},
+{
+"k": "기준시가",
+"c": "조회링크",
+"t": "국세청 기준시가 조회\nhttps://mob.tbht.hometax.go.kr/jsonAction.do?actionId=UTBSFAAM13F001&menuId=8007081200"
+},
+{
+"k": "김도영",
+"c": "카드링크",
+"t": "https://m.wooricard.com/dcmw/yh1/crd/crd02/M1CRD202S00.do?ent_id=00001&QRCODE=Y&RECOM_NO=29EB3806E74F6CE3CECD428377BD56EE"
+},
+{
+"k": "김민현",
+"c": "카드링크",
+"t": "https://m.wooricard.com/dcmw/yh1/crd/crd02/M1CRD202S00.do?ent_id=00001&QRCODE=Y&RECOM_NO=D13CC78706BD17FC26C6778BE63E6836"
+},
+{
+"k": "김상오",
+"c": "카드링크",
+"t": "https://m.wooricard.com/dcmw/yh1/crd/crd02/M1CRD202S00.do?ent_id=00001&QRCODE=Y&RECOM_NO=60CC02717CC2326D7F881C892D10ABBB"
+},
+{
+"k": "김준엽",
+"c": "카드링크",
+"t": "https://m.wooricard.com/dcmw/yh1/crd/crd02/M1CRD202S00.do?ent_id=00001&QRCODE=Y&RECOM_NO=D9FA39BBCB61C0C796A8A72DF8B78FF5"
+},
+{
+"k": "김태완",
+"c": "카드링크",
+"t": "▶ 우리카드 신청 링크\n우대금리(우리신용카드 사용 0.2%)를 받으시려면 우리신용카드가 필요해요.\n\n👉 꼭 아래 링크로 발급해 주세요!\nhttps://m.wooricard.com/dcmw/yh1/crd/crd02/M1CRD202S00.do?ent_id=00001&QRCODE=Y&RECOM_NO=929F7718C94BA533C84331C26953333E"
+},
+{
+"k": "김혜미",
+"c": "카드링크",
+"t": "▶ 우리카드 신청 링크\n우대금리(우리신용카드 사용 0.2%)를 받으시려면 우리신용카드가 필요해요.\n\n👉 꼭 아래 링크로 발급해 주세요!\nhttps://m.wooricard.com/dcmw/yh1/crd/crd02/M1CRD202S00.do?ent_id=00001&QRCODE=Y&RECOM_NO=B493739A64CBF1ACF385557D51A69F76"
+},
+{
+"k": "나이스",
+"c": "신용점수",
+"t": "▶ 나이스지키미에서 신용점수 확인하는 방법\n1. 나이스지키미 접속 (www.credit.co.kr) 또는 앱 실행\n2. 회원가입 또는 로그인\n3. 본인인증 후 신용점수 확인\n\n나이스(NICE) 신용점수는 1년에 3번까지 무료로 조회할 수 있고, 조회해도 점수는 내려가지 않아요."
+},
+{
+"k": "당일",
+"c": "잔금일",
+"t": "[중요] 당일 전입신고 꼭 해주세요!\n\n전입신고 하시고 \"주민등록등본\" 사진 찍어서 보내주세요.\n그리고 \"우리신용정보\"에서 실제로 이사하셨는지 방문해서 확인할 예정이니, 연락 오면 협조 부탁드립니다."
+},
+{
+"k": "더블체크",
+"c": "절차",
+"t": "▶ 부동산대출 고객확인 안내 (대출실행 전/후 2회)\n우리은행(1588-5000)에서 \"부동산대출 실행전 고객확인 안내\" 문자가 갑니다.\n\n1. 문자에 있는 \"확인화면 이동\" 링크 누르기\n2. 휴대폰 본인확인\n3. 질문을 읽고 상담받으신 내용 그대로 답변\n\n※ 실행 전 확인은 대출실행일 전일까지 해주세요. 완료되지 않으면 대출실행이 제한될 수 있습니다.\n※ 휴대폰 본인확인이 안 되시면 해당 영업점으로 연락 부탁드립니다."
+},
+{
+"k": "디딤돌",
+"c": "절차",
+"t": "▶ 디딤돌대출 신청 절차 안내\n한국주택금융공사(HF) 홈페이지에서 신청 절차와 준비서류를 확인하실 수 있어요.\nhttps://www.hf.go.kr/ko/sub01/sub01_02_02.do"
+},
+{
+"k": "디딤돌1",
+"c": "조회링크",
+"t": "디딤돌\nhttps://www.hf.go.kr/ko/sub01/sub01_02_01.do#"
+},
+{
+"k": "마케",
+"c": "절차",
+"t": "▶ 우리은행 마케팅 동의 방법\nWon뱅킹-로그인-(우측 상단)전체메뉴-검색창에 \"마케팅 동의\" 입력 - \"우리은행 마케팅활용동의\" 선택 - 내정보-변경하기 선택 - 필수정보수단-SMS수신여부-수신 선택-\n마케팅 활용 동의 (은행) 변경 - [선택] 상품서비스 안내 동의- 문자메시지(SMS) 체크- 확인"
+},
+{
+"k": "박우준",
+"c": "카드링크",
+"t": "▶ 우리카드 신청 링크\n우대금리(우리신용카드 사용 0.2%)를 받으시려면 우리신용카드가 필요해요.\n\n👉 꼭 아래 링크로 발급해 주세요!\nhttps://m.wooricard.com/dcmw/yh1/crd/crd02/M1CRD202S00.do?ent_id=00001&QRCODE=Y&RECOM_NO=1F5027675A68340070E53C9BA1692C68"
+},
+{
+"k": "배우자",
+"c": "서류",
+"t": "▶ 직장인이신 경우\n- 재직증명서\n- 건강보험자격득실확인서\n- 근로소득원천징수확인서 또는 소득금액증명원 중 1가지 (24년, 25년)\n\n▶ 사업자등록증이 있으신 경우\n- 사업자등록증 사본\n- 소득금액증명원 (24년, 25년)"
+},
+{
+"k": "버팀목",
+"c": "조회링크",
+"t": "버팀목(주택도시기금)\nhttps://nhuf.molit.go.kr/"
+},
+{
+"k": "보금자리",
+"c": "조회링크",
+"t": "보금자리론\nhttps://www.hf.go.kr/ko/sub01/sub01_01_01.do"
+},
+{
+"k": "부동산테크",
+"c": "조회링크",
+"t": "부동산테크\nhttps://rtech.or.kr/portal/main/indexPage.do"
+},
+{
+"k": "사실",
+"c": "발급",
+"t": "▶ 소득이 없으신 경우\n- 사실증명 (신고사실없음, 24년)\n\n[발급 방법]\n- 휴대폰: 손택스 앱 로그인 → [민원증명] → [사실증명 신청] → \"신고사실없음\" 선택\n- PC: 홈택스 또는 정부24에서 신청\n- 방문: 세무서나 주민센터에서 신분증 가지고 신청\n\n※ 즉시 발급이 아니라 신청하고 나서 3시간 안에 처리됩니다(근무시간 기준). 미리 신청해 두세요."
+},
+{
+"k": "상계동지점",
+"c": "기타",
+"t": "▶ 사무실 위치 안내\n네이버 지도에서 위치와 길 찾기를 확인하실 수 있어요.\nhttps://m.place.naver.com/place/18073590/home?entry=pll"
+},
+{
+"k": "생활",
+"c": "서류",
+"t": "고객님, 생활안정자금 대출 준비서류 안내드려요.\n\n[본인 서류]\n\n• 신분증, 인감도장\n• 인감증명서 1부\n• 주민등록등본 1부\n• 주민등록초본 1부\n• 가족관계증명서 1부\n• 건강보험자격득실확인서 1부\n\n[담보 주택 관련]\n\n• 등기권리증(등기필정보)\n• 전입세대확인서 및 외국인체류확인서 (담보로 제공하시는 집 기준)\n• 세입자가 있는 경우: 임대차계약서\n\n[소득 서류]\n\n• 직장인: 재직증명서\n• 개인사업자: 사업자등록증 사본\n• 소득금액증명원 (24년, 25년)\n\n[해당되는 분만]\n▶ 배우자 소득을 합산하는 경우 (배우자 서류)\n\n• 재직증명서 또는 사업자등록증 사본\n• 소득금액증명원 (24년, 25년)\n• 건강보험자격득실확인서\n\n▶ 세대원(직계존비속) 중 장애인·국가유공자가 있는 경우\n\n• 장애인증명서 1부\n• 국가유공자증명서\n\n▶ 공동명의인 경우 (공동명의자도 같이 오셔야 합니다)\n\n• 주민등록등·초본(전체 포함)\n• 인감증명서, 인감도장\n• 신분증\n\n※ \"여신거래안심차단서비스\"에 가입하셨다면, 금융기관 영업점에 방문해서 먼저 해제하셔야 대출 진행이 가능합니다.\n\n서류 준비되시면 연락주세요. 감사합니다."
+},
+{
+"k": "소득",
+"c": "서류",
+"t": "1.부가가치세 과세표준증명\n2.매출액자료\n3.가족 소득자료"
+},
+{
+"k": "소득합산",
+"c": "서류",
+"t": "▶ 직장인이신 경우\n- 재직증명서\n- 건강보험자격득실확인서\n- 근로소득원천징수확인서 또는 소득금액증명원 중 1가지 (24년, 25년)\n\n▶ 사업자등록증이 있으신 경우\n- 사업자등록증 사본\n- 소득금액증명원 (24년, 25년)"
+},
+{
+"k": "신용",
+"c": "발급",
+"t": "▶ 신용카드 사용확인서 (25년) 발급 방법\n홈택스 또는 손택스 로그인 → [연말정산 간소화] → 소득·세액공제 자료 조회 → [신용카드] 항목에서 25년 사용내역 조회 → 출력(PDF 저장)"
+},
+{
+"k": "신용문의",
+"c": "신용점수",
+"t": "신용점수 문의 전화\n• 나이스(NICE): 02-2122-4020\n• KCB: 02-708-1000"
+},
+{
+"k": "신용점수",
+"c": "신용점수",
+"t": "▶ 신용점수 확인 방법 (아래 중 편하신 곳 1가지)\n\n[카카오톡]\n1. 카카오톡 실행 → 아래쪽 [더보기(...)] → [Pay] 선택\n2. 위쪽 [마이] 탭 선택\n3. 화면을 아래로 내리면 \"신용점수\" 칸이 나와요\n4. 처음이면 조회 동의 → 본인인증\n5. KCB·NICE 점수 확인\n\n[토스]\n1. 토스 앱 실행 후 로그인\n2. 맨 아래 오른쪽 [전체] 선택\n3. 목록에서 [신용점수] 선택 (오른쪽에 \"점수 올리기·내역\"이라고 적힌 메뉴)\n4. 처음이면 신용점수 조회 동의 → 본인인증\n5. 신용점수 확인 (KCB·NICE 점수를 같이 볼 수 있어요)\n\n[네이버]\n1. 네이버페이 접속 (https://home.pay.naver.com/?from=main_pay_icon)\n   또는 네이버 앱 → [네이버페이]\n2. 위쪽 \"N pay\" 옆 검색창(돋보기) 누르기\n3. \"신용점수\" 입력\n4. 검색 결과에서 [내 신용점수] 선택\n   ([신용점수 올리기] 말고 [내 신용점수]를 눌러 주세요)\n5. 로그인 → 조회 동의 → 본인인증\n6. 신용점수 확인\n\n[뱅크샐러드]\n1. 뱅크샐러드 앱 실행 후 로그인\n2. [전체] 메뉴 선택\n3. 위쪽 아이콘 중 [신용관리] 선택\n4. 처음이면 조회 동의 → 본인인증\n5. 신용점수 확인 (점수와 상위 %가 같이 나와요)"
+},
+{
+"k": "신용점수1",
+"c": "신용점수",
+"t": "[나이스지키미 - NICE 점수]\n1. www.credit.co.kr 접속 또는 나이스지키미 앱 실행\n2. 첫 화면 파란색 \"내 신용점수는?\" 칸에서 [? 점 >] 누르기\n   (또는 아래쪽 메뉴에서 [신용] 선택)\n3. 로그인 또는 회원가입 → 본인인증\n4. 신용점수 확인\n\n[올크레딧 - KCB 점수]\n1. www.allcredit.co.kr 접속 또는 올크레딧 앱 실행\n2. 노란색 칸의 \"내 신용 점수는\" 누르기\n   (또는 아래쪽 [내신용관리] 선택)\n3. 로그인 또는 회원가입 → 본인인증\n4. 신용점수 확인\n\n[은행 앱]\n1. 쓰고 계신 은행 앱 실행 후 로그인\n2. [전체메뉴] 선택\n3. 위쪽 검색창에 \"신용점수\" 입력\n4. [신용점수 조회] (또는 [신용관리]) 선택\n5. 조회 동의 → 본인인증\n6. 신용점수 확인\n· 우리은행: 우리WON뱅킹\n· KB국민은행: KB스타뱅킹\n· 신한은행: 신한 SOL뱅크\n· 하나은행: 하나원큐\n· NH농협은행: NH올원뱅크 / NH스마트뱅킹\n\n※ NICE·KCB 신용점수는 1년에 3번까지 무료로 조회할 수 있고, 조회해도 점수는 내려가지 않아요.\n※ 확인하신 화면을 캡처해서 보내주세요."
+},
+{
+"k": "신용조회",
+"c": "신용점수",
+"t": "안녕하세요, 고객님.\n우리은행 모바일 신용정보조회 동의 방법을 안내해 드립니다. 아래 순서대로 진행해 주세요.\n\n[진행 방법]\n1. 네이버에서 '우리은행 모바일 신용정보' 검색\n2. 최상단의 '모바일 신용정보조회 동의 - 우리은행' 선택\n3. 화면 내 '신청하기' 클릭 후 '휴대폰 인증'으로 진행\n4. 영업점 선택 시 '둔촌동지점'으로 지정\n\n• 바로가기 링크: https://m.wooribank.com/mw/mws?withyou=MWPRD0034\n• 상세 안내(밴드): https://band.us/band/7440141/post/1268752630\n\n진행 중 어려움이 있으시면 언제든 편하게 말씀해 주세요. 감사합니다."
+},
+{
+"k": "신용카드",
+"c": "발급",
+"t": "▶ 신용카드 사용확인서 조회 방법 (홈택스)\n\n1. 홈택스 로그인 → [전체메뉴]\n2. [장려금·연말정산·전자기부금] → [연말정산간소화] → [근로자 소득·세액공제 자료 조회]\n3. [신용카드 및 직불카드 등] → [조회] → [상세]\n4. [내려받기] → 개인정보 공개 선택 → [기본(지출처별 내역)] 전자문서 내려받기"
+},
+{
+"k": "안심",
+"c": "서류",
+"t": "* 다가구 안심전세 추가서류\n- 확정일자 부여현황\n- 상가 건물 임대차현황서"
+},
+{
+"k": "안심대환",
+"c": "서류",
+"t": "▶ 전세 갱신 계약이고 기존 전세대출이 있으신 경우\n- 금융거래확인서 (기존 전세대출 받으신 은행에서 발급 / 인터넷뱅킹 또는 은행 방문)"
+},
+{
+"k": "안심보증",
+"c": "절차",
+"t": "▶ HUG 전세보증 가입 가능 여부 확인\n주택도시보증공사(HUG) 사이트에서 미리 확인하실 수 있어요.\nhttps://khig.khug.or.kr/websquare/popup.html?w2xPath=/cg/cm/CGCM099P02.xml"
+},
+{
+"k": "안심신청",
+"c": "절차",
+"t": "안심전세 전세보증금 반환보증 신청 방법\nhttps://khig.khug.or.kr/main2.jsp?menuId=sectionA\n\n1. 지사 또는 위탁은행 방문신청\n2. 모바일 신청\n- 네이버부동산 > 금융상품 > 전세보증금반환보증\n- 카카오페이 > 간편보험 > 전세보증금반환보증\n- 토스 > 전체 > 부동산 > 전세보증금반환보증\n3. 모바일 보증 신청\n- 공사 모바일보증 앱에서 이용 가능(안심전세App)"
+},
+{
+"k": "여신",
+"c": "절차",
+"t": "※ 혹시 \"여신거래안심차단서비스\"에 가입하셨다면 대출 진행 전에 해제가 필요해요. 해제는 금융기관 영업점에 직접 방문하셔야 합니다."
+},
+{
+"k": "연금",
+"c": "서류",
+"t": "▶ 연금을 받고 계신 경우\n· 공무원연금: 공무원연금 지급사실확인서, 월별 연금 지급내역 확인서\n· 그 밖의 연금: 연금수급권자확인서 등, 연금을 지급하는 기관에서 발급한 연금 수령 확인 서류"
+},
+{
+"k": "연말정산",
+"c": "조회링크",
+"t": "연말정산 주택자금·월세액 공제의 이해(2025년)\nhttps://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=239020&mi=40630"
+},
+{
+"k": "영사관",
+"c": "기타",
+"t": "영사관 위임장\n\n1. 물건지(주소:                    ) 임대차 계약서 작성의 일체의 행위\n2. 대출금 수령 및 채권 양도 통지(질권 설정) 수령 및 동의에 관련한 일체의 행위\n3. 임대차 계약 사실 확인에 관련한 일체의 행위\n4. 대출금 수령 계좌(은행명:          예금주:          계좌번호:                    )"
+},
+{
+"k": "오늘",
+"c": "잔금일",
+"t": "⚠ 오늘 전입신고 필수 ⚠\n전입신고 하시고 주민등록등본 사진 찍어서 보내주세요."
+},
+{
+"k": "오성오",
+"c": "카드링크",
+"t": "https://m.wooricard.com/dcmw/yh1/crd/crd02/M1CRD202S00.do?ent_id=00001&QRCODE=Y&RECOM_NO=4BD71EF6690D86C33C78F25F05DC9079"
+},
+{
+"k": "외국인",
+"c": "서류",
+"t": "[서울보증전세 외국인 신청 시 추가서류양식(리파인 요청서류)]\n\n☞ 외국인 전입유지 매6개월마다 확인하기위해 리파인에서는 아래 서류를 3부를 요청합니다.\n\n1. F4 인경우:\n'거소증(앞뒤) 사본' 및 '국내거소신고 사실증명 발급ㆍ열람 신청서 (3부작성)' => 매6개월마다 확인하기위해 3부작성 필요\n(※ 위임장만 작성)\n\n2. F5 인경우:\n'외국인등록증(앞뒤) 사본' 및 '사실증명 발급ㆍ열람 신청서 (3부작성)' => 매6개월마다 확인하기위해 3부작성 필요\n(※ 위임장만 작성)"
+},
+{
+"k": "우대",
+"c": "금리",
+"t": "고객님, 우리은행 담보대출 우대금리 조건 정리해서 보내드려요.\n아래 조건을 채우시면 해당 비율만큼 금리를 우대받으실 수 있습니다.\n\n1. 급여·연금 이체 0.2%\n대출 기간 동안 월 100만원 이상 급여를 우리은행 통장으로 받으시거나, 연금을 우리은행 통장으로 받으시면 됩니다.\n2. 우리신용카드 사용 0.2%\n대출 기간 동안 매달 우리신용카드를 30만원 이상 쓰시고 정상 결제하시면 됩니다. 체크카드, 현금서비스, 연체로 결제일에 결제되지 않은 금액은 실적에 들어가지 않아요.\n3. 적금·청약 0.1%\n적립식예금에 매달 10만원 이상 넣고 계시거나, 우리은행 주택청약종합저축(청약저축 포함)에 매달 2만원 이상 넣고 계시면 됩니다.\n4. 전액 비거치식 상환 0.1%\n주택담보대출을 거치기간 없이 처음부터 전액 갚아 나가는 방식으로 받으시면 됩니다.\n5. 전자계약서 작성 0.2%\n대출 계약서를 전자계약서로 작성하시면 됩니다.\n\n[추가 우대]\n\n• 사회배려층 0.2%: 기초생활수급자, 국가유공자, 장애인(합가일 기준 1년 이상)\n• 미성년 자녀 3명 이상 0.2%: 주택 구입자금 대출인 경우\n\n궁금하신 점 있으면 편하게 연락주세요."
+},
+{
+"k": "우대1",
+"c": "금리",
+"t": "고객님, 우리은행 전세대출 우대금리 조건 정리해서 보내드려요.\n아래 조건을 채우시면 해당 비율만큼 금리를 우대받으실 수 있습니다.\n\n1. 급여·연금 이체 0.2%\n대출 기간 동안 월 100만원 이상 급여를 우리은행 통장으로 받으시거나, 연금을 우리은행 통장으로 받으시면 됩니다.\n\n2. 우리신용카드 사용 0.2%\n대출 기간 동안 매달 우리신용카드를 30만원 이상 쓰시고 정상 결제하시면 됩니다. 체크카드, 현금서비스, 연체로 결제일에 결제되지 않은 금액은 실적에 들어가지 않아요.\n\n3. 적금·청약 0.1%\n적립식예금에 매달 10만원 이상 넣고 계시거나, 우리은행 주택청약종합저축(청약저축 포함)에 매달 2만원 이상 넣고 계시면 됩니다.\n\n※ 1~3번을 모두 채우시면 최대 0.5%까지 우대받으실 수 있어요.\n\n[추가 우대]\n• 사회배려층 0.2%: 기초생활수급자, 국가유공자, 장애인(합가일 기준 1년 이상)\n\n궁금하신 점 있으면 편하게 연락주세요."
+},
+{
+"k": "위임장",
+"c": "기타",
+"t": "1. 물건지(주소:                                     )의 임대차(전세)계약서 작성에 관한 행위 일체\n\n2. 대출금 수령, 채권양도통지(질권설정통지)의 수령 및 동의에 관한 행위 일체\n\n3. 임대차(전세)계약 사실 확인에 관한 행위 일체\n\n4. 해당 목적물의 기존 세입자 퇴거에 대한 유선 확인에 관한 행위 일체"
+},
+{
+"k": "이영호",
+"c": "카드링크",
+"t": "▶ 우리카드 신청 링크\n우대금리(우리신용카드 사용 0.2%)를 받으시려면 우리신용카드가 필요해요.\n\n👉 꼭 아래 링크로 발급해 주세요!\nhttps://m.wooricard.com/dcmw/yh1/crd/crd02/M1CRD202S00.do?ent_id=00001&QRCODE=Y&RECOM_NO=3A5488D462DA027C0FA4F164BAC932C6"
+},
+{
+"k": "임대차",
+"c": "발급",
+"t": "▶ 부동산거래신고필증 발급\n국토교통부 부동산거래관리시스템에서 발급받으실 수 있어요.\nhttps://rtms.molit.go.kr\n\n[발급 방법]\n1. 위 사이트 접속\n2. 공동인증서 또는 간편인증으로 로그인\n3. 신고 내역 조회에서 해당 거래를 선택하고 신고필증 출력(PDF 저장)\n\n※ 온라인 발급이 어려우시면 가까운 주민센터에 방문해서 발급받으시면 됩니다."
+},
+{
+"k": "임지윤",
+"c": "카드링크",
+"t": "▶ 우리카드 신청 링크\n우대금리(우리신용카드 사용 0.2%)를 받으시려면 우리신용카드가 필요해요.\n\n👉 꼭 아래 링크로 발급해 주세요!\nhttps://m.wooricard.com/dcmw/yh1/crd/crd02/M1CRD202S00.do?ent_id=00001&QRCODE=Y&RECOM_NO=1679868A934293F129FB7CC0B0437024"
+},
+{
+"k": "입사",
+"c": "서류",
+"t": "▶ 입사 1년 미만이신 경우 (추가 서류)\n- 4대보험 가입증명서\n- 급여명세표\n- 급여통장 이체내역 (은행에서 발급)\n- 갑종근로소득에 대한 소득세원천징수확인서 또는 소득자별 근로소득원천징수부 (입사일부터 현재까지)\n  → 둘 중 하나만 내시면 되고, 회사 경리·인사팀에 요청하시면 발급해 줍니다."
+},
+{
+"k": "장은혜",
+"c": "카드링크",
+"t": "https://m.wooricard.com/dcmw/yh1/crd/crd02/M1CRD202S00.do?ent_id=00001&QRCODE=Y&RECOM_NO=FE7F6EF0D8E362B49C8E246EEB78A59F"
+},
+{
+"k": "전세",
+"c": "서류",
+"t": "(본인 준비)\n-신분증\n-임대차계약서철 전체\n- 계약금 이체확인증(금융기관발행 또는 앱)\n-사업자등록증 사본(사업자 있으신분)\n\n(주민센터 발급서류)\n- 주민등록등본\n- 주민등록초본(본인 및 배우자)\n- 가족관계증명서\n- 혼인관계증명서\n- 임대차신고필증\n- 전입세대확인서 및 외국인체류확인서\n- 건강보험자격득실확인서\n-소득금액증명원 (24~25년)\n\n(회사 발급 서류)\n- 재직증명서\n\n* 25년이후 입사자만 해당\n    - 4대보험가입증명서 (4대보험포탈에서 발급)\n    - 급여입금내역(은행 입금거래내역)\n\n ★세대원 중 해당하시는분 (주민센터발급)\n- 장애인 증명서\n- 국가유공자증명서\n\n■ \"여신거래안심차단서비스\" 가입하신분은 금융기관 영업점방문 해제 해주셔야 대출진행가능합니다.\n\n서류 준비 해주시고, 연락주세요 감사합니다."
+},
+{
+"k": "전세권",
+"c": "서류",
+"t": "✱ 전세권설정 말소등기에 필요한 서류\n<전세권자>\n1. 전세권설정 등기필증\n2. 인감증명서\n3. 인감도장\n4. 주민등록초본(주소이력사항 모두 나오게 발급)"
+},
+{
+"k": "전입",
+"c": "발급",
+"t": "▶ 전입세대확인서 발급 방법\n- 신분증과 계약서(매매 또는 임대차계약서)를 가지고 주민센터에 방문해서 발급받으시면 됩니다.\n- 온라인(정부24)이나 무인발급기로는 발급되지 않아요.\n- 다른 분이 대신 떼실 때는 위임장과 두 분의 신분증 및 도장이 필요합니다."
+},
+{
+"k": "전자",
+"c": "절차",
+"t": "우리은행에서 \"[우리은행] 전자서명 요청\" 문자가 갈 거예요. 대출 심사가 끝나면 오는 문자입니다. 받으시면 아래 방법으로 승인 내용 확인하시고 전자약정 진행해 주세요.\n\n[전자약정 방법]\n▶ 휴대폰: 문자에 있는 \"WON뱅킹 대출약정 바로가기\" 링크 누르기 → 승인 내용 확인 → 전자약정\n▶ PC 인터넷뱅킹: [개인] → [대출] → [대출약정(지점신청고객)] → [대출약정/전자등기 서명]\n\n※ 대출약정에는 공동인증서 또는 금융인증서가 꼭 필요합니다. 미리 준비해 주세요.\n※ 문의: 우리은행 고객센터 1588-5000"
+},
+{
+"k": "전자약정",
+"c": "절차",
+"t": "우리은행에서 \"[우리은행] 전자서명 요청\" 문자가 갈 거예요. 대출 심사가 끝나면 오는 문자입니다. 받으시면 아래 방법으로 승인 내용 확인하시고 전자약정 진행해 주세요.\n\n[전자약정 방법]\n▶ 휴대폰(WON뱅킹 대출약정 바로가기)\nhttps://smpib.wooribank.com/mpb/woori?withyou=NPCNT0091&target=/mpb/woori?withyou=NPLON0027\n→ 승인 내용 확인 → 전자약정\n\n▶ PC 인터넷뱅킹: [개인] → [대출] → [대출약정(지점신청고객)] → [대출약정/전자등기 서명]\n\n※ 대출약정에는 공동인증서 또는 금융인증서가 꼭 필요합니다. 미리 준비해 주세요.\n※ 문의: 우리은행 고객센터 1588-5000"
+},
+{
+"k": "전자증명",
+"c": "발급",
+"t": "▶ 휴대폰으로 서류 발급받는 방법 (전자증명서)\n\n1. 카카오톡: 카카오톡 홈 → [지갑] → [발견] → 필요한 증명서 선택\n2. 네이버: 네이버 → [전체메뉴] → [전자증명서] → [신청하기] → 필요한 증명서 선택 → [공유] → 카카오톡으로 보내기\n\n발급받으신 서류는 카카오톡으로 보내주시면 됩니다."
+},
+{
+"k": "증명서",
+"c": "발급",
+"t": "▶ 카카오톡으로 서류 발급받는 방법 (전자증명서)\n카카오톡 홈 → [지갑] → [발견] → 필요한 증명서 선택\n\n발급받으신 서류는 카카오톡으로 보내주세요."
+},
+{
+"k": "지킴이",
+"c": "조회링크",
+"t": "HF 지킴이보증\nhttps://www.hf.go.kr/ko/sub02/sub02_03_03.do#"
+},
+{
+"k": "채권",
+"c": "조회링크",
+"t": "채권매입비용 계산\n설정금액 x 1% x 채권 할인율\nhttps://lawss.co.kr/lawpro/homepage/siga/auto_siga_kjaa.php"
+},
+{
+"k": "처분",
+"c": "잔금일",
+"t": "고객님 대출은 '당일 기존주택 처분조건'으로 진행되어, 아래 서류를 오늘 오후 4시까지 꼭 보내주셔야 합니다.\n\n1. 소유권이전 접수증\n2. 대출금 상환영수증\n\n※ 소유권이전 접수증은 처분하시는 집의 매수자 측 법무사에게 요청하시면 받으실 수 있습니다.\n\n시간 내 제출이 어려우시면 미리 연락 부탁드립니다. 감사합니다."
+},
+{
+"k": "최종",
+"c": "금리",
+"t": "※ 고객님의 \"최종 적용금리\"는 대출 실행일 기준으로 정해져서, 승인 때 안내드린 금리와 달라질 수 있어요."
+},
+{
+"k": "카드",
+"c": "발급",
+"t": "▶ 신용카드 사용확인서 (25년)\n\n[홈택스 조회 방법]\n1. 홈택스 로그인 → [전체메뉴]\n2. [장려금·연말정산·전자기부금] → [연말정산간소화] → [근로자 소득·세액공제 자료 조회]\n3. [신용카드 및 직불카드 등] → [조회] → [상세]\n4. [내려받기] → 개인정보 공개 선택 → [기본(지출처별 내역)] 전자문서 내려받기"
+},
+{
+"k": "카카",
+"c": "신용점수",
+"t": "▶ 카카오톡으로 신용점수 확인하는 방법\n\n1. 카카오톡 실행 (로그인 상태인지 확인)\n2. 아래쪽 메뉴에서 [더보기(...)] → [Pay] 또는 [지갑] 선택\n   (버전에 따라 \"지갑\"으로 보일 수 있어요)\n3. [신용관리] 또는 [신용점수 조회] 선택\n4. 본인인증 (휴대폰 인증 또는 간편인증)\n5. 신용점수 확인"
+},
+{
+"k": "통화",
+"c": "기타",
+"t": "안녕하세요, 부동산에서 소개 받고 연락드립니다.\n우리은행 대출상담사 민유식입니다.\n편하실 때 전화 한 통 부탁드려요."
+},
+{
+"k": "팩",
+"c": "기타",
+"t": "안녕하세요, 우리은행 대출상담사 민유식입니다.\n준비하신 서류는 아래 팩스로 보내주시면 됩니다.\n\n팩스: 0504-055-1251"
+},
+{
+"k": "하우스머치",
+"c": "조회링크",
+"t": "하우스머치\nhttps://www.howsmuch.com/"
+}
+];
+const CATS=['전체','서류','발급','신용점수','금리','카드링크','절차','잔금일','조회링크','기타'];
+const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+const $=s=>document.getElementById(s);
+const SIGNP='우리은행 대출상담사 ';
+const srName=()=>{try{return (localStorage.getItem('sms_sr_name')||'').trim()||'민유식'}catch(e){return '민유식'}};
+const smsText=t=>{const s=SIGNP+srName();return t.includes(s)?t:t+'\n\n'+s};
+let cat='전체',tm;
+const cho=s=>[...s].map(c=>{const n=c.charCodeAt(0)-44032;return n>=0&&n<11172?CHO[Math.floor(n/588)]:c}).join('');
+const norm=s=>s.toLowerCase().replace(/\s/g,'');
+function toast(m,undo){const e=$('toast');e.textContent=m;e.classList.toggle('has',!!undo);
+  if(undo){const b=document.createElement('button');b.textContent='되돌리기';b.onclick=()=>{undo();toast('되돌렸어요')};e.append(b)}
+  e.classList.add('on');clearTimeout(tm);tm=setTimeout(()=>e.classList.remove('on','has'),undo?7000:1800)}
+/* 저장: 기본 문구는 그대로 두고 바뀐 것만 보관 (e=수정, x=삭제, a=추가) */
+const KEY='consult_shortcuts_v1',LASTB='consult_shortcuts_backup';
+const blank=()=>({e:{},x:[],a:[]});
+let S=blank(),canSave=true;
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));S=s&&s.e&&Array.isArray(s.x)&&Array.isArray(s.a)?s:blank()}catch(e){S=blank()}}
+function store(){try{localStorage.setItem(KEY,JSON.stringify(S));canSave=true}catch(e){canSave=false}
+  $('warn').hidden=canSave;if(!canSave)$('warn').textContent='이 앱에서는 수정한 내용이 저장되지 않아요. 파일을 크롬으로 열거나, 닫기 전에 백업 파일을 저장하세요.'}
+const items=()=>D.filter(d=>!S.x.includes(d.k)).map(d=>({id:'b:'+d.k,...(S.e[d.k]||d)})).concat(S.a).sort((a,b)=>a.k<b.k?-1:a.k>b.k?1:0);
+const snap=()=>JSON.stringify(S);
+const back=s=>()=>{S=JSON.parse(s);store();draw()};
+function put(id,v){
+  if(!id)S.a.push({id:id='a:'+Date.now()+Math.random().toString(36).slice(2,6),...v});
+  else if(id.startsWith('b:'))S.e[id.slice(2)]=v;
+  else S.a=S.a.map(d=>d.id===id?{id,...v}:d);
+  store();return id}
+function drop(id){if(id.startsWith('b:')){S.x.push(id.slice(2));delete S.e[id.slice(2)]}else S.a=S.a.filter(d=>d.id!==id);store()}
+function ask(title,msg,ok,bad){return new Promise(r=>{$('qt').textContent=title;$('qm').textContent=msg;$('qy').textContent=ok;$('qy').className=bad?'bad':'pri';
+  let v=false;$('qy').onclick=()=>{v=true;$('qd').close()};$('qn').onclick=()=>$('qd').close();$('qd').onclose=()=>r(v);$('qd').showModal()})}
+function oldCopy(t){const a=document.createElement('textarea');a.value=t;a.readOnly=true;a.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px';document.body.append(a);a.select();a.setSelectionRange(0,t.length);let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();return ok}
+async function copy(d,b,c){
+  let ok=false;
+  try{await navigator.clipboard.writeText(d.t);ok=true}catch(e){ok=oldCopy(d.t)}
+  if(!ok){c.classList.add('open');toast('복사가 막혀 있어요. 내용을 길게 눌러 복사하세요');return}
+  b.textContent='복사됨';b.classList.add('done');toast('"'+d.k+'" 복사했어요');
+  setTimeout(()=>{b.textContent='복사';b.classList.remove('done')},1600)}
+function draw(){
+  const q=norm($('q').value),isCho=/^[ㄱ-ㅎ]+$/.test(q);$('x').hidden=!$('q').value;
+  let r=items().filter(d=>(cat==='전체'||d.c===cat)&&(!q||(isCho?cho(d.k).includes(q):norm(d.k+d.t).includes(q))));
+  if(q){const s=d=>{const k=isCho?cho(d.k):norm(d.k);return k===q?0:k.startsWith(q)?1:k.includes(q)?2:3};r=r.map((d,i)=>[s(d),i,d]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(a=>a[2])}
+  $('cnt').textContent=r.length+'개';$('list').textContent='';
+  if(!r.length){const n=document.createElement('p');n.className='none';n.textContent=cat==='전체'?'찾는 단축어가 없어요.':'"'+cat+'" 탭에는 없어요. 전체 탭에서 찾아보세요.';$('list').append(n)}
+  for(const d of r){const c=document.createElement('section');c.className='card';
+    c.innerHTML='<div class="hd"><b></b><button class="cp">복사</button></div><button class="bd" aria-expanded="false"><span></span></button>';
+    c.querySelector('b').textContent=d.k;c.querySelector('span').textContent=d.t;
+    const b=c.querySelector('.cp'),v=c.querySelector('.bd');b.setAttribute('aria-label',d.k+' 복사');
+    const u=d.t.match(/https:\/\/[^\s)]+/g);
+    if(u&&u.length===1&&d.c!=='카드링크'){const a=document.createElement('a');a.className='go';a.href=u[0];a.target='_blank';a.rel='noopener';a.textContent='열기';a.setAttribute('aria-label',d.k+' 사이트 열기');b.before(a)}
+    const m=document.createElement('a');m.className='go sms';m.href='sms:?body='+encodeURIComponent(smsText(d.t));m.textContent='문자';m.setAttribute('aria-label',d.k+' 문자 보내기');m.onclick=()=>{m.href='sms:?body='+encodeURIComponent(smsText(d.t))};b.before(m);
+    b.onclick=()=>copy(d,b,c);
+    v.onclick=()=>{if(String(getSelection()))return;v.setAttribute('aria-expanded',c.classList.toggle('open'))};
+    const w=document.createElement('div');w.className='act';w.innerHTML='<button>수정</button><button class="del">삭제</button>';
+    w.children[0].onclick=()=>edit(d);
+    w.children[1].onclick=async()=>{if(!await ask('"'+d.k+'" 단축어를 삭제할까요?','이 목록에서만 지워지고, 삼성 키보드에 있는 단축어는 그대로입니다.','삭제',true))return;
+      const s=snap();drop(d.id);draw();toast('"'+d.k+'" 삭제했어요',back(s))};
+    c.append(w);c.dataset.id=d.id;$('list').append(c)}}
+function setCat(n){cat=n;for(const e of $('tabs').children){const o=e.textContent===n;e.classList.toggle('on',o);e.setAttribute('aria-pressed',o)}fit()}
+/* 추가·수정 */
+let cur=null,orig='';
+const form=()=>JSON.stringify([$('ek').value,$('ec').value,$('et').value]);
+function edit(d){cur=d||null;$('edt').textContent=d?'단축어 수정':'단축어 추가';$('ek').value=d?d.k:'';$('ec').value=d?d.c:(cat==='전체'?'기타':cat);$('et').value=d?d.t:'';$('err').textContent='';orig=form();$('ed').showModal();$('et').scrollTop=0;if(!d)$('ek').focus();else document.activeElement.blur()}
+async function leave(){if(form()===orig||await ask('저장하지 않고 닫을까요?','고친 내용이 사라집니다.','저장 안 함',true))$('ed').close()}
+$('add').onclick=()=>edit();$('eno').onclick=leave;
+$('ed').addEventListener('cancel',e=>{if(e.target===$('ed')){e.preventDefault();leave()}});
+$('eok').onclick=()=>{
+  const k=$('ek').value.trim(),t=$('et').value.replace(/\s+$/,''),id=cur&&cur.id;
+  const bad=!k?'단축어 이름을 입력하세요.':!t.trim()?'내용을 입력하세요.':items().some(d=>d.k===k&&d.id!==id)?'"'+k+'" 이름이 이미 있어요. 다른 이름을 쓰세요.':'';
+  if(bad){$('err').textContent=bad;return}
+  const y=scrollY,s=snap(),n=put(id,{k,c:$('ec').value,t});$('ed').close();
+  if(!id||cat!=='전체'&&cat!==$('ec').value){$('q').value='';setCat($('ec').value)}
+  draw();const c=[...$('list').children].find(c=>c.dataset.id===n);
+  if(id)scrollTo(0,y);if(c){c.classList.add('open');c.querySelector('.bd').setAttribute('aria-expanded','true');c.scrollIntoView({block:id?'nearest':'center'})}
+  toast(id?'수정했어요':'추가했어요',back(s))};
+/* 백업·복원 */
+function lastText(){let v='';try{v=localStorage.getItem(LASTB)||''}catch(e){}$('last').textContent='현재 단축어 '+items().length+'개\n마지막 백업: '+(v||'없음')}
+$('bk').onclick=()=>{lastText();$('bd').showModal()};$('bno').onclick=()=>$('bd').close();
+$('save').onclick=()=>{
+  const n=new Date(),p=x=>String(x).padStart(2,'0'),day=n.getFullYear()+'-'+p(n.getMonth()+1)+'-'+p(n.getDate()),hm=p(n.getHours())+p(n.getMinutes());
+  const u=URL.createObjectURL(new Blob([JSON.stringify({app:'상담단축어',v:1,saved:n.toISOString(),items:items()},null,1)],{type:'application/json'}));
+  const a=document.createElement('a');a.href=u;a.download='상담단축어_백업_'+day+'_'+hm+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+  try{localStorage.setItem(LASTB,day+' '+p(n.getHours())+':'+p(n.getMinutes()))}catch(e){}
+  $('bd').close();toast('백업 파일을 저장했어요 (다운로드 폴더)')};
+$('load').onclick=()=>{$('file').value='';$('file').click()};
+$('file').onchange=async()=>{
+  const f=$('file').files[0];if(!f)return;let L;
+  try{const j=JSON.parse(await f.text());if(j.app!=='상담단축어'||!Array.isArray(j.items)||!j.items.length)throw 0;
+    L=j.items.map(d=>{if(typeof d.k!=='string'||typeof d.t!=='string'||!d.k.trim()||!d.t.trim())throw 0;return{id:String(d.id||''),k:d.k,c:CATS.indexOf(d.c)>0?d.c:'기타',t:d.t}})
+  }catch(e){await ask('복원할 수 없는 파일이에요','"상담단축어_백업_…json" 파일을 골라 주세요. 지금 목록은 바뀌지 않았습니다.','확인');return}
+  if(!await ask('이 백업으로 복원할까요?',f.name+'\n지금 '+items().length+'개 → 백업 '+L.length+'개','복원'))return;
+  const s=snap(),N=blank(),m=new Map(L.map(d=>[d.id,d]));
+  for(const d of D){const b=m.get('b:'+d.k);if(!b)N.x.push(d.k);else{m.delete('b:'+d.k);if(b.k!==d.k||b.c!==d.c||b.t!==d.t)N.e[d.k]={k:b.k,c:b.c,t:b.t}}}
+  let i=0;for(const d of m.values())N.a.push({...d,id:'a:r'+Date.now()+(i++)});
+  S=N;store();$('q').value='';setCat('전체');draw();$('bd').close();scrollTo(0,0);toast(L.length+'개로 복원했어요',back(s))};
+addEventListener('storage',e=>{if(e.key===KEY){load();draw()}});
+function fit(){for(const b of $('tabs').children){let s=15;b.style.fontSize=s+'px';while(b.scrollWidth>b.clientWidth&&s>10)b.style.fontSize=(s-=.5)+'px'}}
+for(const n of CATS){const b=document.createElement('button');b.textContent=n;b.onclick=()=>{setCat(n);draw();scrollTo(0,0)};if(n==='전체')b.className='on';b.setAttribute('aria-pressed',n==='전체');$('tabs').append(b)}
+$('q').oninput=()=>{draw();scrollTo(0,0)};$('x').onclick=()=>{$('q').value='';draw();$('q').focus()};
+for(const n of CATS.slice(1))$('ec').append(new Option(n,n));
+addEventListener('resize',fit);load();store();fit();draw();
+<\/script></body></html>
+</script>
 <script type="text/plain" id="smsSrc"><!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -1576,9 +2189,10 @@ function exportSend(rows,label){
 $('#sXls').onclick=()=>exportSend(sview(),'필터');$('#sBak2').onclick=()=>backup(false);
 function renderA2(){if(TAB!=='app')return;$('#today').textContent='대출신청명세 · 오늘 '+TODAY.slice(2).replace(/-/g,'.');const f=$('#appFrame');if(!f.dataset.on){f.dataset.on=1;f.srcdoc=document.getElementById('appSrc').textContent.replace(/<\\\/script/g,'</script')}}
 function renderSms(){if(TAB!=='sms')return;$('#today').textContent='승인문자 변환 · 오늘 '+TODAY.slice(2).replace(/-/g,'.');const f=$('#smsFrame');if(!f.dataset.on){f.dataset.on=1;f.srcdoc=document.getElementById('smsSrc').textContent.replace(/<\\\/script/g,'</script')}}
-function renderTab(){({send:renderS,miss:renderM,agt:renderA,app:renderA2,sms:renderSms}[TAB]||render)()}
+function renderSc(){if(TAB!=='sc')return;$('#today').textContent='문자발송 · 오늘 '+TODAY.slice(2).replace(/-/g,'.');const f=$('#scFrame');if(!f.dataset.on){f.dataset.on=1;f.srcdoc=document.getElementById('scSrc').textContent.replace(/<\\\/script/g,'</script')}}
+function renderTab(){({send:renderS,miss:renderM,agt:renderA,app:renderA2,sms:renderSms,sc:renderSc}[TAB]||render)()}
 function setTab(t){TAB=t;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
- $('#pLog').hidden=t!=='log';$('#pSend').hidden=t!=='send';$('#pMiss').hidden=t!=='miss';$('#pAgt').hidden=t!=='agt';$('#pApp').hidden=t!=='app';$('#pSms').hidden=t!=='sms';document.body.classList.toggle('tab-app',t==='app');document.body.classList.toggle('tab-sms',t==='sms');
+ $('#pLog').hidden=t!=='log';$('#pSend').hidden=t!=='send';$('#pMiss').hidden=t!=='miss';$('#pAgt').hidden=t!=='agt';$('#pApp').hidden=t!=='app';$('#pSms').hidden=t!=='sms';$('#pSc').hidden=t!=='sc';document.body.classList.toggle('tab-app',t==='app');document.body.classList.toggle('tab-sms',t==='sms');document.body.classList.toggle('tab-sc',t==='sc');
  $('#q').placeholder={send:'차주·담당자·서류 검색',miss:'차주·서류 검색',agt:'부동산·성명·지역·번호 검색'}[t]||'부동산·차주·내용 검색';
  if(t!=='log'){document.body.classList.add('tmode');$('.wrap').classList.add('wide')}renderTab()}
 const hdrCount=n=>{$('#today').textContent=n+'건 · 오늘 '+TODAY.slice(2).replace(/-/g,'.')};
@@ -1659,6 +2273,8 @@ function exportAgt(rows,label){
   rows.map(r=>AK.map(k=>[r[k]])),null,'부동산',`부동산_${label}_${TODAY}.xlsx`)}
 $('#aXls2').onclick=()=>exportAgt(aview(),'필터');$('#aBak2').onclick=backupNow;
 
+function fitTabs(){const bs=$('#tabs').children;for(const b of bs){b.style.fontSize='';}let fs=11;while(fs>8){let over=false;for(const b of bs)if(b.scrollWidth>b.clientWidth+1){over=true;break}if(!over)break;fs-=.5;for(const b of bs)b.style.fontSize=fs+'px'}}
+addEventListener('resize',fitTabs);setTimeout(fitTabs,60);
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.t!==TAB){F.q='';$('#q').value='';setTab(b.dataset.t)}};
 
 $('#fBody').style.display='none';$('#fArrow').textContent='▼';
