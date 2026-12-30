@@ -509,6 +509,17 @@
       .list-table .row-btns button { min-height: 30px; padding: 0 9px; }
       .list-table .sub-line, .list-table .sub-warn, .list-table .sub-today, .list-table .exp-sub { display: inline; margin: 0 0 0 7px; }
 
+      /* 같은 물건 정리 */
+      .sum-chip.dup { border-color: #e0a030; background: #fff6e5; color: #7a4700; }
+      .sum-chip.dup b { color: #b42318; }
+      .dup-item { width: 100%; padding: 9px 11px; border: none; border-top: 1px solid #e3e9f1; background: #fff; color: #1c2430; text-align: left; font-size: 15px; line-height: 1.45; display: flex; gap: 9px; }
+      .dup-item > span { flex: 1; min-width: 0; word-break: break-all; }
+      .dup-item > span span { display: block; font-size: 13.5px; color: #5b6b7f; }
+      .dup-item i { flex: 0 0 48px; height: 26px; line-height: 26px; border-radius: 6px; background: #e2f4e5; color: #177245; font-style: normal; font-size: 13px; font-weight: 800; text-align: center; }
+      .dup-item.on { background: #fff3f1; } .dup-item.on i { background: #d92d20; color: #fff; }
+      .dup-no { width: 100%; min-height: 44px; border: none; border-top: 1px solid #e3e9f1; background: #f7f9fb; color: #33506e; font-size: 14.5px; font-weight: 700; }
+      .bulk-btn.dup-del:not([disabled]) { background: #d92d20; border-color: #d92d20; }
+
       /* 네이버매물 탭 */
       .kind-tabs { gap: 5px; }
       .kind-tabs .kind-tab, .kind-tabs .match-tab { flex-direction: column; min-height: 58px; padding: 5px 4px; gap: 2px; font-size: 16.5px; }
@@ -1560,7 +1571,10 @@
           return '<button type="button" class="sum-chip' + (on ? " on" : "") + (d.warn && d.count > 0 ? " warn" : "") +
             '" data-summary="' + (d.key || "") + '" aria-pressed="' + (on ? "true" : "false") + '">' +
             esc(d.label) + " <b>" + d.count + "</b></button>";
-        }).join("") + '<a class="link-naver" href="https://fin.land.naver.com/home" target="_blank" rel="noopener noreferrer">네이버부동산 ↗</a>';
+        }).join("") + (function () {
+          var n = currentKind === "매물" ? dupGroups().length : 0;
+          return n ? '<button type="button" class="sum-chip dup" data-opendup="1">같은 물건 <b>' + n + "</b>묶음</button>" : "";
+        })() + '<a class="link-naver" href="https://fin.land.naver.com/home" target="_blank" rel="noopener noreferrer">네이버부동산 ↗</a>';
       }
 
       function personRow(label, name, phone) {
@@ -3123,7 +3137,7 @@
         if (!naverOn) return;
         var has = naver.list.length > 0;
         $("nvTools").hidden = !has;
-        var mine = has ? myNaver() : [], left = mine.filter(function (x) { return !x.old; }).length;
+        var mine = has ? myNaver() : [], left = mine.filter(function (x) { return !x.old && !x.dup; }).length;
         $("nvMine").hidden = !mine.length;
         $("nvMine").classList.toggle("done", !left);
         $("nvMine").innerHTML = esc(MY_AGENT) + "<small>" + (left ? left + "건 내 매물로 일괄등록" : mine.length + "건 모두 등록됨") + "</small>";
@@ -3186,31 +3200,62 @@
         });
       }
       var MY_AGENT = "행운부동산중개사무소"; /* 일괄등록할 우리 사무소 이름 */
+      /* 같은 물건인지 비교: 건물·거래·금액은 같아야 하고, 면적·방향·동은 둘 다 적혀 있을 때만 비교한다.
+         층은 서로 다른 것이 확실할 때만 다른 물건으로 본다 */
+      function floorOf(v) { var m = String(v || "").match(/([저중고]|\d+)\s*\/\s*\d+\s*층/); return m ? m[1] : ""; }
+      function sameNaverUnit(c, o) {
+        if (isSeeker(c) || isDone(c) || naverCats(o.b).indexOf(c.category) < 0 || c.tradeType !== o.t) return false;
+        var a = parsePrice(c.price, c.tradeType);
+        if (!a || a.dep !== o.p[0] || (o.t === "월세" && (a.rent || 0) !== (o.r ? o.r[0] : 0))) return false;
+        function k(v, tail) { return String(v || "").replace(/\s/g, "").toUpperCase().replace(tail || "", ""); }
+        function differ(x, y) { return x && y && x !== y; }
+        if (differ(k(c.size), k(o.sup)) || differ(k(c.direction), k(o.dir)) || differ(k(c.dong, /동$/), k(o.dong, /동$/))) return false;
+        var fo = floorOf(o.fl), fc = floorOf(c.memo), ho = String(c.ho || "").replace(/호$/, "").match(/^(\d{1,2})\d{2}$/);
+        if (/\d/.test(fo) && ho) return fo === ho[1];
+        if (fo && fc && /\d/.test(fo) === /\d/.test(fc)) return fo === fc;
+        return true;
+      }
+      /* 결과: old = 이미 등록된 매물, dup = 파일 안에서 되풀이된 같은 물건 */
       function myNaver() {
-        var keys = naverKeys(), have = {};
+        var keys = naverKeys(), have = {}, used = {}, seen = {};
         customers.forEach(function (c) { if (c.naverKey) have[c.naverKey] = c; });
-        return naver.list.map(function (o, i) { return { o: o, key: keys[i], old: have[keys[i]] || null }; })
+        var list = naver.list.map(function (o, i) { return { o: o, key: keys[i], old: have[keys[i]] || null, dup: false }; })
           .filter(function (x) { return agentKey(x.o.agent) === MY_AGENT; });
+        list.forEach(function (x) { if (x.old) used[x.old.id] = 1; });
+        list.forEach(function (x) {
+          var o = x.o, k = [o.b, o.dong, o.t, o.sup, o.fl, o.dir, naverPriceMin(o)].join("|");
+          if (seen[k]) { if (!x.old) x.dup = true; return; }
+          seen[k] = 1;
+          if (x.old) return;
+          var hit = customers.find(function (c) { return !used[c.id] && sameNaverUnit(c, o); }); /* 한 건은 한 번만 짝짓는다 */
+          if (hit) { used[hit.id] = 1; x.old = hit; x.same = true; }
+        });
+        return list;
       }
       function naverPriceMin(o) { return fmtAmount(o.p[0]) + (o.r ? "/" + fmtAmount(o.r[0]) : ""); }
+      function priceDiffers(c, o) { /* 글자가 아니라 금액으로 비교 */
+        var a = parsePrice(c.price, c.tradeType);
+        return !a || a.dep !== o.p[0] || (o.t === "월세" && (a.rent || 0) !== (o.r ? o.r[0] : 0));
+      }
       function openMyNaver() {
-        var list = myNaver(), fresh = list.filter(function (x) { return !x.old; }), changed = list.filter(function (x) { return x.old && x.old.price !== naverPriceMin(x.o); });
+        var list = myNaver(), fresh = list.filter(function (x) { return !x.old && !x.dup; }), changed = list.filter(function (x) { return x.old && priceDiffers(x.old, x.o); });
         $("bulkTitle").textContent = "내 매물로 일괄등록";
-        $("bulkBody").innerHTML = '<div class="bulk-sum"><span>새로 등록 <b>' + fresh.length + "</b></span><span>이미 등록 <b>" + (list.length - fresh.length) + "</b></span></div>" +
+        $("bulkBody").innerHTML = '<div class="bulk-sum"><span>새로 등록 <b>' + fresh.length + "</b></span><span>같은 물건 제외 <b>" + (list.length - fresh.length) + "</b></span></div>" +
           '<p class="bulk-tip">' + esc(MY_AGENT) + " 매물입니다. 호수와 임대인 연락처는 엑셀에 없으니 등록한 뒤 <b>수정</b>에서 채워 주세요. 상태는 <b>진행중</b>으로 들어갑니다.</p>" +
           (changed.length ? '<p class="bulk-tip">이미 등록한 매물 중 ' + changed.length + "건은 네이버 가격과 다릅니다. 자동으로 고치지 않으니 확인해 주세요.</p>" : "") +
-          '<div class="bulk-list">' + fresh.concat(list.filter(function (x) { return x.old; })).map(function (x) {
-            var o = x.o, diff = x.old && x.old.price !== naverPriceMin(o);
-            return '<div class="bulk-item ' + (x.old ? "skip" : "add") + '"><i>' + (x.old ? "등록됨" : "새로") + "</i><div><b>" + esc(naverCats(o.b)[0] + " " + o.dong) + "</b> " + esc(o.t + " " + naverPrice(o)) +
-              '<br>' + esc([o.sup, o.fl, o.dir, o.note].filter(Boolean).join(" · ")) + (diff ? '<span class="why">내 매물 금액: ' + esc(x.old.price || "없음") + "</span>" : "") + "</div></div>";
+          '<div class="bulk-list">' + fresh.concat(list.filter(function (x) { return x.old || x.dup; })).map(function (x) {
+            var o = x.o, diff = x.old && priceDiffers(x.old, o);
+            return '<div class="bulk-item ' + (x.old || x.dup ? "skip" : "add") + '"><i>' + (x.old || x.dup ? "제외" : "새로") + "</i><div><b>" + esc(naverCats(o.b)[0] + " " + o.dong) + "</b> " + esc(o.t + " " + naverPrice(o)) +
+              '<br>' + esc([o.sup, o.fl, o.dir, o.note].filter(Boolean).join(" · ")) + (diff ? '<span class="why">내 매물 금액: ' + esc(x.old.price || "없음") + "</span>" : "") +
+              (x.dup ? '<span class="why">파일 안에 같은 물건이 또 있습니다</span>' : x.old ? '<span class="why">이미 등록됨: ' + esc(titleOf(x.old)) + "</span>" : "") + "</div></div>";
           }).join("") + "</div>" +
           '<div class="bulk-foot"><button type="button" class="bulk-btn line" data-bulk="done">닫기</button><button type="button" class="bulk-btn" data-bulk="nsave"' + (fresh.length ? "" : " disabled") + ">" +
-          (fresh.length ? fresh.length + "건 내 매물로 등록" : "모두 등록했습니다") + "</button></div>";
+          (fresh.length ? fresh.length + "건 내 매물로 등록" : "새로 등록할 매물이 없습니다") + "</button></div>";
         $("bulkOverlay").classList.add("open");
         $("bulkOverlay").querySelector(".sheet").scrollTop = 0;
       }
       function saveMyNaver() {
-        var now = Date.now(), fresh = myNaver().filter(function (x) { return !x.old; });
+        var now = Date.now(), fresh = myNaver().filter(function (x) { return !x.old && !x.dup; });
         if (!fresh.length) return;
         bulkUndo = customers;
         customers = customers.concat(fresh.map(function (x, n) {
@@ -3280,7 +3325,12 @@
         else if (b.hasAttribute("data-nmatch")) { nv.match = !nv.match; nv.show = 50; renderNaver(); }
         else if (b.hasAttribute("data-ns")) { nv.sort = b.getAttribute("data-ns"); nv.show = 50; renderNaver(); }
         else if (b.hasAttribute("data-nmore")) { nv.show += 100; renderNaver(); }
-        else if (b.hasAttribute("data-nreg")) naverRegister(naver.list[Number(b.getAttribute("data-nreg"))]);
+        else if (b.hasAttribute("data-nreg")) {
+          var ro = naver.list[Number(b.getAttribute("data-nreg"))], rk = naverKeys()[naver.list.indexOf(ro)];
+          var same = customers.find(function (c) { return c.naverKey === rk || sameNaverUnit(c, ro); });
+          if (same) askConfirm("같은 물건이 이미 내 매물에 있습니다.<br><strong>" + esc(titleOf(same)) + "</strong> " + esc(same.tradeType + " " + same.price) + "<br>그래도 등록할까요?", "등록하기", function () { naverRegister(ro); }, false);
+          else naverRegister(ro);
+        }
         else if (b.hasAttribute("data-nm")) {
           var o = naver.list[Number(b.getAttribute("data-nm"))], list = naverMatches(o);
           $("detailTitle").textContent = "맞는 고객 " + list.length + "명";
@@ -3292,6 +3342,119 @@
           $("detailOverlay").querySelector(".sheet").scrollTop = 0;
         }
       });
+
+      /* ---------- 같은 물건 정리 (매물) ---------- */
+      var DUP_OK_KEY = "budongsan-dup-ok", dupOk = {}, dupPick = {};
+      try { dupOk = JSON.parse(localStorage.getItem(DUP_OK_KEY) || "{}") || {}; } catch (e) { dupOk = {}; }
+      function dupPair(a, b) { return String(a) < String(b) ? a + "~" + b : b + "~" + a; }
+      /* 호수 칸의 "14층"처럼 층만 적힌 값은 호수로 보지 않는다 */
+      function realHo(c) { var h = String(c.ho || "").replace(/\s/g, ""); return /층$/.test(h) ? "" : h.replace(/호$/, "").toLowerCase(); }
+      function dupInfo(c) {
+        function k(v, tail) { return String(v || "").replace(/\s/g, "").toUpperCase().replace(tail || "", ""); }
+        var p = parsePrice(c.price, c.tradeType), ho = realHo(c), m = ho.match(/^(\d{1,2})\d{2}$/), f = floorOf(c.memo);
+        return { c: c, ho: ho, price: p ? p.dep + "/" + (p.rent || 0) : k(c.price), size: k(c.size), dir: k(c.direction), dong: k(c.dong, /동$/),
+          phone: String(c.landlordPhone || "").replace(/\D/g, ""), num: m ? m[1] : /\d/.test(f) ? f : "", band: /[저중고]/.test(f) ? f : "" };
+      }
+      function dupSame(a, b) {
+        function differ(x, y) { return x && y && x !== y; }
+        if (dupOk[dupPair(a.c.id, b.c.id)]) return false;
+        if (differ(a.dong, b.dong) || differ(a.ho, b.ho)) return false;
+        if (a.ho && a.ho === b.ho) return true; /* 건물·거래·호수가 같으면 금액이 달라도 같은 물건 */
+        if (!a.price || a.price !== b.price || !a.size || a.size !== b.size) return false;
+        return !(differ(a.dir, b.dir) || differ(a.phone, b.phone) || differ(a.num, b.num) || differ(a.band, b.band));
+      }
+      function dupGroups() {
+        var buckets = {}, out = [];
+        customers.forEach(function (c) {
+          if (isSeeker(c) || isDone(c)) return;
+          var key = c.category + "|" + c.tradeType, x = dupInfo(c), groups = buckets[key] || (buckets[key] = []);
+          /* 묶음 안의 모든 건과 같아야 넣는다 */
+          var g = groups.find(function (g) { return g.every(function (y) { return dupSame(x, y); }); });
+          if (g) g.push(x); else groups.push([x]);
+        });
+        Object.keys(buckets).forEach(function (k) {
+          buckets[k].forEach(function (g) { if (g.length > 1) out.push(g.map(function (x) { return x.c; })); });
+        });
+        /* 내용이 많이 채워진 건을 앞으로 */
+        out.forEach(function (g) { g.sort(function (a, b) { return dupScore(b) - dupScore(a) || (b.updatedAt || 0) - (a.updatedAt || 0); }); });
+        return out;
+      }
+      function dupScore(c) {
+        return (realHo(c) ? 5 : 0) + (c.landlordPhone ? 4 : 0) + (c.tenantPhone ? 3 : 0) + (c.expiryDate ? 3 : 0) +
+          ["landlordName", "tenantName", "nextContact", "moveIn", "maintenanceFee", "options", "rooms", "direction", "size", "requestDate", "endDate", "contractStartDate", "lastContactDate", "memo"]
+            .filter(function (f) { return c[f]; }).length;
+      }
+      function dupDate(c) { var d = new Date(c.createdAt); return (d.getMonth() + 1) + "월 " + d.getDate() + "일 등록"; }
+      function renderDup() {
+        var groups = dupGroups(), alive = {};
+        groups.forEach(function (g) { g.forEach(function (c) { if (dupPick[c.id]) alive[c.id] = 1; }); });
+        dupPick = alive;
+        var n = Object.keys(dupPick).length;
+        if (!groups.length) { $("bulkBody").innerHTML = '<p class="bulk-done">같은 물건이 없습니다.</p><div class="bulk-foot"><button type="button" class="bulk-btn" data-bulk="done">확인</button></div>'; return; }
+        $("bulkBody").innerHTML = '<p class="bulk-tip" style="margin-top:0">같은 물건으로 보이는 ' + groups.length + "묶음입니다. 지울 매물을 눌러 고르세요. 묶음마다 한 건은 남습니다.</p>" +
+          '<div class="seg2" style="margin-top:9px"><button type="button" data-bulk="dupauto">내용 많은 1건만 남기기</button><button type="button" data-bulk="dupnone">선택 해제</button></div>' +
+          groups.map(function (g, gi) {
+            return '<section class="mg"><div class="mg-head"><div class="mg-top"><strong>' + esc(g[0].category + " " + g[0].tradeType + " " + (g[0].price || "")) + "</strong><em>" + g.length + "건</em></div></div>" +
+              g.map(function (c) {
+                var on = !!dupPick[c.id];
+                return '<button type="button" class="dup-item' + (on ? " on" : "") + '" aria-pressed="' + on + '" data-dup="' + esc(c.id) + '"><i>' + (on ? "삭제" : "남김") + "</i><span><b>" +
+                  esc(titleOf(c)) + "</b> " + esc([c.price, c.size, c.direction, c.status].filter(Boolean).join(" · ")) +
+                  "<span>" + (c.landlordName || c.landlordPhone ? "임대인 " + esc([c.landlordName, c.landlordPhone].filter(Boolean).join(" ")) : "연락처 없음") + " · " + dupDate(c) + "</span>" +
+                  (c.memo ? "<span>" + esc(c.memo.length > 70 ? c.memo.slice(0, 70) + "…" : c.memo) + "</span>" : "") + "</span></button>";
+              }).join("") + '<button type="button" class="dup-no" data-dupno="' + gi + '">서로 다른 물건입니다</button></section>';
+          }).join("") +
+          '<div class="bulk-foot"><button type="button" class="bulk-btn line" data-bulk="done">닫기</button><button type="button" class="bulk-btn dup-del" data-bulk="dupdel"' + (n ? "" : " disabled") + ">" + (n ? n + "건 삭제" : "지울 매물을 고르세요") + "</button></div>";
+      }
+      function openDup() {
+        dupPick = {}; bulkUndo = null;
+        $("bulkTitle").textContent = "같은 물건 정리";
+        renderDup();
+        $("bulkOverlay").classList.add("open");
+        $("bulkOverlay").querySelector(".sheet").scrollTop = 0;
+      }
+      function dupDelete() {
+        var groups = dupGroups(), n = Object.keys(dupPick).length;
+        if (!n) return;
+        askConfirm("고른 매물 <strong>" + n + "건</strong>을 삭제할까요?<br>지운 직후에는 되돌릴 수 있습니다.", "삭제", function () {
+          var moved = {};
+          groups.forEach(function (g) { /* 네이버에서 온 표시는 남는 매물로 옮겨, 다음 일괄등록 때 다시 들어오지 않게 */
+            var gone = g.filter(function (c) { return dupPick[c.id] && c.naverKey; }), keep = g.filter(function (c) { return !dupPick[c.id] && !c.naverKey; });
+            gone.slice(0, keep.length).forEach(function (c, i) { moved[keep[i].id] = c.naverKey; });
+          });
+          bulkUndo = customers;
+          customers = customers.filter(function (c) { return !dupPick[c.id]; }).map(function (c) {
+            return moved[c.id] ? Object.assign({}, c, { naverKey: moved[c.id] }) : c;
+          });
+          dupPick = {}; save(); render();
+          $("bulkBody").innerHTML = '<p class="bulk-done">✓ ' + n + '건을 삭제했습니다.</p><div class="bulk-foot"><button type="button" class="bulk-btn line" data-bulk="dupundo">되돌리기</button><button type="button" class="bulk-btn" data-bulk="done">확인</button></div>';
+        });
+      }
+      $("bulkOverlay").addEventListener("click", function (e) {
+        var item = e.target.closest("[data-dup]"), no = e.target.closest("[data-dupno]"), b = e.target.closest("[data-bulk]"), act = b && b.getAttribute("data-bulk");
+        var sheet = this.querySelector(".sheet"), top = sheet.scrollTop;
+        if (item) {
+          var id = item.getAttribute("data-dup");
+          if (dupPick[id]) delete dupPick[id];
+          else {
+            var g = dupGroups().find(function (g) { return g.some(function (c) { return String(c.id) === id; }); });
+            if (g && g.filter(function (c) { return !dupPick[c.id]; }).length < 2) { toast("한 건은 남겨야 합니다."); return; }
+            dupPick[id] = 1;
+          }
+          renderDup(); sheet.scrollTop = top;
+        } else if (no) {
+          var gg = dupGroups()[Number(no.getAttribute("data-dupno"))];
+          gg.forEach(function (a, i) { gg.slice(i + 1).forEach(function (c) { dupOk[dupPair(a.id, c.id)] = 1; }); });
+          try { localStorage.setItem(DUP_OK_KEY, JSON.stringify(dupOk)); } catch (e2) {}
+          renderDup(); render(); sheet.scrollTop = top;
+        } else if (act === "dupauto") {
+          dupPick = {};
+          dupGroups().forEach(function (g) { g.slice(1).forEach(function (c) { dupPick[c.id] = 1; }); });
+          renderDup(); sheet.scrollTop = top;
+        } else if (act === "dupnone") { dupPick = {}; renderDup(); sheet.scrollTop = top; }
+        else if (act === "dupdel") dupDelete();
+        else if (act === "dupundo" && bulkUndo) { customers = bulkUndo; bulkUndo = null; save(); render(); renderDup(); toast("삭제한 매물을 되돌렸습니다."); }
+      });
+      $("summaryChips").addEventListener("click", function (e) { if (e.target.closest("[data-opendup]")) openDup(); });
 
       /* 옛 형식으로 저장돼 있던 데이터를 새 형식으로 다시 저장해 둔다 */
       if (customers.length > 0) save();
