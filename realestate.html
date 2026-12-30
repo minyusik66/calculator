@@ -744,6 +744,15 @@
       .nv-table tbody tr:active td { background: #eef6f0; }
       .nv-hit { min-height: 30px; padding: 0 9px; border: none; border-radius: 7px; background: #f0e9fb; color: #5a2fa8; font-weight: 700; font-size: 0.92rem; }
       .nv-table .nv-done { background: #eceff3; color: #5b6b7f; }
+      .toast { width: max-content; border-radius: 16px; line-height: 1.45; word-break: keep-all; }
+      .nv-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+      #naverView .nv-bar .nv-info { flex: 1; margin: 0 0 0 2px; word-break: keep-all; }
+      .nv-share { flex: 0 0 auto; min-height: 40px; padding: 0 12px; border: 1.5px solid #c9d3df; border-radius: 9px; background: #fff; color: #334155; font-size: 14px; font-weight: 700; }
+      .nv-share.on { border-color: #0a7a3d; color: #0a7a3d; }
+      .share-f { display: block; margin-top: 12px; font-size: 14px; font-weight: 700; color: #3c4a5c; }
+      .share-f input { display: block; width: 100%; min-height: 48px; margin-top: 4px; padding: 8px 10px; border: 1.5px solid #c9d3df; border-radius: 8px; font-size: 16px; font-weight: 400; outline: none; }
+      .share-f input:focus { border-color: #1663c7; }
+      #bulkBody .bulk-btn + .bulk-btn { margin-top: 7px; } #bulkBody .bulk-foot .bulk-btn { margin-top: 0; }
       body[data-view="naver"] .wrap { padding-bottom: 6px; } body[data-view="naver"] { padding-bottom: 10px; }
     </style>
   </head>
@@ -761,7 +770,7 @@
       <section id="naverView" aria-label="네이버매물">
         <div class="nv-row"><button type="button" class="bulk-btn down" id="nvUpload">엑셀 올리기</button><a class="link-naver" href="https://fin.land.naver.com/home" target="_blank" rel="noopener noreferrer">네이버부동산 ↗</a></div>
         <button type="button" class="pick-any" id="nvUploadAny" hidden>파일이 안 보이면 다른 방법으로 찾기</button>
-        <p class="nv-info" id="nvInfo"></p>
+        <div class="nv-bar"><p class="nv-info" id="nvInfo"></p><button type="button" class="nv-share" id="nvShare">공유 설정</button></div>
         <button type="button" class="nv-mine" id="nvMine" hidden></button>
         <div id="nvTools" hidden>
           <div class="nv-row"><button type="button" class="tab-pick" id="nvPick" aria-haspopup="true">모든 단지</button><div class="search-box"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></span><input id="nvSearch" type="search" placeholder="검색" aria-label="네이버매물 검색" autocomplete="off" /></div></div>
@@ -1074,6 +1083,7 @@
           nextContact: dateOrEmpty(c.nextContact),
           status: status,
           own: !!c.own, /* 직접 입력한 매물인데 네이버 표시(naverKey)만 옮겨 받은 경우 */
+          touched: !!c.touched, /* 네이버에서 온 매물을 사용자가 고친 적이 있음 */
           memo: addNaverAgent(c.memo || "", c.naverKey),
           naverKey: kind === "매물" && c.naverKey ? String(c.naverKey) : "", /* 네이버매물 탭에서 등록한 건 (중복 등록 방지) */
           createdAt: c.createdAt || Date.now(),
@@ -2609,7 +2619,7 @@
         function doSave() {
           if (editingId != null) {
             var idx = customers.findIndex(function (x) { return x.id === editingId; });
-            if (idx >= 0) customers[idx] = Object.assign({}, customers[idx], data);
+            if (idx >= 0) customers[idx] = Object.assign({}, customers[idx], data, { touched: true });
             toast("수정했습니다.");
           } else {
             data.id = Date.now() + "-" + Math.random().toString(36).slice(2, 8);
@@ -2747,6 +2757,7 @@
                 naver = { file: String(parsed.naver.file || ""), at: Number(parsed.naver.at) || Date.now(), list: nlist };
                 try { localStorage.setItem(NAVER_KEY, JSON.stringify(naver)); } catch (e) { toast("저장공간이 부족합니다."); }
                 mirrorPut("naver", naver);
+                if (share) { if (share.role === "view") share.at = 0; else share.pending = true; saveShare(); }
               }
               if (parsed.dupOk && typeof parsed.dupOk === "object") {
                 dupOk = parsed.dupOk;
@@ -3432,16 +3443,22 @@
         var plan = has ? planMyNaver() : { total: 0 }, left = plan.todo ? plan.fresh.length : 0;
         $("nvMine").hidden = !plan.total;
         $("nvMine").classList.toggle("done", !plan.todo);
-        $("nvMine").innerHTML = esc(MY_AGENT) + "<small>" + (left ? left + "건 일괄등록" : plan.todo ? "새 자료로 바꾸기" : plan.total + "건 모두 등록됨") + "</small>";
-        $("nvUpload").textContent = has ? "새 엑셀 올리기" : "엑셀 올리기";
-        $("nvUploadAny").hidden = has || !IS_ANDROID;
+        $("nvMine").innerHTML = esc(MY_AGENT) + "<small>" + (left ? left + "건 일괄등록" : plan.todo && plan.todo === plan.del.length ? "빠진 매물 " + plan.del.length + "건 확인" : plan.todo ? "새 자료로 바꾸기" : plan.total + "건 모두 등록됨") + "</small>";
+        var viewer = shareRole() === "view";
+        $("nvUpload").textContent = viewer ? "새 자료 받기" : has ? "새 엑셀 올리기" : "엑셀 올리기";
+        $("nvUploadAny").hidden = has || viewer || !IS_ANDROID;
+        $("nvClear").hidden = viewer;
+        $("nvShare").textContent = share ? "공유 중" : "공유 설정";
+        $("nvShare").classList.toggle("on", !!share);
         if (!has) {
-          $("nvInfo").textContent = "";
-          $("nvList").innerHTML = '<div class="empty"><span class="big">📄</span>네이버 매물 엑셀을 올리면 여기에서 볼 수 있습니다.<br>자료는 이 휴대폰에만 저장됩니다.</div>';
+          $("nvInfo").textContent = share && share.err ? share.err : "";
+          $("nvList").innerHTML = '<div class="empty"><span class="big">📄</span>' + (viewer ? "아직 공유된 자료가 없습니다.<br>올라오면 자동으로 보입니다."
+            : "네이버 매물 엑셀을 올리면 여기에서 볼 수 있습니다.<br>공유를 설정하지 않으면 이 휴대폰에만 저장됩니다.") + "</div>";
           return;
         }
         var d = new Date(naver.at);
-        $("nvInfo").textContent = (d.getMonth() + 1) + "월 " + d.getDate() + "일 자료 · 지금은 거래됐거나 가격이 다를 수 있습니다.";
+        $("nvInfo").textContent = (d.getMonth() + 1) + "월 " + d.getDate() + "일 자료 · " + (share && share.err ? share.err
+          : share && share.pending ? "아직 공유자에게 보내지 않았습니다. [공유 중]을 눌러 보내 주세요." : "지금은 거래됐거나 가격이 다를 수 있습니다.");
         $("nvPick").textContent = nv.b || "모든 단지";
         $("nvPick").classList.toggle("on", !!nv.b);
         var forT = naverFiltered("t"), list = naverFiltered();
@@ -3645,11 +3662,13 @@
         if (!p.del.length) { applyMyNaver(); return; }
         askConfirm("네이버에서 가져온 매물 중 새 자료에 없는 <strong>" + p.del.length + "건</strong>을 삭제할까요?<br>직접 입력한 매물은 지우지 않습니다.", "삭제하고 등록", applyMyNaver);
       }
-      function applyMyNaver() {
+      /* 내 매물의 네이버 매물을 새 자료로 바꾼다. hold(c)가 참이면 새 자료에 없어도 지우지 않는다 */
+      function replaceNaver(hold) {
         var now = Date.now(), p = planMyNaver(), gone = {}, next = {};
+        p.held = hold ? p.del.filter(hold) : [];
+        p.del = p.del.filter(function (c) { return p.held.indexOf(c) < 0; });
         p.del.forEach(function (c) { gone[c.id] = 1; });
         p.keep.forEach(function (x) { next[x.old.id] = x; });
-        bulkUndo = customers;
         customers = customers.filter(function (c) { return !gone[c.id]; }).map(function (c) {
           var x = next[c.id];
           if (!x) return c;
@@ -3661,6 +3680,11 @@
           return normalize({ id: now + "-n" + n + "-" + Math.random().toString(36).slice(2, 8), kind: "매물", category: naverCats(o.b)[0], tradeType: o.t, dong: o.dong, ho: "",
             direction: o.dir, size: o.sup, price: naverPriceMin(o), status: "진행중", memo: naverMemo(o, true), naverKey: x.key, createdAt: now, updatedAt: now + p.fresh.length - n });
         }));
+        return p;
+      }
+      function applyMyNaver() {
+        var before = customers, p = replaceNaver();
+        bulkUndo = before;
         save(); render();
         $("bulkBody").innerHTML = '<p class="bulk-done">✓ ' + ["새로 " + p.fresh.length + "건", "유지 " + p.keep.length + "건", "삭제 " + p.del.length + "건"].join(" · ") + "</p>" +
           (p.fresh.length ? '<p class="bulk-tip">매물 탭에서 "호수 미입력" 표시가 있는 건을 눌러 호수와 연락처를 채워 주세요.</p>' : "") +
@@ -3690,7 +3714,7 @@
         openPick(this, [nv.b || "모든 단지"], true, false, function (v) { nv.b = v[0] === "모든 단지" ? "" : v[0]; nv.show = 50; renderNaver(); },
           ["모든 단지"].concat(names), function (n) { return naver.list.filter(function (o) { return n === "모든 단지" || o.b === n; }).length + "건"; });
       });
-      $("nvUpload").addEventListener("click", function () { pickExcel("naverFile"); });
+      $("nvUpload").addEventListener("click", function () { if (shareRole() === "view") shareSync(true); else pickExcel("naverFile"); });
       $("nvUploadAny").addEventListener("click", function () { pickExcel("naverFile", true); });
       $("nvClear").addEventListener("click", function () {
         askConfirm("올린 네이버 매물 <strong>" + naver.list.length + "건</strong>을 비울까요?<br>내 매물과 고객은 그대로 있습니다.", "비우기", function () {
@@ -3712,6 +3736,7 @@
             mirrorPut("naver", next);
             naver = next; nv = { b: "", t: "", sort: nv.sort, dir: nv.dir, match: false, show: 50, view: nv.view }; $("nvSearch").value = "";
             render();
+            if (shareRole() === "admin") { shareSend(); return; }
             toast(info.list.length + "건을 올렸습니다." + (info.dup ? " (같은 줄 " + info.dup + "건 제외)" : "") + (info.bad ? " (읽지 못한 줄 " + info.bad + "건)" : ""));
           };
           if (naver.list.length) askConfirm("지금 있는 네이버 매물 " + naver.list.length + "건을 새 파일의 <strong>" + info.list.length + "건</strong>으로 바꿀까요?", "바꾸기", apply, false);
@@ -3768,6 +3793,144 @@
       }
       $("naverView").addEventListener("click", naverClick);
       $("detailBody").addEventListener("click", function (e) { if (e.target.closest("[data-nreg], [data-nm]")) naverClick(e); });
+
+      /* ---------- 네이버매물 공유 ----------
+         서버로 보내는 것은 네이버매물 목록뿐이다. 내 매물·고객·연락처는 보내지 않는다.
+         share: { url, key(비밀번호), role: admin 올리는 사람 / view 공유자, at 마지막 자료 시각, pending 아직 안 보냄, err } */
+      var SHARE_KEY = "budongsan-share-v1", share = null, shareBusy = false, shareChecked = 0, shareInvite = "";
+      try { share = JSON.parse(localStorage.getItem(SHARE_KEY) || "null"); } catch (e) {}
+      if (!share || !share.url || !share.key) share = null;
+      function shareRole() { return share ? share.role : ""; }
+      function saveShare() {
+        try { if (share) localStorage.setItem(SHARE_KEY, JSON.stringify(share)); else localStorage.removeItem(SHARE_KEY); } catch (e) {}
+      }
+      function shareUrl(v) {
+        try { var u = new URL(/^https?:/i.test(v.trim()) ? v.trim() : "https://" + v.trim()); return u.protocol === "https:" ? u.origin : ""; }
+        catch (e) { return ""; }
+      }
+      async function shareCall(cfg, method, since, list) {
+        var stop = new AbortController(), timer = setTimeout(function () { stop.abort(); }, 20000), res, body;
+        try {
+          res = await fetch(cfg.url + "/naver" + (since ? "?since=" + since : ""), { method: method, cache: "no-store", signal: stop.signal,
+            headers: Object.assign({ Authorization: "Bearer " + encodeURIComponent(cfg.key) }, list ? { "Content-Type": "application/json" } : {}),
+            body: list ? JSON.stringify({ list: list }) : undefined });
+          body = await res.json();
+        } catch (e) { throw new Error("공유 서버에 연결하지 못했습니다."); }
+        finally { clearTimeout(timer); }
+        if (!res.ok) throw new Error(body && body.error || "공유 서버 오류입니다.");
+        return body;
+      }
+      /* 새 자료를 자동으로 반영해도 되는 매물인지: 손댄 흔적이 있으면 지우지 않고 사용자가 확인하게 남긴다 */
+      function naverTouched(c) {
+        return c.touched || ownInfo(c).length > 0 || !/-n\d+-/.test(String(c.id)) || !!(c.moveIn || c.maintenanceFee || c.options || c.rooms || c.endDate || c.contractStartDate || c.lastContactDate) ||
+          !/(네이버 확인 \d{4}\.\d{2}\.\d{2}|행운부동산중개사무소)$/.test(c.memo || "");
+      }
+      function shareReceive(got) {
+        var list = cleanNaver(got.list);
+        if (!list.length) return "";
+        var next = { file: "공유", at: got.at, list: list };
+        try { localStorage.setItem(NAVER_KEY, JSON.stringify(next)); } catch (e) { throw new Error("저장공간이 부족해 받지 못했습니다."); }
+        naver = next; nv.b = ""; nv.show = 50;
+        mirrorPut("naver", next);
+        share.at = got.at; share.pending = false;
+        var msg = "네이버매물 " + list.length + "건을 받았습니다.";
+        if (share.role === "view") { /* 공유자: 행운부동산 매물을 내 매물에 바로 반영 */
+          var p = planMyNaver();
+          if (p.total) {
+            p = replaceNaver(naverTouched);
+            save();
+            var t = [p.fresh.length ? "추가 " + p.fresh.length : "", p.price ? "금액 변경 " + p.price : "", p.del.length ? "삭제 " + p.del.length : "", p.held.length ? "확인 필요 " + p.held.length : ""].filter(Boolean);
+            if (t.length) msg += " 내 매물: " + t.join(" · ");
+          }
+        }
+        return msg;
+      }
+      function sheetOpen() { return !!document.querySelector(".overlay.open"); }
+      /* manual: 버튼을 눌렀을 때. 자동 확인은 앱을 열거나 다시 볼 때 (3분에 한 번) */
+      async function shareSync(manual) {
+        if (!share || shareBusy || (!manual && (sheetOpen() || Date.now() - shareChecked < 180000))) return;
+        shareBusy = true; shareChecked = Date.now();
+        var cfg = share, msg = "";
+        try {
+          var since = share.role === "view" && !naver.list.length ? 0 : share.at;
+          var got = await shareCall(cfg, "GET", since);
+          if (share !== cfg) return;
+          if (!manual && sheetOpen()) { shareChecked = 0; return; } /* 입력하는 중에는 바꾸지 않고 다음에 받는다 */
+          share.role = got.role; share.err = "";
+          if (got.list && !share.pending) msg = shareReceive(got);
+          else if (manual) msg = got.at ? "이미 최신 자료입니다." : "아직 공유된 자료가 없습니다.";
+        } catch (e) { if (share !== cfg) return; share.err = e.message; if (manual) msg = e.message; }
+        finally { shareBusy = false; }
+        saveShare(); render();
+        if (msg) toast(msg);
+      }
+      async function shareSend() {
+        if (shareRole() !== "admin" || !naver.list.length) return;
+        var cfg = share, sent = naver;
+        share.pending = true; saveShare(); render(); toast("공유자에게 보내는 중입니다.");
+        try {
+          var got = await shareCall(cfg, "PUT", 0, sent.list);
+          if (share !== cfg) return;
+          share.at = got.at; share.err = "";
+          if (naver === sent) share.pending = false;
+          toast(got.count + "건을 공유했습니다. 공유자 앱에 1~2분 안에 보입니다.");
+        } catch (e) { if (share !== cfg) return; share.err = "공유 실패: " + e.message; toast(share.err); }
+        saveShare(); render();
+        if ($("shareBox")) openShare();
+      }
+      function openShare(msg) {
+        $("bulkTitle").textContent = "네이버매물 공유";
+        var tip = '<p class="bulk-tip">함께 보는 것은 <b>네이버매물 목록</b>뿐입니다. 고객, 연락처, 호수, 직접 입력한 매물은 보내지 않습니다.</p>';
+        var err = msg ? '<p class="bulk-err" role="alert">' + esc(msg) + "</p>" : "";
+        if (!share) {
+          $("bulkBody").innerHTML = '<div id="shareBox">' + tip +
+            '<label class="share-f">서버 주소<input id="shUrl" type="url" inputmode="url" placeholder="예: naver-share.이름.workers.dev" autocomplete="off" autocapitalize="off" spellcheck="false" value="' + esc(shareInvite) + '" /></label>' +
+            '<label class="share-f">비밀번호<input id="shKey" type="password" autocomplete="off" /></label>' + err +
+            '<p class="bulk-tip">비밀번호에 따라 올리는 사람과 공유자로 나뉩니다. 공유자는 지금 보던 네이버매물 목록이 공유 자료로 바뀌고, 그중 ' + esc(MY_AGENT) + " 매물이 내 매물에 자동으로 들어옵니다.</p></div>" +
+            '<div class="bulk-foot"><button type="button" class="bulk-btn line" data-bulk="done">닫기</button><button type="button" class="bulk-btn" data-share="join">연결하기</button></div>';
+        } else {
+          var admin = share.role === "admin", d = share.at ? new Date(share.at) : null;
+          $("bulkBody").innerHTML = '<div id="shareBox"><p class="bulk-step">' + (admin ? "올리는 사람으로 연결됨" : "공유자로 연결됨") + "</p>" + tip +
+            '<p class="bulk-tip">마지막 자료: ' + (d ? (d.getMonth() + 1) + "월 " + d.getDate() + "일 " + d.getHours() + "시 " + d.getMinutes() + "분" : "없음") + (share.pending ? " · <b>보내지 않은 새 자료가 있습니다</b>" : "") + "</p>" +
+            (msg || share.err ? '<p class="bulk-err" role="alert">' + esc(msg || share.err) + "</p>" : "") + '<div style="margin-top:13px">' +
+            (admin ? '<button type="button" class="bulk-btn" data-share="send"' + (naver.list.length ? "" : " disabled") + ">지금 자료 보내기 (" + naver.list.length + "건)</button>" +
+              '<button type="button" class="bulk-btn line" data-share="link">공유자 초대 링크 복사</button>'
+              : '<button type="button" class="bulk-btn" data-share="sync">새 자료 받기</button>') +
+            '<button type="button" class="bulk-btn line" data-share="leave">연결 끊기</button></div></div>' +
+            '<div class="bulk-foot"><button type="button" class="bulk-btn line" data-bulk="done">닫기</button></div>';
+        }
+        $("bulkOverlay").classList.add("open");
+      }
+      async function shareJoin(btn) {
+        var url = shareUrl($("shUrl").value), key = $("shKey").value.trim();
+        shareInvite = $("shUrl").value.trim();
+        if (!url || !key) { openShare(!url ? "서버 주소를 확인해 주세요." : "비밀번호를 입력해 주세요."); return; }
+        btn.disabled = true; btn.textContent = "연결하는 중";
+        var cfg = { url: url, key: key, role: "", at: 0, pending: false, err: "" };
+        try {
+          var got = await shareCall(cfg, "GET", 0), msg;
+          cfg.role = got.role; share = cfg; shareInvite = ""; shareChecked = Date.now();
+          if (got.role === "admin" && naver.list.length) { share.at = got.at; share.pending = true; msg = "연결했습니다. 자료를 보내면 공유자에게 보입니다."; }
+          else msg = (got.list && shareReceive(got)) || "연결했습니다.";
+          saveShare(); render();
+          if (got.role === "admin") openShare(); else closeBulk();
+          toast(msg);
+        } catch (e) { if (share === cfg) { saveShare(); render(); } if ($("shareBox")) openShare(e.message); else toast(e.message); }
+      }
+      $("nvShare").addEventListener("click", function () { openShare(); $("bulkOverlay").querySelector(".sheet").scrollTop = 0; });
+      $("bulkOverlay").addEventListener("click", function (e) {
+        var b = e.target.closest("[data-share]"), act = b && b.getAttribute("data-share");
+        if (act === "join") shareJoin(b);
+        else if (act === "send") { b.disabled = true; shareSend(); }
+        else if (act === "sync") { closeBulk(); shareSync(true); }
+        else if (act === "link") {
+          var link = location.href.split("#")[0] + "#share=" + encodeURIComponent(share.url);
+          navigator.clipboard.writeText(link).then(function () { toast("링크를 복사했습니다. 비밀번호는 따로 알려 주세요."); },
+            function () { window.prompt("아래 주소를 길게 눌러 복사하세요.", link); });
+        }
+        else if (act === "leave") askConfirm("공유 연결을 끊을까요?<br>받은 네이버매물과 내 매물은 이 휴대폰에 그대로 남습니다.", "연결 끊기", function () { share = null; saveShare(); closeBulk(); render(); toast("공유 연결을 끊었습니다."); });
+      });
+      document.addEventListener("visibilitychange", function () { if (!document.hidden) shareSync(false); });
 
       /* ---------- 같은 물건 정리 (매물) ---------- */
       var DUP_OK_KEY = "budongsan-dup-ok", dupOk = {}, dupPick = {};
@@ -3885,7 +4048,23 @@
       /* 옛 형식으로 저장돼 있던 데이터를 새 형식으로 다시 저장해 둔다 */
       if (customers.length > 0) save();
       startMirror();
+      /* 초대 링크로 열었으면 서버 주소를 채워 연결 창을 띄운다 (연결은 사용자가 눌러야 된다) */
+      function readInvite() {
+        var m = location.hash.match(/^#share=(.+)$/);
+        if (!m) return;
+        var to = "";
+        try { to = shareUrl(decodeURIComponent(m[1])); } catch (e) {}
+        history.replaceState(history.state, "", location.pathname + location.search);
+        if (!to || !/\.workers\.dev$/.test(new URL(to).hostname)) return;
+        setNaverView(true);
+        if (share && share.url === to) { toast("이미 공유에 연결돼 있습니다."); return; }
+        if (share) { toast("다른 공유에 연결돼 있습니다. 먼저 [공유 중]에서 연결을 끊어 주세요."); return; }
+        shareInvite = to; openShare();
+      }
       render();
+      readInvite();
+      window.addEventListener("hashchange", readInvite);
+      setTimeout(function () { shareSync(false); }, 600); /* 복사본 비교가 끝난 뒤 */
 
       /* ---------- 휴대폰 뒤로가기: 앱이 꺼지지 않고 열린 창만 닫기 ---------- */
       (function () {
