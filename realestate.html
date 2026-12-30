@@ -715,6 +715,33 @@
       .stats .stat.zero, .stats .stat.zero b { color: #6b7a8d; font-weight: 600; }
       .stats .stat.warn b { color: #d92d20; }
       .stats .stat.on, .stats .stat.on b { color: #fff; }
+
+      /* 네이버에서 등록한 매물 표시 */
+      .nmark {
+        display: inline-flex; align-items: center; justify-content: center; width: 1.35em; height: 1.35em; margin-right: 5px; border-radius: 50%;
+        background: #0a7a3d; color: #fff; font-size: 0.78em; font-style: normal; font-weight: 800; line-height: 1; letter-spacing: 0; vertical-align: 0.08em;
+      }
+      .nmark.mine { background: #b45309; }
+      .nmark.self { background: #1663c7; }
+      .list-table .nmark { width: 18px; height: 18px; font-size: 11px; }
+      .nv-sub b { color: #33506e; }
+
+      /* 네이버매물 리스트 + 얇은 가로 스크롤 막대 */
+      .list-scroll { scrollbar-width: none; }
+      .list-scroll::-webkit-scrollbar { display: none; }
+      .hbar { height: 16px; padding: 5px 0; margin: 0 3px; touch-action: none; cursor: pointer; background: linear-gradient(#dbe2ec, #dbe2ec) center / 100% 5px no-repeat; }
+      .hbar[hidden] { display: none; }
+      .hbar i { display: block; height: 6px; border-radius: 3px; background: #6f8197; }
+      .nv-head { display: flex; align-items: center; justify-content: space-between; margin: 9px 2px 6px; }
+      .nv-head .nv-total { margin: 0; }
+      #nvSort[hidden] { display: none; }
+      .nv-table th:first-child, .nv-table td:first-child { display: table-cell; }
+      .nv-table th > span:only-child { padding: 0 8px; }
+      .nv-table tbody tr { cursor: pointer; }
+      .nv-table tbody tr:active td { background: #eef6f0; }
+      .nv-hit { min-height: 30px; padding: 0 9px; border: none; border-radius: 7px; background: #f0e9fb; color: #5a2fa8; font-weight: 700; font-size: 0.92rem; }
+      .nv-table .nv-done { background: #eceff3; color: #5b6b7f; }
+      body[data-view="naver"] .wrap { padding-bottom: 6px; } body[data-view="naver"] { padding-bottom: 10px; }
     </style>
   </head>
   <body>
@@ -733,8 +760,7 @@
         <p class="nv-info" id="nvInfo"></p>
         <button type="button" class="nv-mine" id="nvMine" hidden></button>
         <div id="nvTools" hidden>
-          <div class="nv-row"><button type="button" class="tab-pick" id="nvPick" aria-haspopup="true">모든 단지</button></div>
-          <div class="nv-row"><div class="search-box"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></span><input id="nvSearch" type="search" placeholder="동 · 면적 · 특징 · 중개사" aria-label="네이버매물 검색" autocomplete="off" /></div></div>
+          <div class="nv-row"><button type="button" class="tab-pick" id="nvPick" aria-haspopup="true">모든 단지</button><div class="search-box"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></span><input id="nvSearch" type="search" placeholder="검색" aria-label="네이버매물 검색" autocomplete="off" /></div></div>
           <div id="nvChips"></div>
           <div class="seg2" id="nvSort"></div>
         </div>
@@ -901,6 +927,10 @@
       var SIZE_DIRECT = "__direct__";
       var STORAGE_KEY = "budongsan-customers-v1";
 
+      /* 이중 저장: 기본 저장(localStorage)과 별도로 IndexedDB에 복사본을 둔다.
+         boot = 앱을 열었을 때의 기본 저장 상태. state: ok / none(없음) / broken(깨짐) */
+      var SAVED_AT_KEY = "budongsan-saved-at";
+      var boot = { state: "ok", at: 0 };
       var customers = load();
       var currentTab = "전체";   /* 매물 탭에서 고른 건물 (한 곳) */
       var seekerCats = [];       /* 찾는고객 탭에서 고른 건물 (여러 곳) */
@@ -991,6 +1021,12 @@
       }
 
       /* 옛 항목(이름·연락처·동호/위치)을 새 항목으로 옮겨 읽는다 */
+      /* 앞서 일괄등록한 매물 메모에도 "네이버 확인" 날짜 앞에 부동산명을 넣는다 */
+      function addNaverAgent(memo, key) {
+        var agent = key ? (String(key).split("|")[6] || "").replace(/#\d+$/, "") : "";
+        if (!agent || memo.replace(/\s/g, "").indexOf(agent) >= 0) return memo;
+        return memo.replace(/네이버 확인 (?=\d{4}\.)/, function (m) { return agent + " · " + m; });
+      }
       function normalize(c) {
         if (!c || typeof c !== "object") return null;
         /* 옛 이름으로 저장된 건은 새 이름으로 옮겨 읽는다 (저장 데이터·옛 백업 복원 모두) */
@@ -1033,7 +1069,8 @@
           lastContactDate: dateOrEmpty(c.lastContactDate),
           nextContact: dateOrEmpty(c.nextContact),
           status: status,
-          memo: c.memo || "",
+          own: !!c.own, /* 직접 입력한 매물인데 네이버 표시(naverKey)만 옮겨 받은 경우 */
+          memo: addNaverAgent(c.memo || "", c.naverKey),
           naverKey: kind === "매물" && c.naverKey ? String(c.naverKey) : "", /* 네이버매물 탭에서 등록한 건 (중복 등록 방지) */
           createdAt: c.createdAt || Date.now(),
           updatedAt: c.updatedAt || Date.now()
@@ -1045,16 +1082,85 @@
       }
       function load() {
         try {
+          boot.at = Number(localStorage.getItem(SAVED_AT_KEY)) || 0;
           var raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return [];
+          if (raw == null) { boot.state = "none"; return []; }
           var data = JSON.parse(raw);
-          if (!Array.isArray(data)) return [];
+          if (!Array.isArray(data)) { boot.state = "broken"; return []; }
           return data.map(normalize).filter(Boolean);
-        } catch (e) { return []; }
+        } catch (e) { boot.state = "broken"; return []; }
       }
       function save() {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(customers)); }
-        catch (e) { toast("저장에 실패했습니다. 백업을 먼저 받아 주세요."); }
+        var at = Date.now();
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(customers));
+          localStorage.setItem(SAVED_AT_KEY, String(at));
+        } catch (e) { toast("저장에 실패했습니다. 백업을 먼저 받아 주세요."); }
+        mirrorPut("customers", { at: at, list: customers });
+      }
+
+      /* ---------- 이중 저장 (복사본) ---------- */
+      var mirrorReady = false; /* 처음 비교가 끝나기 전에는 복사본을 덮어쓰지 않는다 */
+      function mirrorDb() {
+        return new Promise(function (ok, no) {
+          var q = indexedDB.open("budongsan-mirror", 1);
+          q.onupgradeneeded = function () { q.result.createObjectStore("copy"); };
+          q.onsuccess = function () { ok(q.result); };
+          q.onerror = q.onblocked = function () { no(q.error); };
+        });
+      }
+      function mirrorPut(key, value) {
+        if (!mirrorReady) return Promise.resolve();
+        return mirrorDb().then(function (db) {
+          return new Promise(function (ok) {
+            var tx = db.transaction("copy", "readwrite");
+            tx.objectStore("copy").put(value, key);
+            tx.oncomplete = tx.onerror = tx.onabort = function () { db.close(); ok(); };
+          });
+        }).catch(function () {}); /* 복사본을 못 만들어도 기본 저장은 그대로 쓴다 */
+      }
+      function mirrorGet(key) {
+        return mirrorDb().then(function (db) {
+          return new Promise(function (ok) {
+            var q = db.transaction("copy").objectStore("copy").get(key);
+            q.onsuccess = function () { db.close(); ok(q.result || null); };
+            q.onerror = function () { db.close(); ok(null); };
+          });
+        });
+      }
+      /* 앱을 열 때: 기본 저장이 사라졌거나 깨졌거나 복사본보다 오래됐으면 되살린다.
+         사용자가 직접 모두 지운 경우는 빈 목록이 저장돼 있으므로 되살리지 않는다 */
+      function startMirror() {
+        if (!window.indexedDB) return;
+        Promise.all([mirrorGet("customers"), mirrorGet("naver")]).then(function (v) {
+          var copy = v[0], ncopy = v[1], back = [];
+          if (copy && Array.isArray(copy.list) && copy.list.length &&
+              (boot.state !== "ok" || (boot.at && copy.at > boot.at)) && (boot.state === "ok" || !customers.length)) {
+            customers = copy.list.map(normalize).filter(Boolean);
+            back.push("매물·고객 " + customers.length + "건");
+          }
+          if (ncopy && ncopy.list && ncopy.list.length && !naver.list.length && localStorage.getItem(NAVER_KEY) == null) {
+            naver = { file: ncopy.file, at: ncopy.at, list: cleanNaver(ncopy.list) };
+            try { localStorage.setItem(NAVER_KEY, JSON.stringify(naver)); } catch (e) {}
+            back.push("네이버매물 " + naver.list.length + "건");
+          }
+          mirrorReady = true;
+          if (back.length) { save(); render(); toast("복사본에서 " + back.join(", ") + "을 되살렸습니다."); }
+          else if (customers.length || boot.state === "ok") mirrorPut("customers", { at: Number(localStorage.getItem(SAVED_AT_KEY)) || Date.now(), list: customers });
+          if (naver.list.length) mirrorPut("naver", naver);
+        }).catch(function () {});
+      }
+      /* 백업·복사본에서 읽은 네이버 매물 형식 확인 */
+      function cleanNaver(list) {
+        function nums(a) { return Array.isArray(a) && typeof a[0] === "number" ? [a[0], typeof a[1] === "number" ? a[1] : null] : null; }
+        return (Array.isArray(list) ? list : []).slice(0, 3000).map(function (o) {
+          if (!o || !o.b || TRADE_TYPES.indexOf(o.t) < 0 || !nums(o.p)) return null;
+          var c = { b: String(o.b), t: o.t, p: nums(o.p), r: nums(o.r) };
+          ["ex", "sup", "fl", "dir", "dong", "note", "agent", "no"].forEach(function (f) { c[f] = o[f] == null ? "" : String(o[f]); });
+          c.date = /^\d{4}-\d{2}-\d{2}$/.test(o.date || "") ? o.date : "";
+          c.link = /^https:\/\/([\w-]+\.)*naver\.com\//.test(o.link || "") ? o.link : "";
+          return c;
+        }).filter(Boolean);
       }
       function esc(s) {
         return String(s == null ? "" : s)
@@ -1235,7 +1341,7 @@
               (isSeeker(c) ? "매물 " + x.list.length + "건" : "고객 " + x.list.length + "명") + "</em></div>" +
               '<p class="mg-cond">' + esc(condText(c)) + "</p></div>" +
               x.list.map(function (o) {
-                return '<button type="button" class="mi" data-open="' + esc(o.c.id) + '"><span><b>' + esc(titleOf(o.c)) + '</b> <span class="p">' + esc(o.c.price || "") + "</span>" +
+                return '<button type="button" class="mi" data-open="' + esc(o.c.id) + '"><span><b>' + naverMark(o.c) + esc(titleOf(o.c)) + '</b> <span class="p">' + esc(o.c.price || "") + "</span>" +
                   "<span>" + esc([isSeeker(o.c) ? hopeText(o.c) : "", o.c.size, o.c.rooms, o.c.status].filter(Boolean).join(" · ")) + "</span>" +
                   '<span><span class="ok" style="display:inline">✓ ' + esc(matchOkText(o.m)) + "</span>" +
                   (o.m.chk.length ? ' <span class="chk" style="display:inline">· ' + esc(o.m.chk.join(" · ")) + "</span>" : "") + "</span></span></button>";
@@ -1385,7 +1491,7 @@
       /* 탭 글자가 잘리지 않게 자동 축소 */
       function fitTabLabels() {
         if (naverOn) return;
-        fitTabPick();
+        fitPick($("tabPick"));
         fitStats($("summaryChips"));
         var labels = document.querySelectorAll(".tab-label");
         labels.forEach(function (el) {
@@ -1398,8 +1504,8 @@
         });
       }
       /* 물건 선택 칸도 긴 이름이 잘리지 않게 글자 자동 축소 */
-      function fitTabPick() {
-        var el = $("tabPick"), ctx = document.createElement("canvas").getContext("2d"), size = 16;
+      function fitPick(el) {
+        var ctx = document.createElement("canvas").getContext("2d"), size = 16;
         var room = el.clientWidth - 50, text = el.textContent;
         for (; size > 10; size -= 0.5) {
           ctx.font = "700 " + size + "px " + getComputedStyle(el).fontFamily;
@@ -1688,6 +1794,21 @@
           "</span></div>";
       }
 
+      /* 건물 이름 앞 동그라미. 내 매물: 네 = 네이버에서 등록, 본 = 직접 입력
+         네이버매물 탭: 행 = 우리 사무소(행운부동산) 매물 */
+      function markHtml(kind) {
+        var m = { mine: ["행", "행운부동산 매물"], naver: ["네", "네이버에서 등록한 매물"], self: ["본", "직접 입력한 매물"] }[kind];
+        return '<i class="nmark ' + kind + '" role="img" aria-label="' + m[1] + '" title="' + m[1] + '">' + m[0] + "</i>";
+      }
+      function naverMark(c) {
+        if (isSeeker(c)) return "";
+        return markHtml(isNaverRec(c) ? "naver" : "self");
+      }
+      /* 네이버매물 탭에서 등록한 매물인지. 같은 물건 정리로 표시만 옮겨 받은 직접 입력 매물은 본인 것으로 본다 */
+      function isNaverRec(c) {
+        if (isSeeker(c) || c.own) return false;
+        return /^네이버 참고:/.test(c.memo || "") || (!!c.naverKey && (/-n\d+-/.test(String(c.id)) || /네이버 (확인|참고)/.test(c.memo || "")));
+      }
       function cardHtml(c, noMatch) {
         var rows = "";
         function row(k, vHtml) {
@@ -1758,7 +1879,7 @@
 
         return '<article class="card' + (isDone(c) ? " done" : "") + '">' +
           '<div class="card-top">' +
-            '<span class="card-name">' + esc(titleOf(c)) + "</span>" +
+            '<span class="card-name">' + naverMark(c) + esc(titleOf(c)) + "</span>" +
             (isSeeker(c) ? '<span class="chip chip-kind">찾는고객</span>' : "") +
             '<span class="chip chip-trade-' + esc(c.tradeType) + '">' + esc(c.tradeType) + "</span>" +
             (c.direction ? '<span class="chip chip-dir">' + esc(c.direction) + "</span>" : "") +
@@ -1834,7 +1955,7 @@
         return '<tr data-row-id="' + esc(c.id) + '" title="눌러서 카드로 보기"' +
           (isDone(c) ? ' class="done"' : "") + ">" +
           '<td><span class="chip ' + (isSeeker(c) ? "chip-kind" : "chip-kind-매물") + '">' + esc(c.kind || "매물") + "</span></td>" +
-          "<td>" + esc(hopeText(c)) + "</td>" +
+          "<td>" + naverMark(c) + esc(hopeText(c)) + "</td>" +
           '<td class="td-ho">' + esc(dongho) + "</td>" +
           "<td>" + (c.direction ? esc(c.direction) : "–") + "</td>" +
           "<td>" + (c.size ? esc(c.size) : "–") + "</td>" +
@@ -1861,6 +1982,39 @@
         ["schedule", "의뢰일/의뢰마감"], ["expiry", "계약만기일"], ["status", "상태"],
         ["updated", "수정/복사/삭제"]
       ];
+      /* 표 높이를 화면에 맞추고, 표 아래에 얇은 가로 스크롤 막대를 붙인다 (휴대폰 기본 막대는 금방 사라져서) */
+      function setupScroll(root) {
+        var box = root.querySelector(".list-scroll");
+        if (!box) return;
+        var bar = document.createElement("div");
+        bar.className = "hbar"; bar.setAttribute("aria-hidden", "true"); bar.innerHTML = "<i></i>";
+        box.after(bar);
+        box.addEventListener("scroll", function () { moveBar(box, bar); }, { passive: true });
+        function drag(e) { /* 막대를 누르거나 끌어도 움직인다 */
+          var a = bar.getBoundingClientRect(), w = bar.firstChild.offsetWidth;
+          box.scrollLeft = (e.clientX - a.left - w / 2) / Math.max(1, a.width - w) * (box.scrollWidth - box.clientWidth);
+        }
+        bar.addEventListener("pointerdown", function (e) { bar.setPointerCapture(e.pointerId); drag(e); });
+        bar.addEventListener("pointermove", function (e) { if (bar.hasPointerCapture(e.pointerId)) drag(e); });
+        sizeScroll(box, bar);
+      }
+      function moveBar(box, bar) {
+        var t = bar.firstChild, gap = box.scrollWidth - box.clientWidth;
+        t.style.transform = "translateX(" + (gap > 0 ? box.scrollLeft / gap * (bar.clientWidth - t.offsetWidth) : 0) + "px)";
+      }
+      function sizeScroll(box, bar) {
+        var bottom = document.querySelector(".bottom-bar"), used = naverOn ? 10 : bottom.offsetHeight + 4;
+        var topY = box.getBoundingClientRect().top + window.scrollY;
+        box.style.maxHeight = Math.max(300, window.innerHeight - topY - used - 18) + "px";
+        bar.hidden = box.scrollWidth <= box.clientWidth + 1;
+        bar.firstChild.style.width = Math.max(40, box.clientWidth / box.scrollWidth * bar.clientWidth) + "px";
+        moveBar(box, bar);
+      }
+      window.addEventListener("resize", function () {
+        document.querySelectorAll(".list-scroll").forEach(function (box) {
+          if (box.offsetParent && box.nextElementSibling) sizeScroll(box, box.nextElementSibling);
+        });
+      });
       function listTableHtml(list) {
         var head = LIST_COLUMNS.map(function (col) {
           var key = col[0], label = col[1];
@@ -1931,6 +2085,7 @@
           return;
         }
         $("list").innerHTML = viewMode === "list" ? listTableHtml(list) : list.map(cardHtml).join("");
+        if (!naverOn) setupScroll($("list"));
       }
 
       $("btnViewCard").addEventListener("click", function () { setViewMode("card"); });
@@ -2528,17 +2683,19 @@
       });
 
       $("btnBackup").addEventListener("click", function () {
-        if (customers.length === 0) { toast("백업할 건이 없습니다."); return; }
+        if (!customers.length && !naver.list.length) { toast("백업할 건이 없습니다."); return; }
         var payload = {
           app: "부동산 고객관리",
-          version: 6,
+          version: 7,
           exportedAt: new Date().toISOString(),
-          customers: customers
+          customers: customers,
+          naver: naver.list.length ? naver : null, /* 네이버매물 탭 목록 */
+          dupOk: dupOk /* "서로 다른 물건입니다"로 표시한 기록 */
         };
         download("부동산고객관리_백업_" + stamp() + ".json",
           JSON.stringify(payload, null, 2), "application/json");
         setNum(BACKUP_KEY, Date.now()); renderBackupNote();
-        toast("백업 파일을 저장했습니다. (" + customers.length + "건)");
+        toast("백업했습니다. (매물·고객 " + customers.length + "건" + (naver.list.length ? ", 네이버매물 " + naver.list.length + "건" : "") + ")");
       });
 
       $("btnRestore").addEventListener("click", function () {
@@ -2553,21 +2710,32 @@
           var parsed;
           try { parsed = JSON.parse(String(reader.result)); }
           catch (e) { toast("백업 파일을 읽을 수 없습니다."); return; }
-          var list = Array.isArray(parsed) ? parsed : parsed.customers;
+          var list = Array.isArray(parsed) ? parsed : (parsed || {}).customers;
           if (!Array.isArray(list)) { toast("올바른 백업 파일이 아닙니다."); return; }
           var cleaned = list.map(normalize).filter(Boolean);
           if (list.length > 0 && cleaned.length === 0) {
             toast("올바른 백업 파일이 아닙니다.");
             return;
           }
+          var nlist = parsed.naver ? cleanNaver(parsed.naver.list) : [];
           askConfirm(
-            "백업 파일의 <strong>" + cleaned.length + "건</strong>으로 교체할까요?<br>" +
-            "지금 등록된 " + customers.length + "건은 모두 사라집니다.",
+            "백업 파일의 내용으로 교체할까요?<br>매물·고객 <strong>" + cleaned.length + "건</strong> (지금 " + customers.length + "건은 사라집니다)" +
+            (nlist.length ? "<br>네이버매물 <strong>" + nlist.length + "건</strong> (지금 " + naver.list.length + "건)"
+              : naver.list.length ? "<br>네이버매물은 백업에 없어 지금 목록을 그대로 둡니다." : ""),
             "교체하기",
             function () {
               customers = cleaned;
+              if (nlist.length) {
+                naver = { file: String(parsed.naver.file || ""), at: Number(parsed.naver.at) || Date.now(), list: nlist };
+                try { localStorage.setItem(NAVER_KEY, JSON.stringify(naver)); } catch (e) { toast("저장공간이 부족합니다."); }
+                mirrorPut("naver", naver);
+              }
+              if (parsed.dupOk && typeof parsed.dupOk === "object") {
+                dupOk = parsed.dupOk;
+                try { localStorage.setItem(DUP_OK_KEY, JSON.stringify(dupOk)); } catch (e) {}
+              }
               save(); render();
-              toast("복원했습니다. (" + cleaned.length + "건)");
+              toast("복원했습니다. (매물·고객 " + cleaned.length + "건" + (nlist.length ? ", 네이버매물 " + nlist.length + "건" : "") + ")");
             }
           );
         };
@@ -3130,7 +3298,10 @@
       /* ---------- 네이버매물 탭 (엑셀로 올린 참고 매물, 이 기기에만 저장) ---------- */
       var NAVER_KEY = "budongsan-naver-v1", VIEW_TAB_KEY = "budongsan-view-tab";
       var naver = { file: "", at: 0, list: [] }, naverOn = false;
-      var nv = { b: "", t: "", sort: "date", match: false, show: 50 };
+      var NV_VIEW_KEY = "budongsan-naver-view";
+      /* sort: 정렬 기준 열, dir: 1 오름차순 / -1 내림차순, view: list 또는 card */
+      var nv = { b: "", t: "", sort: "date", dir: -1, match: false, show: 50, view: "list" };
+      try { if (localStorage.getItem(NV_VIEW_KEY) === "card") nv.view = "card"; } catch (e) {}
       try {
         var nvSaved = JSON.parse(localStorage.getItem(NAVER_KEY) || "null");
         if (nvSaved && Array.isArray(nvSaved.list)) naver = nvSaved;
@@ -3228,10 +3399,10 @@
         if (!naverOn) return;
         var has = naver.list.length > 0;
         $("nvTools").hidden = !has;
-        var mine = has ? myNaver() : [], left = mine.filter(function (x) { return !x.old && !x.dup; }).length;
-        $("nvMine").hidden = !mine.length;
-        $("nvMine").classList.toggle("done", !left);
-        $("nvMine").innerHTML = esc(MY_AGENT) + "<small>" + (left ? left + "건 일괄등록" : mine.length + "건 모두 등록됨") + "</small>";
+        var plan = has ? planMyNaver() : { total: 0 }, left = plan.todo ? plan.fresh.length : 0;
+        $("nvMine").hidden = !plan.total;
+        $("nvMine").classList.toggle("done", !plan.todo);
+        $("nvMine").innerHTML = esc(MY_AGENT) + "<small>" + (left ? left + "건 일괄등록" : plan.todo ? "새 자료로 바꾸기" : plan.total + "건 모두 등록됨") + "</small>";
         $("nvUpload").textContent = has ? "새 엑셀 올리기" : "엑셀 올리기";
         if (!has) {
           $("nvInfo").textContent = "";
@@ -3252,33 +3423,96 @@
         }).join("") + statCell("고객맞춤", matched.length, nv.match, false, 'data-nmatch="1"', "고객과 맞는 매물") + "</div>";
         fitStats($("nvChips"));
         if (nv.match) list = matched;
-        $("nvSort").innerHTML = [["date", "최신순"], ["low", "낮은 가격"], ["high", "높은 가격"]].map(function (s) {
-          return '<button type="button" data-ns="' + s[0] + '" class="' + (nv.sort === s[0] ? "on" : "") + '" aria-pressed="' + (nv.sort === s[0]) + '">' + s[1] + "</button>";
+        fitPick($("nvPick"));
+        $("nvSort").hidden = nv.view === "list"; /* 리스트는 제목을 눌러 정렬 */
+        $("nvSort").innerHTML = [["date", -1, "최신순"], ["price", 1, "낮은 가격"], ["price", -1, "높은 가격"]].map(function (s) {
+          var on = nv.sort === s[0] && nv.dir === s[1];
+          return '<button type="button" data-ns="' + s[0] + '" data-nd="' + s[1] + '" class="' + (on ? "on" : "") + '" aria-pressed="' + on + '">' + s[2] + "</button>";
         }).join("");
+        sortNaver(list, hits);
+        var limit = nv.view === "list" ? Math.max(nv.show, 500) : nv.show, part = list.slice(0, limit);
+        /* 등록 뒤 다시 그려도 보던 자리를 유지 */
+        var viewId = JSON.stringify([nv.b, nv.t, nv.sort, nv.dir, nv.match, nv.view, $("nvSearch").value]), oldBox = $("nvList").querySelector(".list-scroll");
+        var keep = oldBox && $("nvList").getAttribute("data-id") === viewId ? [oldBox.scrollLeft, oldBox.scrollTop] : null;
+        $("nvList").setAttribute("data-id", viewId);
+        $("nvList").innerHTML = '<div class="nv-head"><p class="nv-total"><strong>' + esc(nv.b || "모든 단지") + "</strong> " + list.length + "건</p>" +
+          '<span class="view-toggle" role="group" aria-label="보기 형태">' + [["card", "카드"], ["list", "리스트"]].map(function (v) {
+            return '<button type="button" data-nv="' + v[0] + '" class="' + (nv.view === v[0] ? "on" : "") + '" aria-pressed="' + (nv.view === v[0]) + '">' + v[1] + "</button>";
+          }).join("") + "</span></div>" +
+          (!list.length ? '<div class="empty">조건에 맞는 매물이 없습니다.</div>' :
+            nv.view === "list" ? naverTable(part, hits) : part.map(function (x) { return naverCard(x, hits(x).length); }).join("")) +
+          (list.length > limit ? '<button type="button" class="bulk-btn line" data-nmore="1">더 보기 (' + (list.length - limit) + "건 남음)</button>" : "");
+        setupScroll($("nvList"));
+        var box = $("nvList").querySelector(".list-scroll");
+        if (box && keep) { box.scrollLeft = keep[0]; box.scrollTop = keep[1]; }
+      }
+      function sortNaver(list, hits) {
+        function val(x) {
+          var o = x.o;
+          switch (nv.sort) {
+            case "price": return [o.p[0], o.r ? o.r[0] : 0];
+            case "b": return [naverShort(o.b), o.dong];
+            case "dong": return [numValue(o.dong), o.dong];
+            case "fl": var f = floorOf(o.fl); return [/\d/.test(f) ? Number(f) : { "저": 2, "중": 10, "고": 100 }[f] || null, o.fl];
+            case "sup": return [numValue(o.sup), o.sup];
+            case "ex": return [numValue(o.ex), o.ex];
+            case "hit": return [hits(x).length || null];
+            default: return [o[nv.sort] || null];
+          }
+        }
+        var vals = {};
+        list.forEach(function (x) { vals[x.i] = val(x); });
         list.sort(function (a, b) {
-          if (nv.sort === "date") return a.o.date === b.o.date ? a.i - b.i : a.o.date < b.o.date ? 1 : -1;
-          return ((a.o.p[0] - b.o.p[0]) || ((a.o.r ? a.o.r[0] : 0) - (b.o.r ? b.o.r[0] : 0))) * (nv.sort === "low" ? 1 : -1) || a.i - b.i;
+          var p = vals[a.i], q = vals[b.i];
+          if (p[0] == null || q[0] == null) return p[0] == null && q[0] == null ? a.i - b.i : p[0] == null ? 1 : -1; /* 빈칸은 맨 뒤 */
+          for (var i = 0; i < p.length; i++) {
+            var c = typeof p[i] === "number" && typeof q[i] === "number" ? p[i] - q[i] : textCmp(p[i], q[i]);
+            if (c) return c * nv.dir;
+          }
+          return a.i - b.i;
         });
-        $("nvList").innerHTML = '<p class="nv-total"><strong>' + esc(nv.b || "모든 단지") + "</strong> " + list.length + "건</p>" +
-          (list.length ? "" : '<div class="empty">조건에 맞는 매물이 없습니다.</div>') +
-          list.slice(0, nv.show).map(function (x) {
-            var o = x.o, n = hasSeeker ? hits(x).length : 0, old = o.date && daysUntil(o.date) < -14;
-            return '<article class="card nv-card"><div class="card-top"><span class="card-name">' + esc(o.b) + (o.dong ? " " + esc(o.dong) : "") + "</span></div>" +
-              '<div class="nv-price"><span class="chip chip-trade-' + esc(o.t) + '">' + esc(o.t) + "</span><b>" + esc(naverPrice(o)) + "</b></div>" +
-              '<p class="nv-spec">' + esc([o.sup ? "공급 " + o.sup : "", o.ex ? "전용 " + o.ex : "", o.fl, o.dir].filter(Boolean).join(" · ")) + "</p>" +
-              (o.note ? '<p class="nv-note">' + esc(o.note) + "</p>" : "") +
-              '<p class="nv-sub">' + (o.agent ? esc(o.agent) + " · " : "") + '<span class="' + (old ? "old" : "") + '">확인 ' + esc(fmtDateDot(o.date) || "날짜 없음") + "</span></p>" +
-              (n ? '<button type="button" class="btn-match" data-nm="' + x.i + '">🙋 찾는고객 ' + n + "명 보기</button>" : "") +
-              '<div class="card-btns">' + (o.link ? '<a class="btn-edit nv-link" href="' + esc(o.link) + '" target="_blank" rel="noopener noreferrer">네이버에서 보기</a>' : "") +
-              '<button type="button" class="btn-copy" data-nreg="' + x.i + '">내 매물로 등록</button></div></article>';
-          }).join("") +
-          (list.length > nv.show ? '<button type="button" class="bulk-btn line" data-nmore="1">더 보기 (' + (list.length - nv.show) + "건 남음)</button>" : "");
+      }
+      /* 리스트에서는 앱에서 쓰는 짧은 건물 이름으로 (하나로 정해지지 않으면 네이버 이름 그대로) */
+      function naverShort(name) { var c = naverCats(name); return c.length === 1 && c[0] !== "기타오피스텔" ? c[0] : String(name).replace(/^별내(?=자이)/, "").replace(/^자이더스타(?=이그제큐티브)/, ""); }
+      function naverSub(o) {
+        var old = o.date && daysUntil(o.date) < -14;
+        return '<span class="' + (old ? "old" : "") + '">확인 ' + esc(fmtDateDot(o.date) || "날짜 없음") + "</span>";
+      }
+      function naverCard(x, n) {
+        var o = x.o;
+        return '<article class="card nv-card"><div class="card-top"><span class="card-name">' + (agentKey(o.agent) === MY_AGENT ? markHtml("mine") : "") + esc(o.b) + (o.dong ? " " + esc(o.dong) : "") + "</span></div>" +
+          '<div class="nv-price"><span class="chip chip-trade-' + esc(o.t) + '">' + esc(o.t) + "</span><b>" + esc(naverPrice(o)) + "</b></div>" +
+          '<p class="nv-spec">' + esc([o.sup ? "공급 " + o.sup : "", o.ex ? "전용 " + o.ex : "", o.fl, o.dir].filter(Boolean).join(" · ")) + "</p>" +
+          (o.note ? '<p class="nv-note">' + esc(o.note) + "</p>" : "") +
+          '<p class="nv-sub">' + (o.agent ? "<b>" + esc(o.agent) + "</b>" : "부동산명 없음") + " · " + naverSub(o) + "</p>" +
+          (n ? '<button type="button" class="btn-match" data-nm="' + x.i + '">🙋 찾는고객 ' + n + "명 보기</button>" : "") +
+          '<div class="card-btns">' + (o.link ? '<a class="btn-edit nv-link" href="' + esc(o.link) + '" target="_blank" rel="noopener noreferrer">네이버에서 보기</a>' : "") +
+          '<button type="button" class="btn-copy" data-nreg="' + x.i + '">내 매물로 등록</button></div></article>';
+      }
+      var NAVER_COLS = [["b", "단지"], ["dong", "동"], ["price", "거래/금액"], ["fl", "층"], ["sup", "공급"], ["ex", "전용"], ["dir", "방향"],
+        ["agent", "부동산명"], ["date", "확인일"], ["note", "특징"], ["hit", "맞는고객"], ["", "등록"]];
+      function naverTable(list, hits) {
+        var have = {}, keys = naverKeys();
+        customers.forEach(function (c) { if (c.naverKey) have[c.naverKey] = 1; });
+        return '<div class="list-scroll"><table class="list-table nv-table"><thead><tr>' + NAVER_COLS.map(function (c) {
+          var on = nv.sort === c[0];
+          return !c[0] ? "<th><span>" + c[1] + "</span></th>" : "<th" + (on ? ' class="sorted"' : "") + ' aria-sort="' + (on ? (nv.dir === 1 ? "ascending" : "descending") : "none") + '"><button type="button" class="sort-btn" data-ncol="' + c[0] + '">' +
+            c[1] + (on ? ' <span class="sort-arrow" aria-hidden="true">' + (nv.dir === 1 ? "▲" : "▼") + "</span>" : "") + "</button></th>";
+        }).join("") + "</tr></thead><tbody>" + list.map(function (x) {
+          var o = x.o, n = hits(x).length, done = have[keys[x.i]];
+          function td(v) { return "<td>" + (v ? esc(v) : "–") + "</td>"; }
+          return '<tr data-nrow="' + x.i + '"><td>' + (agentKey(o.agent) === MY_AGENT ? markHtml("mine") : "") + esc(naverShort(o.b)) + "</td>" + '<td class="td-ho">' + esc(o.dong || "–") + "</td>" +
+            '<td><span class="chip chip-trade-' + esc(o.t) + '">' + esc(o.t) + '</span> <span class="td-price">' + esc(naverPrice(o)) + "</span></td>" +
+            td(o.fl) + td(o.sup) + td(o.ex) + td(o.dir) + td(o.agent) + '<td class="nv-sub">' + naverSub(o).replace("확인 ", "") + "</td>" + td(o.note) +
+            "<td>" + (n ? '<button type="button" class="nv-hit" data-nm="' + x.i + '">' + n + "명</button>" : "–") + "</td>" +
+            '<td><span class="row-btns"><button type="button" class="' + (done ? "nv-done" : "btn-copy") + '" data-nreg="' + x.i + '">' + (done ? "등록됨" : "등록") + "</button></span></td></tr>";
+        }).join("") + "</tbody></table></div>";
       }
       /* 등록 창에 내용을 채워 연다. 호수·연락처는 엑셀에 없어 직접 적어야 한다 */
       /* 메모: 층 · 특징 · 중개사무소 · 확인일 */
       function naverMemo(o, mine) {
         return [mine ? "" : "네이버 참고: " + o.b, o.fl, o.p[1] != null || (o.r && o.r[1] != null) ? "가격 " + naverPrice(o) : "", o.note,
-          mine ? "" : o.agent, o.date ? (mine ? "네이버 확인 " : "확인 ") + fmtDateDot(o.date) : ""].filter(Boolean).join(" · ");
+          o.agent, o.date ? (mine ? "네이버 확인 " : "확인 ") + fmtDateDot(o.date) : ""].filter(Boolean).join(" · ");
       }
       /* 같은 매물을 두 번 등록하지 않기 위한 표시. 가격·특징이 바뀌어도 같은 건으로 본다.
          조건이 똑같은 매물이 여러 건이면 순번을 붙여 구분한다 */
@@ -3329,34 +3563,76 @@
         var a = parsePrice(c.price, c.tradeType);
         return !a || a.dep !== o.p[0] || (o.t === "월세" && (a.rent || 0) !== (o.r ? o.r[0] : 0));
       }
+      /* 일괄등록 = 네이버에서 가져온 매물을 새 자료로 교체. 본인이 직접 입력한 매물은 건드리지 않는다.
+         fresh 새로 / keep 새 자료에도 있어 남김 / self 본인 매물과 같아 제외 / dup 파일 안 중복 / del 새 자료에 없어 삭제 */
+      function planMyNaver() {
+        var list = myNaver(), plan = { total: list.length, fresh: [], keep: [], self: [], dup: [], del: [], price: 0 }, stay = {};
+        list.forEach(function (x) {
+          if (x.old && isNaverRec(x.old)) { plan.keep.push(x); stay[x.old.id] = 1; if (priceDiffers(x.old, x.o)) plan.price++; }
+          else if (x.old) plan.self.push(x);
+          else if (x.dup) plan.dup.push(x);
+          else plan.fresh.push(x);
+        });
+        plan.del = customers.filter(function (c) { return isNaverRec(c) && !stay[c.id]; });
+        plan.todo = plan.total ? plan.fresh.length + plan.del.length + plan.price : 0;
+        return plan;
+      }
+      /* 네이버 자료에는 없고 사용자가 직접 채운 내용 */
+      function ownInfo(c) {
+        return [realHo(c) ? "호수" : "", c.landlordName || c.landlordPhone ? "임대인" : "", c.tenantName || c.tenantPhone ? "임차인" : "", c.expiryDate ? "계약만기일" : "",
+          c.nextContact ? "다음연락일" : "", ["진행중", "공실"].indexOf(c.status) < 0 ? "상태 " + c.status : ""].filter(Boolean);
+      }
       function openMyNaver() {
-        var list = myNaver(), fresh = list.filter(function (x) { return !x.old && !x.dup; }), changed = list.filter(function (x) { return x.old && priceDiffers(x.old, x.o); });
+        var p = planMyNaver(), risky = p.del.filter(function (c) { return ownInfo(c).length; }).length;
+        function item(cls, label, name, line, why) {
+          return '<div class="bulk-item ' + cls + '"><i>' + label + "</i><div><b>" + esc(name) + "</b> " + esc(line) + (why ? '<span class="why">' + esc(why) + "</span>" : "") + "</div></div>";
+        }
+        function unit(x) { return naverCats(x.o.b)[0] + " " + x.o.dong; }
+        function spec(o) { return [o.t + " " + naverPrice(o), o.sup, o.fl, o.dir, o.note].filter(Boolean).join(" · "); }
         $("bulkTitle").textContent = "내 매물로 일괄등록";
-        $("bulkBody").innerHTML = '<div class="bulk-sum"><span>새로 등록 <b>' + fresh.length + "</b></span><span>같은 물건 제외 <b>" + (list.length - fresh.length) + "</b></span></div>" +
-          '<p class="bulk-tip">' + esc(MY_AGENT) + " 매물입니다. 호수와 임대인 연락처는 엑셀에 없으니 등록한 뒤 <b>수정</b>에서 채워 주세요. 상태는 <b>진행중</b>으로 들어갑니다.</p>" +
-          (changed.length ? '<p class="bulk-tip">이미 등록한 매물 중 ' + changed.length + "건은 네이버 가격과 다릅니다. 자동으로 고치지 않으니 확인해 주세요.</p>" : "") +
-          '<div class="bulk-list">' + fresh.concat(list.filter(function (x) { return x.old || x.dup; })).map(function (x) {
-            var o = x.o, diff = x.old && priceDiffers(x.old, o);
-            return '<div class="bulk-item ' + (x.old || x.dup ? "skip" : "add") + '"><i>' + (x.old || x.dup ? "제외" : "새로") + "</i><div><b>" + esc(naverCats(o.b)[0] + " " + o.dong) + "</b> " + esc(o.t + " " + naverPrice(o)) +
-              '<br>' + esc([o.sup, o.fl, o.dir, o.note].filter(Boolean).join(" · ")) + (diff ? '<span class="why">내 매물 금액: ' + esc(x.old.price || "없음") + "</span>" : "") +
-              (x.dup ? '<span class="why">파일 안에 같은 물건이 또 있습니다</span>' : x.old ? '<span class="why">이미 등록됨: ' + esc(titleOf(x.old)) + "</span>" : "") + "</div></div>";
-          }).join("") + "</div>" +
-          '<div class="bulk-foot"><button type="button" class="bulk-btn line" data-bulk="done">닫기</button><button type="button" class="bulk-btn" data-bulk="nsave"' + (fresh.length ? "" : " disabled") + ">" +
-          (fresh.length ? fresh.length + "건 내 매물로 등록" : "새로 등록할 매물이 없습니다") + "</button></div>";
+        $("bulkBody").innerHTML = '<div class="bulk-sum"><span>새로 <b>' + p.fresh.length + "</b></span><span>유지 <b>" + p.keep.length + '</b></span><span class="' + (p.del.length ? "bad" : "") + '">삭제 <b>' + p.del.length + "</b></span></div>" +
+          '<p class="bulk-tip">네이버에서 가져온 매물(<b>네</b>)을 새 자료로 바꿉니다. 직접 입력한 매물(<b>본</b>)은 그대로 둡니다.</p>' +
+          '<p class="bulk-tip">새 자료에도 있는 매물은 적어 둔 호수·연락처를 남기고 금액만 네이버에 맞춥니다.</p>' +
+          (risky ? '<p class="bulk-err">삭제할 매물 중 ' + risky + "건에는 직접 적은 내용이 있습니다. 아래에서 확인해 주세요.</p>" : "") +
+          '<div class="bulk-list">' +
+          p.del.slice().sort(function (a, b) { return ownInfo(b).length - ownInfo(a).length; }).map(function (c) {
+            var info = ownInfo(c);
+            return item("bad", "삭제", titleOf(c), [c.tradeType + " " + c.price, c.size, c.direction].filter(Boolean).join(" · "), info.length ? "직접 적은 내용: " + info.join(", ") : "");
+          }).join("") +
+          p.fresh.map(function (x) { return item("add", "새로", unit(x), spec(x.o)); }).join("") +
+          p.keep.map(function (x) { return item("upd", "유지", titleOf(x.old), spec(x.o), priceDiffers(x.old, x.o) ? "금액 " + (x.old.price || "없음") + " → " + naverPriceMin(x.o) : ""); }).join("") +
+          p.self.map(function (x) { return item("skip", "제외", unit(x), spec(x.o), "본인이 등록한 매물과 같음: " + titleOf(x.old)); }).join("") +
+          p.dup.map(function (x) { return item("skip", "제외", unit(x), spec(x.o), "파일 안에 같은 물건이 또 있습니다"); }).join("") + "</div>" +
+          '<div class="bulk-foot"><button type="button" class="bulk-btn line" data-bulk="done">닫기</button><button type="button" class="bulk-btn" data-bulk="nsave"' + (p.todo ? "" : " disabled") + ">" +
+          (p.todo ? "새 자료로 바꾸기" : "바뀐 내용이 없습니다") + "</button></div>";
         $("bulkOverlay").classList.add("open");
         $("bulkOverlay").querySelector(".sheet").scrollTop = 0;
       }
       function saveMyNaver() {
-        var now = Date.now(), fresh = myNaver().filter(function (x) { return !x.old && !x.dup; });
-        if (!fresh.length) return;
+        var p = planMyNaver();
+        if (!p.todo) return;
+        if (!p.del.length) { applyMyNaver(); return; }
+        askConfirm("네이버에서 가져온 매물 중 새 자료에 없는 <strong>" + p.del.length + "건</strong>을 삭제할까요?<br>직접 입력한 매물은 지우지 않습니다.", "삭제하고 등록", applyMyNaver);
+      }
+      function applyMyNaver() {
+        var now = Date.now(), p = planMyNaver(), gone = {}, next = {};
+        p.del.forEach(function (c) { gone[c.id] = 1; });
+        p.keep.forEach(function (x) { next[x.old.id] = x; });
         bulkUndo = customers;
-        customers = customers.concat(fresh.map(function (x, n) {
+        customers = customers.filter(function (c) { return !gone[c.id]; }).map(function (c) {
+          var x = next[c.id];
+          if (!x) return c;
+          var diff = priceDiffers(c, x.o), date = x.o.date ? "네이버 확인 " + fmtDateDot(x.o.date) : "";
+          return Object.assign({}, c, { naverKey: x.key, price: diff ? naverPriceMin(x.o) : c.price, updatedAt: diff ? now : c.updatedAt,
+            memo: date ? String(c.memo || "").replace(/네이버 확인 \d{4}\.\d{2}\.\d{2}/, date) : c.memo });
+        }).concat(p.fresh.map(function (x, n) {
           var o = x.o;
           return normalize({ id: now + "-n" + n + "-" + Math.random().toString(36).slice(2, 8), kind: "매물", category: naverCats(o.b)[0], tradeType: o.t, dong: o.dong, ho: "",
-            direction: o.dir, size: o.sup, price: naverPriceMin(o), status: "진행중", memo: naverMemo(o, true), naverKey: x.key, createdAt: now, updatedAt: now + fresh.length - n });
+            direction: o.dir, size: o.sup, price: naverPriceMin(o), status: "진행중", memo: naverMemo(o, true), naverKey: x.key, createdAt: now, updatedAt: now + p.fresh.length - n });
         }));
         save(); render();
-        $("bulkBody").innerHTML = '<p class="bulk-done">✓ ' + fresh.length + '건을 내 매물로 등록했습니다.</p><p class="bulk-tip">매물 탭에서 "호수 미입력" 표시가 있는 건을 눌러 호수와 연락처를 채워 주세요.</p>' +
+        $("bulkBody").innerHTML = '<p class="bulk-done">✓ ' + ["새로 " + p.fresh.length + "건", "유지 " + p.keep.length + "건", "삭제 " + p.del.length + "건"].join(" · ") + "</p>" +
+          (p.fresh.length ? '<p class="bulk-tip">매물 탭에서 "호수 미입력" 표시가 있는 건을 눌러 호수와 연락처를 채워 주세요.</p>' : "") +
           '<div class="bulk-foot"><button type="button" class="bulk-btn line" data-bulk="nundo">되돌리기</button><button type="button" class="bulk-btn" data-bulk="nview">매물 탭에서 보기</button></div>';
       }
       function naverRegister(o) {
@@ -3388,6 +3664,7 @@
         askConfirm("올린 네이버 매물 <strong>" + naver.list.length + "건</strong>을 비울까요?<br>내 매물과 고객은 그대로 있습니다.", "비우기", function () {
           naver = { file: "", at: 0, list: [] };
           try { localStorage.removeItem(NAVER_KEY); } catch (e) {}
+          mirrorPut("naver", null);
           render(); toast("네이버 매물을 비웠습니다.");
         });
       });
@@ -3400,7 +3677,8 @@
           var apply = function () {
             try { localStorage.setItem(NAVER_KEY, JSON.stringify(next)); }
             catch (e) { toast("저장공간이 부족해 올리지 못했습니다."); return; }
-            naver = next; nv = { b: "", t: "", sort: nv.sort, match: false, show: 50 }; $("nvSearch").value = "";
+            mirrorPut("naver", next);
+            naver = next; nv = { b: "", t: "", sort: nv.sort, dir: nv.dir, match: false, show: 50, view: nv.view }; $("nvSearch").value = "";
             render();
             toast(info.list.length + "건을 올렸습니다." + (info.dup ? " (같은 줄 " + info.dup + "건 제외)" : "") + (info.bad ? " (읽지 못한 줄 " + info.bad + "건)" : ""));
           };
@@ -3410,14 +3688,36 @@
           toast(/[가-힣]/.test(e.message) ? e.message : "파일을 읽을 수 없습니다. .xlsx로 다시 저장해 주세요.");
         }
       });
-      $("naverView").addEventListener("click", function (e) {
+      function naverClick(e) {
         var b = e.target.closest("button");
-        if (!b) return;
+        if (!b) {
+          var tr = e.target.closest("tr[data-nrow]");
+          if (tr) { /* 줄을 누르면 카드로 크게 */
+            var ri = Number(tr.getAttribute("data-nrow")), rx = { o: naver.list[ri], i: ri };
+            $("detailTitle").textContent = "네이버매물";
+            $("detailBody").innerHTML = naverCard(rx, naverMatches(rx.o).length);
+            $("detailOverlay").classList.add("open");
+            $("detailOverlay").querySelector(".sheet").scrollTop = 0;
+          }
+          return;
+        }
         if (b.hasAttribute("data-nt")) { nv.t = b.getAttribute("data-nt"); nv.show = 50; renderNaver(); }
         else if (b.hasAttribute("data-nmatch")) { nv.match = !nv.match; nv.show = 50; renderNaver(); }
-        else if (b.hasAttribute("data-ns")) { nv.sort = b.getAttribute("data-ns"); nv.show = 50; renderNaver(); }
+        else if (b.hasAttribute("data-ns")) { nv.sort = b.getAttribute("data-ns"); nv.dir = Number(b.getAttribute("data-nd")); nv.show = 50; renderNaver(); }
+        else if (b.hasAttribute("data-ncol")) {
+          var col = b.getAttribute("data-ncol");
+          if (nv.sort === col) nv.dir = -nv.dir; else { nv.sort = col; nv.dir = col === "date" || col === "hit" ? -1 : 1; }
+          renderNaver();
+        }
+        else if (b.hasAttribute("data-nv")) {
+          nv.view = b.getAttribute("data-nv"); nv.show = 50;
+          if (nv.view === "card" && nv.sort !== "date" && nv.sort !== "price") { nv.sort = "date"; nv.dir = -1; }
+          try { localStorage.setItem(NV_VIEW_KEY, nv.view); } catch (e2) {}
+          renderNaver();
+        }
         else if (b.hasAttribute("data-nmore")) { nv.show += 100; renderNaver(); }
         else if (b.hasAttribute("data-nreg")) {
+          closeDetail();
           var ro = naver.list[Number(b.getAttribute("data-nreg"))], rk = naverKeys()[naver.list.indexOf(ro)];
           var same = customers.find(function (c) { return c.naverKey === rk || sameNaverUnit(c, ro); });
           if (same) askConfirm("같은 물건이 이미 내 매물에 있습니다.<br><strong>" + esc(titleOf(same)) + "</strong> " + esc(same.tradeType + " " + same.price) + "<br>그래도 등록할까요?", "등록하기", function () { naverRegister(ro); }, false);
@@ -3433,7 +3733,9 @@
           $("detailOverlay").classList.add("open");
           $("detailOverlay").querySelector(".sheet").scrollTop = 0;
         }
-      });
+      }
+      $("naverView").addEventListener("click", naverClick);
+      $("detailBody").addEventListener("click", function (e) { if (e.target.closest("[data-nreg], [data-nm]")) naverClick(e); });
 
       /* ---------- 같은 물건 정리 (매물) ---------- */
       var DUP_OK_KEY = "budongsan-dup-ok", dupOk = {}, dupPick = {};
@@ -3490,7 +3792,7 @@
               g.map(function (c) {
                 var on = !!dupPick[c.id];
                 return '<button type="button" class="dup-item' + (on ? " on" : "") + '" aria-pressed="' + on + '" data-dup="' + esc(c.id) + '"><i>' + (on ? "삭제" : "남김") + "</i><span><b>" +
-                  esc(titleOf(c)) + "</b> " + esc([c.price, c.size, c.direction, c.status].filter(Boolean).join(" · ")) +
+                  naverMark(c) + esc(titleOf(c)) + "</b> " + esc([c.price, c.size, c.direction, c.status].filter(Boolean).join(" · ")) +
                   "<span>" + (c.landlordName || c.landlordPhone ? "임대인 " + esc([c.landlordName, c.landlordPhone].filter(Boolean).join(" ")) : "연락처 없음") + " · " + dupDate(c) + "</span>" +
                   (c.memo ? "<span>" + esc(c.memo.length > 70 ? c.memo.slice(0, 70) + "…" : c.memo) + "</span>" : "") + "</span></button>";
               }).join("") + '<button type="button" class="dup-no" data-dupno="' + gi + '">서로 다른 물건입니다</button></section>';
@@ -3515,7 +3817,7 @@
           });
           bulkUndo = customers;
           customers = customers.filter(function (c) { return !dupPick[c.id]; }).map(function (c) {
-            return moved[c.id] ? Object.assign({}, c, { naverKey: moved[c.id] }) : c;
+            return moved[c.id] ? Object.assign({}, c, { naverKey: moved[c.id], own: !isNaverRec(c) }) : c;
           });
           dupPick = {}; save(); render();
           $("bulkBody").innerHTML = '<p class="bulk-done">✓ ' + n + '건을 삭제했습니다.</p><div class="bulk-foot"><button type="button" class="bulk-btn line" data-bulk="dupundo">되돌리기</button><button type="button" class="bulk-btn" data-bulk="done">확인</button></div>';
@@ -3550,6 +3852,7 @@
 
       /* 옛 형식으로 저장돼 있던 데이터를 새 형식으로 다시 저장해 둔다 */
       if (customers.length > 0) save();
+      startMirror();
       render();
 
       /* ---------- 휴대폰 뒤로가기: 앱이 꺼지지 않고 열린 창만 닫기 ---------- */
