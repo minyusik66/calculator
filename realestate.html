@@ -636,6 +636,85 @@
       .backup-note span { flex: 1; font-size: 14.5px; font-weight: 700; line-height: 1.4; color: #7a4700; }
       .backup-note button { min-height: 44px; padding: 0 12px; border-radius: 9px; border: 1.5px solid #e0c080; background: #fff; font-weight: 700; font-size: 14.5px; white-space: nowrap; }
       .backup-note .go { background: #9a5b00; border-color: #9a5b00; color: #fff; }
+
+      /* 위쪽 칸 높이 줄이기: 목록이 더 많이 보이게 */
+      .wrap { padding-top: 6px; }
+      .kind-tabs { margin-bottom: 6px; }
+      .kind-tabs .kind-tab, .kind-tabs .match-tab { min-height: 48px; padding: 3px 4px; gap: 1px; }
+      .search-box input, .btn-add { height: 38px; }
+      .tabs { margin-top: 6px; }
+      .tab, .tab:first-child, .tabs .tab-pick { min-height: 38px; }
+      .summary-bar { margin-top: 6px; }
+      .summary-chips { gap: 5px; }
+      .sum-chip { min-height: 32px; padding: 0 8px; font-size: 12.5px; }
+      .summary-chips .link-naver { min-height: 32px; padding: 0 8px; font-size: 12.5px; }
+      .list-head { margin: 6px 2px 5px; }
+      .view-toggle button { min-height: 32px; padding: 0 13px; }
+      .bottom-bar { padding-top: 5px; padding-bottom: calc(5px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+      .bottom-inner button, .bottom-inner .btn-excel { min-height: 40px; }
+      body { padding-bottom: calc(66px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+      .list-scroll { max-height: max(340px, calc(100dvh - 290px)); }
+
+      /* 위쪽 화면 정리: 같은 크기 칸, 선택한 것만 색 */
+      .kind-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; padding: 3px; margin-bottom: 8px; background: #dfe5ed; border-radius: 12px; }
+      .kind-tabs .kind-tab, .kind-tabs .match-tab {
+        min-height: 46px; padding: 3px 2px; gap: 0; border: none; border-radius: 9px; background: transparent; color: #4a5a6e;
+        font-size: 15px; letter-spacing: -0.04em; overflow: hidden;
+      }
+      .kind-tabs .kind-count, .kind-tabs .kind-tab.on .kind-count, .kind-tabs .naver-tab.on .kind-count {
+        padding: 0; background: none; color: inherit; font-size: 12.5px; font-weight: 600; line-height: 1.3; opacity: 0.85;
+      }
+      .kind-tabs .kind-tab.on, .kind-tabs .naver-tab.on { box-shadow: 0 1px 3px rgba(20, 40, 70, 0.22); }
+      .topbar, .tabs { gap: 7px; }
+      .tabs, .tabs:has(.tab) { display: flex; margin-top: 7px; }
+      .tabs .tab, .tabs .tab:first-child { flex: 0 0 auto; min-width: 62px; min-height: 40px; padding: 0 12px; }
+      .tabs .tab .tab-label { font-size: 15px; }
+      .tabs .tab-pick { flex: 1; min-height: 40px; }
+      .tabs .link-naver { flex: 0 0 auto; min-height: 40px; margin: 0; padding: 0 10px; border: 1.5px solid #c9d3df; background: #fff; color: #0a7a3d; font-size: 14px; letter-spacing: -0.04em; }
+      .search-box input, .btn-add { height: 40px; }
+      .summary-bar { display: block; margin-top: 7px; }
+      .stats { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0; overflow: hidden; background: #fff; border: 1.5px solid #c9d3df; border-radius: 11px; }
+      .stats .stat {
+        min-width: 0; min-height: 48px; padding: 4px 1px; border: none; border-left: 1px solid #e3e9f1; border-radius: 0; background: #fff; color: #4a5a6e;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.25;
+      }
+      .stats .stat:first-child { border-left: none; }
+      .stat b { font-size: 17px; font-weight: 800; color: #1c2430; }
+      .stat span { max-width: 100%; font-size: 12.5px; font-weight: 600; letter-spacing: -0.05em; white-space: nowrap; }
+      .stat.zero b { color: #7a8798; font-weight: 600; }
+      .stat.warn b { color: #d92d20; }
+      .stats .stat.on, .stats .stat.on b { color: #fff; }
+      .stats .stat.on { background: #1663c7; }
+      body[data-kind="찾는고객"] .stats .stat.on { background: #6d3fc0; }
+      body[data-view="naver"] .stats .stat.on { background: #0a7a3d; }
+      .dup-bar { width: 100%; min-height: 40px; margin-top: 7px; padding: 0 12px; border: none; border-radius: 10px; background: #fff3d9; color: #7a4700; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; }
+      .list-head { margin: 9px 2px 6px; }
+      .view-toggle { padding: 2px; border: none; background: #dfe5ed; border-radius: 9px; }
+      .view-toggle button, .view-toggle button + button { min-height: 32px; border: none; border-radius: 7px; }
+      .view-toggle button.on { background: #fff; color: #1c2430; box-shadow: 0 1px 2px rgba(20, 40, 70, 0.2); }
+
+      /* 네이버매물 화면 정리 */
+      .kind-tabs .naver-tab.on { background: #0a7a3d; color: #fff; }
+      #naverView .nv-row { gap: 7px; }
+      #naverView #nvUpload, #naverView .link-naver { flex: 1; min-height: 40px; margin: 0; justify-content: center; border: 1.5px solid #c9d3df; border-radius: 9px; background: #fff; color: #0a7a3d; font-size: 14.5px; font-weight: 800; }
+      #naverView .nv-info { margin-bottom: 8px; font-size: 13px; }
+      #naverView .nv-mine:not([hidden]) { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 10px; font-size: 15px; letter-spacing: -0.03em; white-space: nowrap; }
+      #naverView .nv-mine small { display: inline; font-size: 15px; font-weight: 700; }
+      #naverView .tab-pick { min-height: 40px; }
+      #nvSort { gap: 0; padding: 2px; background: #dfe5ed; border-radius: 9px; }
+      #naverView #nvSort button { min-height: 34px; border: none; border-radius: 7px; background: transparent; color: #4a5a6e; }
+      #naverView #nvSort button.on { background: #fff; color: #1c2430; box-shadow: 0 1px 2px rgba(20, 40, 70, 0.2); }
+
+      /* 조건 칸: "이름(건수)" 한 줄 */
+      .stats { display: flex; }
+      .stats .stat { flex: 1 0 auto; min-height: 38px; padding: 0 4px; font-size: inherit; }
+      .stat span { max-width: none; font-size: inherit; font-weight: 700; letter-spacing: -0.04em; }
+      .stat b { margin-left: 1px; font-size: inherit; font-weight: 800; color: #1663c7; }
+      body[data-kind="찾는고객"] .stat b { color: #6d3fc0; }
+      body[data-view="naver"] .stat b { color: #0a7a3d; }
+      .stats .stat.zero, .stats .stat.zero b { color: #6b7a8d; font-weight: 600; }
+      .stats .stat.warn b { color: #d92d20; }
+      .stats .stat.on, .stats .stat.on b { color: #fff; }
     </style>
   </head>
   <body>
@@ -656,7 +735,7 @@
         <div id="nvTools" hidden>
           <div class="nv-row"><button type="button" class="tab-pick" id="nvPick" aria-haspopup="true">모든 단지</button></div>
           <div class="nv-row"><div class="search-box"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></span><input id="nvSearch" type="search" placeholder="동 · 면적 · 특징 · 중개사" aria-label="네이버매물 검색" autocomplete="off" /></div></div>
-          <div class="summary-chips" id="nvChips"></div>
+          <div id="nvChips"></div>
           <div class="seg2" id="nvSort"></div>
         </div>
         <div id="nvList"></div>
@@ -677,7 +756,7 @@
       <nav class="tabs main-only" id="tabs" aria-label="분류"></nav>
 
       <div class="summary-bar main-only">
-        <div class="summary-chips" id="summaryChips" aria-label="요약 필터"></div>
+        <div id="summaryChips" role="group" aria-label="요약 필터"></div>
       </div>
 
       <div class="list-head main-only">
@@ -1296,10 +1375,10 @@
         var pickedCount = customers.filter(function (c) { return c.kind === currentKind && inPicked(c); }).length;
         $("tabs").innerHTML =
           '<button type="button" class="tab' + (all ? " on" : "") + (overdue["전체"] > 0 ? " has-overdue" : "") +
-            '" data-tab="전체" aria-pressed="' + all + '"><span class="tab-label">전체</span>' +
-            '<span class="tab-count">' + countText("전체") + "</span></button>" +
+            '" data-tab="전체" aria-pressed="' + all + '"><span class="tab-label">전체</span></button>' +
           '<button type="button" class="tab-pick' + (all ? "" : " on") + '" id="tabPick" aria-haspopup="true">' +
-            (all ? "물건 선택" : esc(pickedText()) + " (" + (pickedCats().length === 1 ? countText(pickedCats()[0]) : pickedCount + "건") + ")") + "</button>";
+            (all ? "물건 선택" : esc(pickedText()) + " (" + (pickedCats().length === 1 ? countText(pickedCats()[0]) : pickedCount + "건") + ")") + "</button>" +
+          '<a class="link-naver" href="https://fin.land.naver.com/home" target="_blank" rel="noopener noreferrer">네이버부동산 ↗</a>';
         pickCounts = countText;
         fitTabLabels();
       }
@@ -1307,6 +1386,7 @@
       function fitTabLabels() {
         if (naverOn) return;
         fitTabPick();
+        fitStats($("summaryChips"));
         var labels = document.querySelectorAll(".tab-label");
         labels.forEach(function (el) {
           var size = 14;
@@ -1395,7 +1475,7 @@
       var resizeTimer = null;
       window.addEventListener("resize", function () {
         clearTimeout(resizeTimer);
-        resizeTimer = setTimeout(fitTabLabels, 120);
+        resizeTimer = setTimeout(function () { fitTabLabels(); fitStats($("nvChips")); }, 120);
       });
 
       /* ---------- 목록 ---------- */
@@ -1560,21 +1640,31 @@
             ]
           : [
               { key: null, label: "전체", count: base.length },
-              { key: "listed", label: "나와있는 매물", count: base.filter(isListed).length },
+              { key: "listed", label: "나와있음", full: "나와있는 매물", count: base.filter(isListed).length },
               { key: "공실", label: "공실", count: statusCount("공실") },
               { key: "임대중", label: "임대중", count: statusCount("임대중") },
-              { key: "notice", label: "갱신 통보기간", count: base.filter(isNotice).length, warn: true },
-              { key: "late", label: "만기 임박·지남", count: base.filter(isExpiryWarn).length, warn: true }
+              { key: "notice", label: "갱신통보", full: "갱신 통보기간", count: base.filter(isNotice).length, warn: true },
+              { key: "late", label: "만기임박", full: "만기 임박 또는 지남", count: base.filter(isExpiryWarn).length, warn: true }
             ];
-        $("summaryChips").innerHTML = defs.map(function (d) {
-          var on = summaryFilter === d.key;
-          return '<button type="button" class="sum-chip' + (on ? " on" : "") + (d.warn && d.count > 0 ? " warn" : "") +
-            '" data-summary="' + (d.key || "") + '" aria-pressed="' + (on ? "true" : "false") + '">' +
-            esc(d.label) + " <b>" + d.count + "</b></button>";
-        }).join("") + (function () {
+        $("summaryChips").innerHTML = '<div class="stats">' + defs.map(function (d) {
+          return statCell(d.label, d.count, summaryFilter === d.key, d.warn, 'data-summary="' + (d.key || "") + '"', d.full);
+        }).join("") + "</div>" + (function () {
           var n = currentKind === "매물" ? dupGroups().length : 0;
-          return n ? '<button type="button" class="sum-chip dup" data-opendup="1">같은 물건 <b>' + n + "</b>묶음</button>" : "";
-        })() + '<a class="link-naver" href="https://fin.land.naver.com/home" target="_blank" rel="noopener noreferrer">네이버부동산 ↗</a>';
+          return n ? '<button type="button" class="dup-bar" data-opendup="1"><span>같은 물건 ' + n + "묶음이 있습니다</span><span>정리하기 ›</span></button>" : "";
+        })();
+      }
+      /* 한 줄에 다 들어가도록 칸 글자를 모두 같은 크기로 맞춤 */
+      function fitStats(box) {
+        var row = box.querySelector(".stats");
+        if (!row || !row.clientWidth) return;
+        for (var s = 14.5; s >= 9; s -= 0.5) {
+          row.style.fontSize = s + "px";
+          if (row.scrollWidth <= row.clientWidth) break;
+        }
+      }
+      function statCell(label, count, on, warn, attr, full) {
+        return '<button type="button" class="stat' + (on ? " on" : "") + (count ? (warn ? " warn" : "") : " zero") + '" ' + attr +
+          ' aria-pressed="' + (on ? "true" : "false") + '" aria-label="' + esc((full || label) + " " + count + "건") + '"><span>' + esc(label) + "<b>(" + count + ")</b></span></button>";
       }
 
       function personRow(label, name, phone) {
@@ -1796,6 +1886,7 @@
         renderNaver();
         renderTabs();
         renderSummary();
+        fitTabLabels();
         $("btnViewCard").classList.toggle("on", viewMode === "card");
         $("btnViewList").classList.toggle("on", viewMode === "list");
         $("btnViewCard").setAttribute("aria-pressed", viewMode === "card" ? "true" : "false");
@@ -3140,25 +3231,26 @@
         var mine = has ? myNaver() : [], left = mine.filter(function (x) { return !x.old && !x.dup; }).length;
         $("nvMine").hidden = !mine.length;
         $("nvMine").classList.toggle("done", !left);
-        $("nvMine").innerHTML = esc(MY_AGENT) + "<small>" + (left ? left + "건 내 매물로 일괄등록" : mine.length + "건 모두 등록됨") + "</small>";
-        $("nvUpload").textContent = has ? "새 엑셀로 바꾸기" : "엑셀 올리기";
+        $("nvMine").innerHTML = esc(MY_AGENT) + "<small>" + (left ? left + "건 일괄등록" : mine.length + "건 모두 등록됨") + "</small>";
+        $("nvUpload").textContent = has ? "새 엑셀 올리기" : "엑셀 올리기";
         if (!has) {
           $("nvInfo").textContent = "";
           $("nvList").innerHTML = '<div class="empty"><span class="big">📄</span>네이버 매물 엑셀을 올리면 여기에서 볼 수 있습니다.<br>자료는 이 휴대폰에만 저장됩니다.</div>';
           return;
         }
         var d = new Date(naver.at);
-        $("nvInfo").textContent = (d.getMonth() + 1) + "월 " + d.getDate() + "일에 올린 자료 · 거래됐거나 가격이 바뀐 매물이 있을 수 있습니다.";
+        $("nvInfo").textContent = (d.getMonth() + 1) + "월 " + d.getDate() + "일 자료 · 지금은 거래됐거나 가격이 다를 수 있습니다.";
         $("nvPick").textContent = nv.b || "모든 단지";
         $("nvPick").classList.toggle("on", !!nv.b);
         var forT = naverFiltered("t"), list = naverFiltered();
         var cache = {};
         function hits(x) { return cache[x.i] || (cache[x.i] = naverMatches(x.o)); }
         var hasSeeker = customers.some(isSeeker), matched = hasSeeker ? list.filter(function (x) { return hits(x).length; }) : [];
-        $("nvChips").innerHTML = ["", "매매", "전세", "월세"].map(function (t) {
+        $("nvChips").innerHTML = '<div class="stats">' + ["", "매매", "전세", "월세"].map(function (t) {
           var n = t ? forT.filter(function (x) { return x.o.t === t; }).length : forT.length;
-          return '<button type="button" class="sum-chip' + (nv.t === t ? " on" : "") + '" data-nt="' + t + '" aria-pressed="' + (nv.t === t) + '">' + (t || "전체") + " <b>" + n + "</b></button>";
-        }).join("") + '<button type="button" class="sum-chip' + (nv.match ? " on" : "") + '" data-nmatch="1" aria-pressed="' + nv.match + '">고객과 맞는 매물 <b>' + matched.length + "</b></button>";
+          return statCell(t || "전체", n, nv.t === t, false, 'data-nt="' + t + '"');
+        }).join("") + statCell("고객맞춤", matched.length, nv.match, false, 'data-nmatch="1"', "고객과 맞는 매물") + "</div>";
+        fitStats($("nvChips"));
         if (nv.match) list = matched;
         $("nvSort").innerHTML = [["date", "최신순"], ["low", "낮은 가격"], ["high", "높은 가격"]].map(function (s) {
           return '<button type="button" data-ns="' + s[0] + '" class="' + (nv.sort === s[0] ? "on" : "") + '" aria-pressed="' + (nv.sort === s[0]) + '">' + s[1] + "</button>";
