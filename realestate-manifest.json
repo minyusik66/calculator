@@ -1,0 +1,32 @@
+{
+  "id": "realestate.html",
+  "name": "부동산 고객관리",
+  "short_name": "부동산 고객관리",
+  "description": "매물 · 찾는고객 관리",
+  "lang": "ko",
+  "start_url": "realestate.html",
+  "scope": "realestate.html",
+  "display": "standalone",
+  "background_color": "#eef1f5",
+  "theme_color": "#1663c7",
+  "icons": [
+    {
+      "src": "realestate-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "realestate-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "realestate-icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
