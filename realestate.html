@@ -656,7 +656,7 @@
       .list-scroll { max-height: max(340px, calc(100dvh - 290px)); }
 
       /* 위쪽 화면 정리: 같은 크기 칸, 선택한 것만 색 */
-      .kind-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; padding: 3px; margin-bottom: 8px; background: #dfe5ed; border-radius: 12px; }
+      .kind-tabs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.5fr); gap: 0; padding: 3px; margin-bottom: 8px; background: #dfe5ed; border-radius: 12px; }
       .kind-tabs .kind-tab, .kind-tabs .match-tab {
         min-height: 46px; padding: 3px 2px; gap: 0; border: none; border-radius: 9px; background: transparent; color: #4a5a6e;
         font-size: 15px; letter-spacing: -0.04em; overflow: hidden;
@@ -698,6 +698,9 @@
       #naverView .nv-row { gap: 7px; }
       #naverView #nvUpload, #naverView .link-naver { flex: 1; min-height: 40px; margin: 0; justify-content: center; border: 1.5px solid #c9d3df; border-radius: 9px; background: #fff; color: #0a7a3d; font-size: 14.5px; font-weight: 800; }
       #naverView .nv-info { margin-bottom: 8px; font-size: 13px; }
+      .empty, .bulk-tip, .bulk-step { word-break: keep-all; }
+      .pick-any { display: block; width: 100%; min-height: 44px; margin: 0 0 6px; padding: 4px; border: none; background: none; color: #1558ad; font-size: 14px; font-weight: 600; text-decoration: underline; word-break: keep-all; }
+      .pick-any[hidden] { display: none; }
       #naverView .nv-mine:not([hidden]) { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 10px; font-size: 15px; letter-spacing: -0.03em; white-space: nowrap; }
       #naverView .nv-mine small { display: inline; font-size: 15px; font-weight: 700; }
       #naverView .tab-pick { min-height: 40px; }
@@ -757,6 +760,7 @@
 
       <section id="naverView" aria-label="네이버매물">
         <div class="nv-row"><button type="button" class="bulk-btn down" id="nvUpload">엑셀 올리기</button><a class="link-naver" href="https://fin.land.naver.com/home" target="_blank" rel="noopener noreferrer">네이버부동산 ↗</a></div>
+        <button type="button" class="pick-any" id="nvUploadAny" hidden>파일이 안 보이면 다른 방법으로 찾기</button>
         <p class="nv-info" id="nvInfo"></p>
         <button type="button" class="nv-mine" id="nvMine" hidden></button>
         <div id="nvTools" hidden>
@@ -1489,7 +1493,21 @@
         fitTabLabels();
       }
       /* 탭 글자가 잘리지 않게 자동 축소 */
+      function fitKindTabs() {
+        var tabs = document.querySelectorAll("#kindTabs > button");
+        for (var s = 15; s >= 8; s -= 0.5) {
+          var over = false;
+          tabs.forEach(function (b) { b.style.fontSize = s + "px"; });
+          tabs.forEach(function (b) {
+            var g = document.createRange(); g.selectNodeContents(b);
+            if (g.getBoundingClientRect().width > b.clientWidth - 4) over = true;
+          });
+          if (!over) break;
+        }
+      }
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitKindTabs);
       function fitTabLabels() {
+        fitKindTabs();
         if (naverOn) return;
         fitPick($("tabPick"));
         fitStats($("summaryChips"));
@@ -3220,6 +3238,16 @@
 
       /* --- 화면 --- */
       var bulkRows = null, bulkUpdate = false, bulkUndo = null;
+      /* 엑셀 고르기. 안드로이드는 형식을 여러 개 적으면 카메라·사진 선택창을 띄우므로
+         엑셀 형식 하나만 적어 파일 목록이 바로 열리게 한다. any: 형식 제한 없이 고르기 */
+      var IS_ANDROID = /Android/i.test(navigator.userAgent);
+      function pickExcel(id, any) {
+        var el = $(id);
+        if (!el.dataset.accept) el.dataset.accept = el.accept;
+        el.accept = any ? "" : IS_ANDROID ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" : el.dataset.accept;
+        el.value = "";
+        el.click();
+      }
       function bulkStart(msg) {
         bulkRows = null; bulkUpdate = false; bulkUndo = null;
         $("bulkBody").innerHTML =
@@ -3227,6 +3255,7 @@
           '<button type="button" class="bulk-btn down" data-bulk="template">엑셀 양식 다운받기</button>' +
           '<p class="bulk-step"><b>2</b> 저장한 파일을 올립니다. 넣기 전에 먼저 확인할 수 있습니다.</p>' +
           '<button type="button" class="bulk-btn" data-bulk="file">작성한 파일 올리기</button>' +
+          (IS_ANDROID ? '<button type="button" class="pick-any" data-bulk="fileany">파일이 안 보이면 다른 방법으로 찾기</button>' : "") +
           (msg ? '<p class="bulk-err" role="alert">' + esc(msg) + "</p>" : "") +
           '<p class="bulk-tip">매물과 찾는고객을 한 파일에 같이 적을 수 있습니다. 이 앱에서 저장한 엑셀 파일도 고쳐서 다시 올릴 수 있습니다.</p>';
       }
@@ -3264,7 +3293,8 @@
       $("bulkOverlay").addEventListener("click", function (e) {
         var b = e.target.closest("[data-bulk]"), act = b && b.getAttribute("data-bulk");
         if (act === "template") { downloadBlob("부동산_일괄입력양식.xlsx", buildTemplate()); toast("양식을 저장했습니다."); }
-        else if (act === "file") { $("bulkFile").value = ""; $("bulkFile").click(); }
+        else if (act === "file") pickExcel("bulkFile");
+        else if (act === "fileany") pickExcel("bulkFile", true);
         else if (act === "back") bulkStart();
         else if (act === "skip" || act === "update") { bulkUpdate = act === "update"; bulkPreview(); }
         else if (act === "done") closeBulk();
@@ -3404,6 +3434,7 @@
         $("nvMine").classList.toggle("done", !plan.todo);
         $("nvMine").innerHTML = esc(MY_AGENT) + "<small>" + (left ? left + "건 일괄등록" : plan.todo ? "새 자료로 바꾸기" : plan.total + "건 모두 등록됨") + "</small>";
         $("nvUpload").textContent = has ? "새 엑셀 올리기" : "엑셀 올리기";
+        $("nvUploadAny").hidden = has || !IS_ANDROID;
         if (!has) {
           $("nvInfo").textContent = "";
           $("nvList").innerHTML = '<div class="empty"><span class="big">📄</span>네이버 매물 엑셀을 올리면 여기에서 볼 수 있습니다.<br>자료는 이 휴대폰에만 저장됩니다.</div>';
@@ -3659,7 +3690,8 @@
         openPick(this, [nv.b || "모든 단지"], true, false, function (v) { nv.b = v[0] === "모든 단지" ? "" : v[0]; nv.show = 50; renderNaver(); },
           ["모든 단지"].concat(names), function (n) { return naver.list.filter(function (o) { return n === "모든 단지" || o.b === n; }).length + "건"; });
       });
-      $("nvUpload").addEventListener("click", function () { $("naverFile").value = ""; $("naverFile").click(); });
+      $("nvUpload").addEventListener("click", function () { pickExcel("naverFile"); });
+      $("nvUploadAny").addEventListener("click", function () { pickExcel("naverFile", true); });
       $("nvClear").addEventListener("click", function () {
         askConfirm("올린 네이버 매물 <strong>" + naver.list.length + "건</strong>을 비울까요?<br>내 매물과 고객은 그대로 있습니다.", "비우기", function () {
           naver = { file: "", at: 0, list: [] };
