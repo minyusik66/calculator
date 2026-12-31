@@ -447,6 +447,7 @@
       .pick-panel button small { font-size: 13px; font-weight: 500; color: #5b6b7f; }
       .pick-panel button.on { background: #1663c7; border-color: #1663c7; color: #fff; }
       .pick-panel button.on small { color: #fff; }
+      .pick-panel.long button { height: auto; min-height: 48px; padding: 5px 6px; font-size: 14px; line-height: 1.25; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
       .pick-tip { grid-column: 1 / -1; margin: 4px 2px 0; font-size: 14px; color: #5b6b7f; }
       .pick-panel .pick-ok { background: #6d3fc0; border-color: #6d3fc0; color: #fff; }
       body[data-kind="찾는고객"] .pick-panel button.on { background: #6d3fc0; border-color: #6d3fc0; }
@@ -745,6 +746,18 @@
       .nv-hit { min-height: 30px; padding: 0 9px; border: none; border-radius: 7px; background: #f0e9fb; color: #5a2fa8; font-weight: 700; font-size: 0.92rem; }
       .nv-table .nv-done { background: #eceff3; color: #5b6b7f; }
       .toast { width: max-content; border-radius: 16px; line-height: 1.45; word-break: keep-all; }
+      /* 네이버매물 금액 필터 */
+      .nv-amt { display: flex; align-items: center; gap: 6px; margin-top: 7px; }
+      .nv-amt[hidden], .nv-on[hidden], .nv-hint[hidden] { display: none; }
+      .nv-amt > span { flex: 0 0 74px; font-size: 14px; font-weight: 700; color: #3c4a5c; white-space: nowrap; letter-spacing: -0.03em; }
+      .nv-amt i { flex: 0 0 auto; font-style: normal; color: #5b6b7f; }
+      .nv-amt input { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 4px 8px; border: 1.5px solid #c9d3df; border-radius: 9px; background: #fff; font-size: 16px; text-align: center; font-variant-numeric: tabular-nums; outline: none; }
+      .nv-amt input:focus { border-color: #0a7a3d; } .nv-amt input.bad { border-color: #d92d20; background: #fff5f4; }
+      .nv-hint { margin: 7px 2px 0; font-size: 13px; color: #5b6b7f; word-break: keep-all; }
+      .nv-on { display: flex; align-items: center; gap: 8px; margin-top: 7px; padding: 4px 4px 4px 11px; border-radius: 9px; background: #e4f3ea; }
+      .nv-on p { flex: 1; min-width: 0; margin: 0; font-size: 13.5px; font-weight: 700; line-height: 1.4; color: #0a5c2f; word-break: keep-all; overflow-wrap: anywhere; }
+      .nv-on.bad { background: #fff1f0; } .nv-on.bad p { color: #b42318; }
+      .nv-on button { flex: 0 0 auto; min-height: 40px; padding: 0 11px; border: 1.5px solid #0a7a3d; border-radius: 8px; background: #fff; color: #0a7a3d; font-size: 14px; font-weight: 800; white-space: nowrap; }
       .nv-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
       #naverView .nv-bar .nv-info { flex: 1; margin: 0 0 0 2px; word-break: keep-all; }
       .nv-share { flex: 0 0 auto; min-height: 40px; padding: 0 12px; border: 1.5px solid #c9d3df; border-radius: 9px; background: #fff; color: #334155; font-size: 14px; font-weight: 700; }
@@ -778,8 +791,13 @@
         <div class="nv-bar"><p class="nv-info" id="nvInfo"></p><button type="button" class="nv-share" id="nvShare">공유 설정</button></div>
         <button type="button" class="nv-mine" id="nvMine" hidden></button>
         <div id="nvTools" hidden>
-          <div class="nv-row"><button type="button" class="tab-pick" id="nvPick" aria-haspopup="true">모든 단지</button><div class="search-box"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></span><input id="nvSearch" type="search" placeholder="검색" aria-label="네이버매물 검색" autocomplete="off" /></div></div>
+          <div class="nv-row"><button type="button" class="tab-pick" id="nvAgent" aria-haspopup="true">모든 부동산</button><button type="button" class="tab-pick" id="nvPick" aria-haspopup="true">모든 단지</button></div>
+          <div class="nv-row"><div class="search-box"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></span><input id="nvSearch" type="search" placeholder="검색" aria-label="네이버매물 검색" autocomplete="off" /></div></div>
           <div id="nvChips"></div>
+          <p class="nv-hint" id="nvHint">매매·전세·월세를 고르면 금액으로 찾을 수 있습니다.</p>
+          <div class="nv-amt" data-amt="p" hidden><span id="nvAmtP"></span><input data-end="0" inputmode="decimal" autocomplete="off" placeholder="최저" /><i>~</i><input data-end="1" inputmode="decimal" autocomplete="off" placeholder="최고" /></div>
+          <div class="nv-amt" data-amt="r" hidden><span id="nvAmtR">월세(만)</span><input data-end="0" inputmode="decimal" autocomplete="off" placeholder="최저" /><i>~</i><input data-end="1" inputmode="decimal" autocomplete="off" placeholder="최고" /></div>
+          <div class="nv-on" id="nvOn" hidden><p id="nvOnText" aria-live="polite"></p><button type="button" id="nvReset">필터 초기화</button></div>
           <div class="seg2" id="nvSort"></div>
         </div>
         <div id="nvList"></div>
@@ -1574,6 +1592,8 @@
         pickItems = items || CATEGORIES; pickCountFn = countFn || pickCounts;
         pickDone = done; pickValues = values.slice(); pickWithCount = withCount; pickMulti = multi;
         var panel = $("pickPanel");
+        panel.classList.toggle("long", pickItems.length > 20); /* 중개사무소처럼 길고 많은 목록 */
+        panel.scrollTop = 0;
         $("pickOverlay").classList.add("open");
         drawPick();
         /* 누른 칸 바로 아래에 펼치고, 자리가 모자라면 화면 안으로 올린다 */
@@ -3346,7 +3366,9 @@
       var naver = { file: "", at: 0, list: [] }, naverOn = false;
       var NV_VIEW_KEY = "budongsan-naver-view";
       /* sort: 정렬 기준 열, dir: 1 오름차순 / -1 내림차순, view: list 또는 card */
-      var nv = { b: "", t: "", sort: "date", dir: -1, match: false, show: 50, view: "list" };
+      /* b 단지, a 중개사무소(띄어쓰기 뺀 이름, "-"는 표시 없음), t 거래종류, amt: 거래종류별로 적은 금액 글자 [최저, 최고] */
+      function nvNoAmt() { return { "매매": ["", ""], "전세": ["", ""], "월세": ["", ""], "월세료": ["", ""] }; }
+      var nv = { b: "", a: "", t: "", amt: nvNoAmt(), sort: "date", dir: -1, match: false, show: 50, view: "list" };
       try { if (localStorage.getItem(NV_VIEW_KEY) === "card") nv.view = "card"; } catch (e) {}
       try {
         var nvSaved = JSON.parse(localStorage.getItem(NAVER_KEY) || "null");
@@ -3428,11 +3450,87 @@
         render();
         window.scrollTo(0, 0);
       }
+      /* 금액칸 글자 -> 만원. 매매·전세는 100보다 작은 숫자를 억으로 읽는다 (5 -> 5억, 8500 -> 8,500만) */
+      function nvAmtNum(text, kind) {
+        var t = String(text).replace(/[\s,]/g, "");
+        if (!t) return null;
+        if (/^\d*\.?\d+$|^\d+\.$/.test(t)) {
+          var n = Number(t);
+          if ((kind === "매매" || kind === "전세") && n < 100) return Math.round(n * 10000);
+          return kind === "매매" || kind === "전세" ? parseAmount(String(Math.round(n))) : n;
+        }
+        var v = parseAmount(t, kind === "월세료");
+        return v == null ? NaN : v;
+      }
+      /* 거래종류별 범위. bad면 잘못 적은 것이라 그 칸은 걸러내지 않는다 */
+      function nvRange(kind) {
+        var a = nvAmtNum(nv.amt[kind][0], kind), b = nvAmtNum(nv.amt[kind][1], kind);
+        var bad = a !== a || b !== b ? "숫자" : a != null && b != null && a > b ? "순서" : "";
+        return { lo: bad ? null : a, hi: bad ? null : b, bad: bad, on: !bad && (a != null || b != null) };
+      }
+      function nvInRange(x, g) { /* 5억~5억5천처럼 범위인 매물은 겹치면 포함 */
+        if (!g.on) return true;
+        if (!x) return false;
+        var top = x[1] != null ? x[1] : x[0];
+        return (g.lo == null || Math.max(x[0], top) >= g.lo) && (g.hi == null || Math.min(x[0], top) <= g.hi);
+      }
+      function nvWon(n) { return n >= 10000 && n % 10000 === 0 ? fmtAmount(n) : fmtAmount(n) + "만"; }
+      function nvAgentOf(o) { return agentKey(o.agent) || "-"; }
+      /* 지금 걸린 필터를 말로 */
+      function nvFilterText() {
+        var out = [], bad = "";
+        if (nv.a) out.push(nvAgentName(nv.a));
+        if (nv.b) out.push(nv.b);
+        if (nv.t && (!nv.amt[nv.t] || !nvRange(nv.t).on)) out.push(nv.t);
+        [["매매", "매매가"], ["전세", "전세 보증금"], ["월세", "월세 보증금"], ["월세료", "월세"]].forEach(function (k) {
+          if (nv.t && k[0].indexOf(nv.t) !== 0) return; /* 지금 보는 거래종류의 금액만 */
+          var g = nvRange(k[0]);
+          if (g.bad) bad = k[1] + (g.bad === "순서" ? ": 최저가 최고보다 큽니다" : ": 숫자로 적어 주세요");
+          if (g.on) out.push(k[1] + " " + (g.lo == null ? nvWon(g.hi) + " 이하" : g.hi == null ? nvWon(g.lo) + " 이상" : nvWon(g.lo) + "~" + nvWon(g.hi)));
+        });
+        if (nv.match) out.push("고객맞춤");
+        if ($("nvSearch").value.trim()) out.push("검색 '" + $("nvSearch").value.trim() + "'");
+        return { text: out.join(" · "), bad: bad };
+      }
+      function nvAgentName(key) {
+        if (key === "-") return "중개사무소 표시 없음";
+        var o = naver.list.find(function (x) { return agentKey(x.agent) === key; });
+        return o ? o.agent : key;
+      }
+      function drawAmt() {
+        var t = nv.t, sale = t === "매매" || t === "전세";
+        $("nvHint").hidden = !!t && t !== "기타";
+        document.querySelectorAll(".nv-amt").forEach(function (row) {
+          var rent = row.getAttribute("data-amt") === "r", kind = rent ? "월세료" : t;
+          row.hidden = rent ? t !== "월세" : !(sale || t === "월세");
+          if (row.hidden) return;
+          if (!rent) $("nvAmtP").textContent = t === "매매" ? "매매가(억)" : t === "전세" ? "보증금(억)" : "보증금(만)";
+          var bad = nvRange(kind).bad;
+          row.querySelectorAll("input").forEach(function (el) {
+            var i = Number(el.getAttribute("data-end")), v = nv.amt[kind][i];
+            if (el.value !== v) el.value = v;
+            var n = nvAmtNum(v, kind);
+            el.classList.toggle("bad", bad === "순서" || n !== n);
+            el.setAttribute("aria-label", (rent ? "월세" : t === "매매" ? "매매가" : t + " 보증금") + (i ? " 최고" : " 최저"));
+          });
+        });
+        var f = nvFilterText();
+        $("nvOn").hidden = !f.text && !f.bad;
+        $("nvOn").classList.toggle("bad", !!f.bad);
+        $("nvOnText").textContent = f.bad || f.text;
+      }
+      function resetNvFilter() {
+        nv.b = ""; nv.a = ""; nv.t = ""; nv.amt = nvNoAmt(); nv.match = false; nv.show = 50; $("nvSearch").value = "";
+      }
       function naverFiltered(skip) {
-        var q = $("nvSearch").value.trim().toLowerCase();
+        var q = $("nvSearch").value.trim().toLowerCase(), amt = {};
+        ["매매", "전세", "월세", "월세료"].forEach(function (k) { amt[k] = nvRange(k); });
         return naver.list.map(function (o, i) { return { o: o, i: i }; }).filter(function (x) {
           var o = x.o;
-          if (nv.b && o.b !== nv.b) return false;
+          if (skip !== "b" && nv.b && o.b !== nv.b) return false;
+          if (skip !== "a" && nv.a && nvAgentOf(o) !== nv.a) return false;
+          if (amt[o.t] && !nvInRange(o.p, amt[o.t])) return false;
+          if (o.t === "월세" && !nvInRange(o.r, amt["월세료"])) return false;
           if (skip !== "t" && nv.t && o.t !== nv.t) return false;
           return !q || [o.b, naverCats(o.b).join(" "), o.t, naverPrice(o), o.sup, o.ex, o.fl, o.dir, o.dong, o.note, o.agent].join(" ").toLowerCase().indexOf(q) >= 0;
         });
@@ -3464,6 +3562,12 @@
         var d = new Date(naver.at);
         $("nvInfo").textContent = (d.getMonth() + 1) + "월 " + d.getDate() + "일 자료 · " + (share && share.err ? share.err
           : share && share.pending ? "아직 공유자에게 보내지 않았습니다. [공유 중]을 눌러 보내 주세요." : "지금은 거래됐거나 가격이 다를 수 있습니다.");
+        /* 새 자료에 없는 단지·부동산을 고른 채로 남지 않게 */
+        if (nv.b && !naver.list.some(function (o) { return o.b === nv.b; })) nv.b = "";
+        if (nv.a && !naver.list.some(function (o) { return nvAgentOf(o) === nv.a; })) nv.a = "";
+        $("nvAgent").textContent = nv.a ? nvAgentName(nv.a) : "모든 부동산";
+        $("nvAgent").classList.toggle("on", !!nv.a);
+        drawAmt();
         $("nvPick").textContent = nv.b || "모든 단지";
         $("nvPick").classList.toggle("on", !!nv.b);
         var forT = naverFiltered("t"), list = naverFiltered();
@@ -3476,7 +3580,7 @@
         }).join("") + statCell("고객맞춤", matched.length, nv.match, false, 'data-nmatch="1"', "고객과 맞는 매물") + "</div>";
         fitStats($("nvChips"));
         if (nv.match) list = matched;
-        fitPick($("nvPick"));
+        fitPick($("nvPick")); fitPick($("nvAgent"));
         $("nvSort").hidden = nv.view === "list"; /* 리스트는 제목을 눌러 정렬 */
         $("nvSort").innerHTML = [["date", -1, "최신순"], ["price", 1, "낮은 가격"], ["price", -1, "높은 가격"]].map(function (s) {
           var on = nv.sort === s[0] && nv.dir === s[1];
@@ -3485,14 +3589,14 @@
         sortNaver(list, hits);
         var limit = nv.view === "list" ? Math.max(nv.show, 500) : nv.show, part = list.slice(0, limit);
         /* 등록 뒤 다시 그려도 보던 자리를 유지 */
-        var viewId = JSON.stringify([nv.b, nv.t, nv.sort, nv.dir, nv.match, nv.view, $("nvSearch").value]), oldBox = $("nvList").querySelector(".list-scroll");
+        var viewId = JSON.stringify([nv.b, nv.a, nv.amt, nv.t, nv.sort, nv.dir, nv.match, nv.view, $("nvSearch").value]), oldBox = $("nvList").querySelector(".list-scroll");
         var keep = oldBox && $("nvList").getAttribute("data-id") === viewId ? [oldBox.scrollLeft, oldBox.scrollTop] : null;
         $("nvList").setAttribute("data-id", viewId);
         $("nvList").innerHTML = '<div class="nv-head"><p class="nv-total"><strong>' + esc(nv.b || "모든 단지") + "</strong> " + list.length + "건</p>" +
           '<span class="view-toggle" role="group" aria-label="보기 형태">' + [["card", "카드"], ["list", "리스트"]].map(function (v) {
             return '<button type="button" data-nv="' + v[0] + '" class="' + (nv.view === v[0] ? "on" : "") + '" aria-pressed="' + (nv.view === v[0]) + '">' + v[1] + "</button>";
           }).join("") + "</span></div>" +
-          (!list.length ? '<div class="empty">조건에 맞는 매물이 없습니다.</div>' :
+          (!list.length ? '<div class="empty">조건에 맞는 매물이 없습니다.<br>금액 범위를 넓히거나 필터를 초기화해 보세요.</div>' :
             nv.view === "list" ? naverTable(part, hits) : part.map(function (x) { return naverCard(x, hits(x).length); }).join("")) +
           (list.length > limit ? '<button type="button" class="bulk-btn line" data-nmore="1">더 보기 (' + (list.length - limit) + "건 남음)</button>" : "");
         setupScroll($("nvList"));
@@ -3717,8 +3821,32 @@
       $("nvPick").addEventListener("click", function () {
         var names = naver.list.map(function (o) { return o.b; }).filter(function (b, i, a) { return a.indexOf(b) === i; }).sort(textCmp);
         openPick(this, [nv.b || "모든 단지"], true, false, function (v) { nv.b = v[0] === "모든 단지" ? "" : v[0]; nv.show = 50; renderNaver(); },
-          ["모든 단지"].concat(names), function (n) { return naver.list.filter(function (o) { return n === "모든 단지" || o.b === n; }).length + "건"; });
+          ["모든 단지"].concat(names), nvCounter("b", "모든 단지", function (o) { return o.b; }));
       });
+      /* 펼침 목록의 건수: 다른 필터를 그대로 두고 그 항목을 골랐을 때 나올 건수 */
+      function nvCounter(skip, all, keyOf) {
+        var list = naverFiltered(skip), n = {};
+        list.forEach(function (x) { var k = keyOf(x.o); n[k] = (n[k] || 0) + 1; });
+        return function (name) { return (name === all ? list.length : n[name] || 0) + "건"; };
+      }
+      $("nvAgent").addEventListener("click", function () {
+        var all = "모든 부동산", none = nvAgentName("-"), byName = {}, mine = "";
+        naver.list.forEach(function (o) { var k = nvAgentOf(o); if (!byName[k]) byName[k] = k === "-" ? none : o.agent; });
+        var keyBy = {}, names = Object.keys(byName).map(function (k) { keyBy[byName[k]] = k; if (k === MY_AGENT) mine = byName[k]; return byName[k]; })
+          .filter(function (n) { return n !== mine && n !== none; }).sort(textCmp);
+        openPick(this, [nv.a ? byName[nv.a] : all], true, false, function (v) { nv.a = keyBy[v[0]] || ""; nv.show = 50; renderNaver(); },
+          [all].concat(mine ? [mine] : [], names, byName["-"] ? [none] : []), nvCounter("a", all, function (o) { return byName[nvAgentOf(o)]; }));
+      });
+      var nvAmtTimer = null;
+      document.querySelectorAll(".nv-amt input").forEach(function (el) {
+        el.addEventListener("input", function () {
+          var kind = this.parentNode.getAttribute("data-amt") === "r" ? "월세료" : nv.t;
+          nv.amt[kind][Number(this.getAttribute("data-end"))] = this.value; nv.show = 50;
+          clearTimeout(nvAmtTimer); nvAmtTimer = setTimeout(renderNaver, 250); /* 다 적을 때까지 잠깐 기다림 */
+        });
+        el.addEventListener("keydown", function (e) { if (e.key === "Enter") this.blur(); });
+      });
+      $("nvReset").addEventListener("click", function () { resetNvFilter(); renderNaver(); });
       $("nvUpload").addEventListener("click", function () { if (shareRole() === "view") shareSync(true); else pickExcel("naverFile"); });
       $("nvUploadAny").addEventListener("click", function () { pickExcel("naverFile", true); });
       $("nvClear").addEventListener("click", function () {
@@ -3739,7 +3867,7 @@
             try { localStorage.setItem(NAVER_KEY, JSON.stringify(next)); }
             catch (e) { toast("저장공간이 부족해 올리지 못했습니다."); return; }
             mirrorPut("naver", next);
-            naver = next; nv = { b: "", t: "", sort: nv.sort, dir: nv.dir, match: false, show: 50, view: nv.view }; $("nvSearch").value = "";
+            naver = next; resetNvFilter();
             render();
             if (shareRole() === "admin") { shareSend(); return; }
             toast(info.list.length + "건을 올렸습니다." + (info.dup ? " (같은 줄 " + info.dup + "건 제외)" : "") + (info.bad ? " (읽지 못한 줄 " + info.bad + "건)" : ""));
@@ -3835,7 +3963,7 @@
         if (!list.length) return "";
         var next = { file: "공유", at: got.at, list: list };
         try { localStorage.setItem(NAVER_KEY, JSON.stringify(next)); } catch (e) { throw new Error("저장공간이 부족해 받지 못했습니다."); }
-        naver = next; nv.b = ""; nv.show = 50;
+        naver = next; nv.show = 50;
         mirrorPut("naver", next);
         share.at = got.at; share.pending = false;
         var msg = "네이버매물 " + list.length + "건을 받았습니다.";
