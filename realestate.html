@@ -835,6 +835,28 @@
       .nv-row2 .l2 { margin-top: 3px; } .nv-row2 .l2 b { font-size: 18px; font-weight: 800; color: #0b4a9e; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
       .nv-row2 .sp { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 13.5px; color: #55677a; }
       .nv-go { position: absolute; right: 13px; top: 50%; margin-top: -9px; width: 18px; height: 18px; background: #7f958a; -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222.4%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22m9 5.500 6.500 6.500L9 18.500%22/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222.4%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22m9 5.500 6.500 6.500L9 18.500%22/%3E%3C/svg%3E"); }
+      /* ---------- 탭별 색: 매물 흐린 청색, 찾는고객 흐린 분홍 (네이버매물은 녹색 그대로) ---------- */
+      body:not([data-view="naver"])[data-kind="매물"] { --bg: #edf4fc; --sel: #cfe1f6; --txt: #173f70; --bd: #94b8e0; --btn: #4475ae; --ac: #2b5f9e; --ln: #cbdbec; --soft: #e2edf9; background: var(--bg); }
+      .kind-tabs .kind-tab[data-kind="매물"]:not(.on)::before { background: #2b5f9e; }
+      body:not([data-view="naver"])[data-kind="찾는고객"] { --bg: #fdf1f5; --sel: #f9d5e1; --txt: #7d2348; --bd: #e6a3bc; --btn: #b34d78; --ac: #a23a68; --ln: #eed3dd; --soft: #fbe5ec; background: var(--bg); }
+      .kind-tabs .kind-tab[data-kind="찾는고객"]:not(.on)::before { background: #a23a68; }
+      body:not([data-view="naver"])[data-kind] .kind-tabs .kind-tab.on, body:not([data-view="naver"])[data-kind] .tab.on, body:not([data-view="naver"])[data-kind] .tab-pick.on, body:not([data-view="naver"])[data-kind] .view-toggle button.on, body:not([data-view="naver"])[data-kind] .pick-panel button.on, body:not([data-view="naver"])[data-kind] .seg button.on, body:not([data-view="naver"])[data-kind] .seg2 button.on, body:not([data-view="naver"])[data-kind] .hope button.on, body:not([data-view="naver"])[data-kind] .stats .stat.on, body:not([data-view="naver"])[data-kind] .sum-chip.on { background-color: var(--sel); border-color: var(--bd); color: var(--txt); }
+      body:not([data-view="naver"])[data-kind] .kind-tabs .kind-tab.on { box-shadow: inset 0 0 0 1px var(--bd); } body:not([data-view="naver"])[data-kind] .kind-tabs .kind-tab.on::before { background: var(--txt); }
+      body:not([data-view="naver"])[data-kind] .stats .stat.on b, body:not([data-view="naver"])[data-kind] .kind-tabs .kind-tab.on .kind-count { color: var(--txt); } body:not([data-view="naver"])[data-kind] .stats .stat:not(.on) b, body:not([data-view="naver"])[data-kind] .btn-edit, body:not([data-view="naver"])[data-kind] .sort-btn .sort-arrow, body:not([data-view="naver"])[data-kind] #moreBox summary { color: var(--ac); }
+      body:not([data-view="naver"])[data-kind] .btn-add, body:not([data-view="naver"])[data-kind] .btn-excel, body:not([data-view="naver"])[data-kind] .sheet-btns .primary, body:not([data-view="naver"])[data-kind] .bulk-btn:not(.line):not(.danger), body:not([data-view="naver"])[data-kind] .pick-panel .pick-ok { background: var(--btn); border-color: var(--btn); color: #fff; }
+      body:not([data-view="naver"])[data-kind] .stats, body:not([data-view="naver"])[data-kind] .search-box input, body:not([data-view="naver"])[data-kind] .tab, body:not([data-view="naver"])[data-kind] .tab-pick, body:not([data-view="naver"])[data-kind] .card, body:not([data-view="naver"])[data-kind] .view-toggle { border-color: var(--ln); } body:not([data-view="naver"])[data-kind] .search-box input:focus, body:not([data-view="naver"])[data-kind] .field input:focus, body:not([data-view="naver"])[data-kind] .field select:focus, body:not([data-view="naver"])[data-kind] .field textarea:focus { border-color: var(--btn); }
+      body:not([data-view="naver"])[data-kind] .view-toggle, body:not([data-view="naver"])[data-kind] .list-table th, body:not([data-view="naver"])[data-kind] .btn-edit { background: var(--soft); } body:not([data-view="naver"])[data-kind] .view-toggle button.on { background: var(--sel); }
+      .btn-match:not([disabled]) { background: #f3eefb; border-color: #bfa9e3; color: #4b2f86; }
+      body:not([data-view="naver"])[data-kind="찾는고객"] .dup-bar.book { background: var(--soft); border-color: var(--bd); color: var(--txt); }
+      body .mg-head { background: #e2edf9; }
+      .chip-kind { background: #f9d5e1; color: #7d2348; }
+      /* 매칭: 흐린 보라 */
+      .kind-tabs #btnMatch::before { background: #6a4bab; }
+      .kind-tabs #btnMatch:active, body:has(#detailOverlay.open [data-mview]) .kind-tabs #btnMatch { background: #e3d8f6; border-color: #bfa9e3; color: #4b2f86; }
+      #detailOverlay:has([data-mview]) .sheet { background: #f8f5fd; }
+      #detailOverlay:has([data-mview]) .seg2 button { border-color: #d9ccef; } #detailOverlay:has([data-mview]) .seg2 button.on { background-color: #e3d8f6; border-color: #bfa9e3; color: #4b2f86; }
+      #detailOverlay:has([data-mview]) .mg { border-color: #d9ccef; } #detailOverlay:has([data-mview]) .mg-head, #detailOverlay:has([data-mview]) .mg.by-listing .mg-head { background: #ece4f9; }
+      #detailOverlay:has([data-mview]) .mg-top em { color: #5b3c9c; } #detailOverlay:has([data-mview]) .mi { border-top-color: #e8dff6; } #detailOverlay:has([data-mview]) .mi:active { background: #f3eefb; }
     </style>
   </head>
   <body>
