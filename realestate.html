@@ -888,7 +888,7 @@
         <div id="nvList"></div>
         <p class="nv-info" style="text-align:center;margin-top:14px"><button type="button" class="m-back" id="nvClear">네이버매물 삭제하기</button></p>
       </section>
-      <input type="file" id="naverFile" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" hidden />
+      <input type="file" id="naverFile" multiple accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" hidden />
 
       <div class="topbar main-only">
         <div class="search-box">
@@ -3565,7 +3565,7 @@
       } catch (e) {}
       var NAVER_HEAD = { "단지명": "b", "단지": "b", "건물명": "b", "거래구분": "t", "거래": "t", "가격": "p", "금액": "p", "보증금": "p", "월세": "r",
         "면적전용㎡": "ex", "전용면적": "ex", "면적공급㎡": "sup", "공급면적": "sup", "층": "fl", "방향": "dir", "동": "dong", "특징": "note",
-        "중개사무소": "agent", "중개사": "agent", "확인일": "date", "매물번호": "no", "링크": "link" };
+        "중개사무소": "agent", "중개사": "agent", "중개업소명": "agent", "중개업소": "agent", "특이사항": "mix", "원문": "raw", "확인일": "date", "매물번호": "no", "링크": "link" };
       /* 네이버 단지명 -> 이 앱의 건물. 이름만으로 하나로 정할 수 없으면 후보를 모두 돌려준다 */
       function naverCats(name) {
         var n = String(name).replace(/\s/g, "");
@@ -3587,8 +3587,59 @@
         return a[0] == null ? null : [a[0], a[1] != null && a[1] !== a[0] ? a[1] : null];
       }
       function rangeText(x) { return x ? fmtAmount(x[0]) + (x[1] != null ? "~" + fmtAmount(x[1]) : "") : ""; }
-      function naverPrice(o) { return (rangeText(o.p) || "금액 확인") + (o.r ? "/" + rangeText(o.r) : ""); }
-      function parseNaver(sheets) {
+      function naverPrice(o) { return (rangeText(o.p) || "금액 확인") + (o.r ? "/" + rangeText(o.r) : o.t === "월세" ? "/월세 미상" : ""); }
+      /* 면적·층·확인일·특징이 "특이사항" 한 칸에, 거래종류가 금액 칸에 섞인 양식(panel)의 한 줄을 나눈다.
+         day: 파일을 만든 날. 확인일이 없는 줄은 사무소 이름 앞의 두 자리 날짜로 채운다 */
+      function naverMix(g, day) {
+        var b = g("b").replace(/^관심매물\s*/, "").replace(/^이미지\s*\d+\s*개\s*/, "").trim(), fav = /^관심매물/.test(g("b")), dm = b.match(/^(.+?)\s+(\S*동)$/);
+        var price = g("p").match(/^(매매|전세|월세)\s*(.*?)\s*(변동)?$/), agent = g("agent"), mix = g("mix"), notes = [], date = "";
+        var o = { b: dm ? dm[1] : b, dong: dm ? dm[2] : "", t: price ? price[1] : "", ex: "", sup: "", fl: "", dir: "", link: "", no: "" };
+        mix.split(/\s+\|\s+/).forEach(function (s) {
+          var sp = s.match(/^(\S*?)㎡\s*\(전용\s*([\d.]+\w*)㎡?\)\s*(\S*?층)?\s*([동서남북]{1,2}향)?/), dt = s.match(/확인\S*\s*(\d{2,4}\.\d{1,2}\.\d{1,2})/);
+          if (sp) {
+            o.ex = sp[2]; o.fl = sp[3] || ""; o.dir = sp[4] || "";
+            if (parseFloat(sp[1]) > parseFloat(sp[2]) * 1.2) o.sup = sp[1]; /* "1㎡"처럼 잘린 공급면적은 쓰지 않는다 */
+          } else if (dt) date = bulkDate(dt[1]) || "";
+          else if (s.trim()) notes.push(s.trim());
+        });
+        if (!o.ex && !/\d/.test(g("p"))) return null; /* 매물이 아니라 화면 메뉴가 딸려 온 줄 */
+        var ag = agent.match(/^(\d{2})\s+(.+)$/);
+        if (ag && (!date || date.slice(8) === ag[1])) {
+          agent = ag[2];
+          for (var i = 0; !date && i < 31; i++) { var d = new Date(day.getFullYear(), day.getMonth(), day.getDate() - i); if (d.getDate() === Number(ag[1])) date = ymd(d); }
+        }
+        agent = agent.replace(/(중개사무소)\s+한국공인중개사$/, "$1");
+        if (/^(공인중개사사무소|부동산중개사무소)?$/.test(agent)) agent = fav || notes.length || agent ? NO_AGENT : ""; /* 묶음매물은 관심매물 표시도 특징도 없다 */
+        var pp = (price ? price[2] : "").split("/");
+        o.p = naverRange(pp[0]); o.r = o.t === "월세" && pp[1] ? naverRange(pp[1], true) : null;
+        o.note = notes.join(" · "); o.agent = agent; o.date = date;
+        return o;
+      }
+      /* "원문" 칸에 화면 글자가 " | "로 이어진 양식(화면매물)의 한 줄. 다른 칸은 값이 어긋난 곳이 있어 원문만 읽는다.
+         [관심매물·이미지·VR] | 단지 동 | 거래 금액 | 면적 층 방향 | " 특징 " | 확인매물·등록 날짜 | 부동산 또는 중개사 N곳 | 제공업체 */
+      function naverRaw(raw) {
+        var s = raw.split(/\s*\|\s*/).map(function (v) { return v.trim(); }), ti = s.findIndex(function (v, i) { return i > 0 && /^(매매|전세|월세)\s*\d/.test(v); });
+        if (ti < 0) return { b: "" };
+        var nm = s[ti - 1].match(/^(.+?)\s+(\S*동)$/), pr = s[ti].match(/^(매매|전세|월세)\s*(.*?)\s*(변동)?$/), notes = [], di = -1;
+        var o = { b: nm ? nm[1] : s[ti - 1], dong: nm ? nm[2] : "", t: pr[1], ex: "", sup: "", fl: "", dir: "", note: "", agent: "", date: "", link: "", no: "" };
+        for (var i = ti + 1; i < s.length && di < 0; i++) {
+          var sp = s[i].match(/^[가-힣]*([\d.]+\w*)㎡\s*\(전용\s*([\d.]+\w*)㎡?\)\s*(\S*?층)?\s*([동서남북]{1,2}향)?/), dt = s[i].match(/^(?:\S*확인\S*|등록)\s*(\d{2,4}\.\d{1,2}\.\d{1,2})/);
+          if (sp && !o.ex) {
+            o.ex = sp[2]; o.fl = sp[3] || ""; o.dir = sp[4] || "";
+            if (parseFloat(sp[1]) > parseFloat(sp[2]) * 1.2) o.sup = sp[1];
+          } else if (dt) { di = i; o.date = bulkDate(dt[1]) || ""; }
+          else if (s[i].replace(/"/g, "").trim()) notes.push(s[i].replace(/^"|"$/g, "").trim());
+        }
+        var ends = pr[2].split("~").map(function (v) { return v.trim().split("/"); }), lo = ends[0], hi = ends[1] || [];
+        o.p = naverRange(lo[0] + (hi[0] ? "~" + hi[0] : ""));
+        o.r = o.t === "월세" && lo[1] ? naverRange(lo[1] + (hi[1] ? "~" + hi[1] : ""), true) : null;
+        var ag = di < 0 ? "" : s[di + 1] || "", many = ag.match(/중개사\s*(\d+)\s*곳/);
+        o.agent = many ? "중개사 " + many[1] + "곳" : /^(매물\s*(보러가기|목록).*)?$/.test(ag) ? NO_AGENT : ag;
+        o.note = notes.join(" · ");
+        return o;
+      }
+      function parseNaver(sheets, fileName) {
+        var dn = String(fileName || "").match(/(20\d{2})[-_.]?(\d{2})[-_.]?(\d{2})/), day = dn && bulkDate(dn[1] + dn[2] + dn[3]) ? new Date(dn[1], dn[2] - 1, dn[3]) : new Date();
         var out = [], seen = {}, info = { bad: 0, dup: 0 }, found = false;
         sheets.forEach(function (sh) {
           var hi = -1, map;
@@ -3598,7 +3649,7 @@
               var f = NAVER_HEAD[String(h == null ? "" : h).replace(/[\s()]/g, "")];
               if (f && m[f] == null) m[f] = ci;
             });
-            if (m.b != null && m.t != null && m.p != null) { hi = i; map = m; }
+            if (m.raw != null || (m.b != null && m.p != null && (m.t != null || m.mix != null))) { hi = i; map = m; }
           }
           if (hi < 0) return;
           found = true;
@@ -3608,13 +3659,14 @@
             var key = JSON.stringify(Object.keys(map).map(g));
             if (seen[key]) { info.dup++; return; } /* 모든 칸이 똑같은 줄만 한 번으로 */
             seen[key] = 1;
-            var o = { b: g("b"), t: g("t"), p: naverRange(g("p")), r: naverRange(g("r"), true), ex: g("ex"), sup: g("sup"), fl: g("fl"), dir: g("dir"),
+            var o = map.raw != null ? naverRaw(g("raw")) : map.t == null ? naverMix(g, day) : { b: g("b"), t: g("t"), p: naverRange(g("p")), r: naverRange(g("r"), true), ex: g("ex"), sup: g("sup"), fl: g("fl"), dir: g("dir"),
               dong: g("dong"), note: g("note"), agent: g("agent"), date: g("date") ? bulkDate(g("date")) || "" : "", no: g("no"), link: /^https:\/\/([\w-]+\.)*naver\.com\//.test(g("link")) ? g("link") : "" };
+            if (!o) return;
             if (!o.b || TRADE_TYPES.indexOf(o.t) < 0 || !o.p) { info.bad++; return; }
             if (out.length < 3000) out.push(o); else info.bad++;
           });
         });
-        if (!found) throw new Error("단지명 · 거래구분 · 가격 제목이 있는 엑셀을 올려 주세요.");
+        if (!found) throw new Error("단지명 · 금액 제목이 있는 엑셀을 올려 주세요.");
         if (!out.length) throw new Error("읽을 수 있는 매물이 없습니다.");
         info.list = out;
         return info;
@@ -3863,7 +3915,7 @@
       function naverRow(x, n) {
         var o = x.o;
         return '<button type="button" class="nv-row2" data-nrow="' + x.i + '"><span class="l1">' + (agentKey(o.agent) === MY_AGENT ? markHtml("mine") : "") + "<b>" + esc(naverShort(o.b)) + "</b>" + (o.dong ? "<em>" + esc(o.dong) + "</em>" : "") + kindBadge(o) + (n ? '<span class="chip chip-kind">고객 ' + n + "명</span>" : "") +
-          '</span><span class="l2"><span class="chip chip-trade-' + esc(o.t) + '">' + esc(o.t) + "</span><b>" + esc(naverPrice(o)) + '</b><span class="sp">' + esc([o.sup, o.fl, o.dir].filter(Boolean).join(" · ")) + '</span></span><i class="nv-go"></i></button>';
+          '</span><span class="l2"><span class="chip chip-trade-' + esc(o.t) + '">' + esc(o.t) + "</span><b>" + esc(naverPrice(o)) + '</b><span class="sp">' + esc([o.sup || (o.ex ? "전용 " + o.ex : ""), o.fl, o.dir].filter(Boolean).join(" · ")) + '</span></span><i class="nv-go"></i></button>';
       }
       var NAVER_COLS = [["kind", "구분"], ["b", "단지"], ["dong", "동"], ["price", "거래/금액"], ["fl", "층"], ["sup", "공급"], ["ex", "전용"], ["dir", "방향"],
         ["agent", "부동산명"], ["date", "확인일"], ["note", "특징"], ["hit", "맞는고객"], ["", "등록"]];
@@ -3896,11 +3948,12 @@
       function naverKeys() {
         var n = {};
         return naver.list.map(function (o) {
-          var k = [o.b, o.dong, o.t, o.sup, o.fl, o.dir, agentKey(o.agent)].join("|");
+          var k = [o.b, o.dong, o.t, o.sup || o.ex, o.fl, o.dir, agentKey(o.agent)].join("|");
           n[k] = (n[k] || 0) + 1;
           return k + "#" + n[k];
         });
       }
+      var NO_AGENT = "부동산명 없음"; /* 자료에 사무소 이름이 빠진 단독매물 */
       var MY_AGENT = "행운부동산중개사무소"; /* 일괄등록할 우리 사무소 이름 */
       /* 같은 물건인지 비교: 건물·거래·금액은 같아야 하고, 면적·방향·동은 둘 다 적혀 있을 때만 비교한다.
          층은 서로 다른 것이 확실할 때만 다른 물건으로 본다 */
@@ -3908,7 +3961,7 @@
       function sameNaverUnit(c, o) {
         if (isSeeker(c) || isDone(c) || naverCats(o.b).indexOf(c.category) < 0 || c.tradeType !== o.t) return false;
         var a = parsePrice(c.price, c.tradeType);
-        if (!a || a.dep !== o.p[0] || (o.t === "월세" && (a.rent || 0) !== (o.r ? o.r[0] : 0))) return false;
+        if (!a || a.dep !== o.p[0] || (o.t === "월세" && o.r && (a.rent || 0) !== o.r[0])) return false;
         function k(v, tail) { return String(v || "").replace(/\s/g, "").toUpperCase().replace(tail || "", ""); }
         function differ(x, y) { return x && y && x !== y; }
         if (differ(k(c.size), k(o.sup)) || differ(k(c.direction), k(o.dir)) || differ(k(c.dong, /동$/), k(o.dong, /동$/))) return false;
@@ -3924,6 +3977,18 @@
         var list = naver.list.map(function (o, i) { return { o: o, key: keys[i], old: have[keys[i]] || null, dup: false }; })
           .filter(function (x) { return agentKey(x.o.agent) === MY_AGENT; });
         list.forEach(function (x) { if (x.old) used[x.old.id] = 1; });
+        /* 자료 양식이 바뀌어 면적·방향이 빠졌을 때: 나머지가 같고 타입(49A1의 A1)이 같으면 같은 매물로 잇는다 */
+        function type(v) { return String(v || "").replace(/^[\d.]+/, "").toUpperCase(); }
+        list.forEach(function (x) {
+          if (x.old) return;
+          var k = x.key.split("#")[0].split("|");
+          var c = customers.find(function (c) {
+            if (!c.naverKey || used[c.id]) return false;
+            var q = c.naverKey.split("#")[0].split("|");
+            return [0, 1, 2, 4, 6].every(function (i) { return q[i] === k[i]; }) && type(q[3]) === type(k[3]) && (!q[5] || !k[5] || q[5] === k[5]) && (q[3] !== k[3] || q[5] !== k[5]);
+          });
+          if (c) { x.old = c; used[c.id] = 1; }
+        });
         var alt = {};
         customers.forEach(function (c) { (c.altKeys || []).forEach(function (k) { alt[k] = c; }); });
         list.forEach(function (x) { /* 정리한 물건: 남긴 매물이 자료에 있으면 제외, 없으면 이 줄을 남긴 매물로 본다 */
@@ -3932,7 +3997,7 @@
           if (used[c.id]) x.dup = true; else { x.old = c; used[c.id] = 1; }
         });
         list.forEach(function (x) {
-          var o = x.o, k = [o.b, o.dong, o.t, o.sup, o.fl, o.dir, naverPriceMin(o)].join("|");
+          var o = x.o, k = [o.b, o.dong, o.t, o.sup || o.ex, o.fl, o.dir, naverPriceMin(o)].join("|");
           if (seen[k]) { if (!x.old) x.dup = true; return; }
           seen[k] = 1;
           if (x.old || x.dup) return;
@@ -3944,7 +4009,7 @@
       function naverPriceMin(o) { return fmtAmount(o.p[0]) + (o.r ? "/" + fmtAmount(o.r[0]) : ""); }
       function priceDiffers(c, o) { /* 글자가 아니라 금액으로 비교 */
         var a = parsePrice(c.price, c.tradeType);
-        return !a || a.dep !== o.p[0] || (o.t === "월세" && (a.rent || 0) !== (o.r ? o.r[0] : 0));
+        return !a || a.dep !== o.p[0] || (o.t === "월세" && o.r && (a.rent || 0) !== o.r[0]);
       }
       /* 일괄등록 = 네이버에서 가져온 매물을 새 자료로 교체. 본인이 직접 입력한 매물은 건드리지 않는다.
          fresh 새로 / keep 새 자료에도 있어 남김 / self 본인 매물과 같아 제외 / dup 파일 안 중복 / del 새 자료에 없어 삭제 */
@@ -4104,27 +4169,74 @@
           render(); toast("네이버매물을 삭제했습니다.");
         });
       });
+      /* 지금 자료에 새 파일을 더한다. 같은 매물(확인일·공급면적·방향만 다름)은 새 내용으로, 금액만 바뀐 매물도 한 건으로 확인되면 새 내용으로 */
+      function naverMerge(old, add) {
+        function full(o) { return [o.b, o.dong, o.t, o.ex, o.fl, isBundle(o) ? "" : agentKey(o.agent), o.note, naverPrice(o)].join("|"); }
+        function loose(o) { return !isBundle(o) && o.agent !== NO_AGENT && o.note ? [o.b, o.dong, o.t, o.ex, o.fl, agentKey(o.agent), o.note].join("|") : ""; }
+        function count(l) { var n = {}; l.forEach(function (o) { var k = loose(o); if (k) n[k] = (n[k] || 0) + 1; }); return n; }
+        var has = {}, a = count(add), b = count(old);
+        add.forEach(function (o) { has[full(o)] = 1; });
+        var rest = old.filter(function (o) { var k = loose(o); return !has[full(o)] && !(k && a[k] === 1 && b[k] === 1); });
+        return { list: add.concat(rest), same: old.length - rest.length };
+      }
+      var nvNew = null; /* 올리기 전에 확인 중인 자료 */
+      function naverApply(list, text) {
+        var next = { file: nvNew.names, at: Date.now(), list: list };
+        try { localStorage.setItem(NAVER_KEY, JSON.stringify(next)); }
+        catch (e) { toast("저장공간이 부족해 올리지 못했습니다."); return; }
+        mirrorPut("naver", next);
+        naver = next; nvNew = null; resetNvFilter();
+        closeBulk(); render();
+        if (shareRole() === "admin") { shareSend(); return; }
+        toast(text);
+      }
+      function openNaverUp() {
+        var n = nvNew, now = naver.list.length, m = naverMerge(naver.list, n.list), over = now + n.list.length - m.same > 3000;
+        var norent = n.list.filter(function (o) { return o.t === "월세" && !o.r; }).length;
+        $("bulkTitle").textContent = "네이버매물 올리기";
+        $("bulkBody").innerHTML = '<div class="bulk-sum"><span>파일 <b>' + n.files.length + "</b></span><span>매물 <b>" + n.list.length + "</b></span>" + (n.dup ? "<span>겹침 <b>" + n.dup + "</b></span>" : "") + "</div>" +
+          '<div class="bulk-list">' + n.files.map(function (f) {
+            return '<div class="bulk-item ' + (f.err ? "bad" : "new") + '"><i>' + (f.err ? "오류" : f.n + "건") + "</i><div><b>" + esc(f.name) + "</b>" + (f.err || f.bad ? '<span class="why">' + esc(f.err || "읽지 못한 줄 " + f.bad + "건") + "</span>" : "") + "</div></div>";
+          }).join("") + "</div>" +
+          (norent ? '<p class="bulk-tip">월세 ' + norent + "건은 파일에 <b>월세액이 없어</b> 보증금만 들어갑니다.</p>" : "") +
+          (now ? '<p class="bulk-tip">지금 <b>' + now + "건</b>이 있습니다. 어떻게 올릴까요?</p>" +
+            '<button type="button" class="bulk-btn" data-nup="all" style="margin-top:9px">전부 바꾸기 (' + n.list.length + "건)</button>" +
+            '<button type="button" class="bulk-btn line" data-nup="add" style="margin-top:9px"' + (over ? " disabled" : "") + ">지금 자료에 추가하기 (" + m.list.length + "건)</button>" +
+            '<p class="bulk-tip">' + (over ? "3,000건을 넘어 추가할 수 없습니다." : "추가하면 같은 매물 " + m.same + "건은 새 내용으로 바뀝니다. 거래가 끝난 옛 매물은 남으니 가끔은 전부 바꿔 주세요.") + "</p>"
+            : '<button type="button" class="bulk-btn" data-nup="all" style="margin-top:9px">' + n.list.length + "건 올리기</button>") +
+          '<div class="bulk-foot"><button type="button" class="bulk-btn line" data-bulk="done">취소</button></div>';
+        $("bulkOverlay").classList.add("open");
+        $("bulkOverlay").querySelector(".sheet").scrollTop = 0;
+      }
+      $("bulkOverlay").addEventListener("click", function (e) {
+        var b = e.target.closest("[data-nup]");
+        if (!b || !nvNew) return;
+        var n = nvNew;
+        if (b.getAttribute("data-nup") === "add") { var m = naverMerge(naver.list, n.list); naverApply(m.list, "추가했습니다. 모두 " + m.list.length + "건입니다."); }
+        else naverApply(n.list, n.list.length + "건을 올렸습니다.");
+      });
       $("naverFile").addEventListener("change", async function () {
-        var file = this.files && this.files[0];
-        if (!file) return;
+        var files = Array.from(this.files || []);
+        if (!files.length) return;
         if (isViewer()) { toast("엑셀은 관리자만 올릴 수 있습니다."); return; }
-        try {
-          var info = parseNaver(await readBulkFile(file));
-          var next = { file: file.name, at: Date.now(), list: info.list };
-          var apply = function () {
-            try { localStorage.setItem(NAVER_KEY, JSON.stringify(next)); }
-            catch (e) { toast("저장공간이 부족해 올리지 못했습니다."); return; }
-            mirrorPut("naver", next);
-            naver = next; resetNvFilter();
-            render();
-            if (shareRole() === "admin") { shareSend(); return; }
-            toast(info.list.length + "건을 올렸습니다." + (info.dup ? " (같은 줄 " + info.dup + "건 제외)" : "") + (info.bad ? " (읽지 못한 줄 " + info.bad + "건)" : ""));
-          };
-          if (naver.list.length) askConfirm("지금 있는 네이버 매물 " + naver.list.length + "건을 새 파일의 <strong>" + info.list.length + "건</strong>으로 바꿀까요?", "바꾸기", apply, false);
-          else apply();
-        } catch (e) {
-          toast(/[가-힣]/.test(e.message) ? e.message : "파일을 읽을 수 없습니다. .xlsx로 다시 저장해 주세요.");
+        var all = [], seen = {}, rep = [], dup = 0, bad = 0;
+        for (var f of files) {
+          try {
+            var info = parseNaver(await readBulkFile(f), f.name), n = 0;
+            info.list.forEach(function (o) { /* 파일끼리 겹치는 같은 줄은 한 번만 */
+              var k = JSON.stringify([o.b, o.dong, o.t, o.p, o.r, o.ex, o.sup, o.fl, o.dir, o.note, o.agent, o.date, o.no, o.link]);
+              if (seen[k] && seen[k] !== f) { dup++; return; }
+              seen[k] = f; all.push(o); n++;
+            });
+            dup += info.dup; bad += info.bad;
+            rep.push({ name: f.name, n: n, bad: info.bad });
+          } catch (e) { rep.push({ name: f.name, err: /[가-힣]/.test(e.message) ? e.message : "파일을 읽을 수 없습니다. .xlsx로 다시 저장해 주세요." }); }
         }
+        if (!all.length) { toast(rep[0].err); return; }
+        if (all.length > 3000) { toast("한 번에 3,000건까지 올릴 수 있습니다. 파일을 나눠 주세요."); return; }
+        nvNew = { names: files.map(function (f) { return f.name; }).join(", "), files: rep, list: all, dup: dup };
+        if (!naver.list.length && files.length === 1) naverApply(all, all.length + "건을 올렸습니다." + (dup ? " (같은 줄 " + dup + "건 제외)" : "") + (bad ? " (읽지 못한 줄 " + bad + "건)" : ""));
+        else openNaverUp();
       });
       function naverClick(e) {
         var b = e.target.closest("button");
